@@ -10,6 +10,8 @@ export function empireArmy(state:CozyState){
  const army={...state.army};for(const order of state.orders)if(order.expeditionArmy)for(const troop of ['militia','shooters','scouts','machinery'] as const)army[troop]+=order.expeditionArmy[troop];return army;
 }
 export const committedTroops=(state:CozyState)=>state.orders.reduce((sum,o)=>sum+Object.values(o.expeditionArmy??{}).reduce((n,v)=>n+v,0),0);
+export const freeArmySlots=(state:CozyState,capacity:number)=>Math.max(0,
+ capacity-committedTroops(state)-Object.values(state.army).reduce((sum,count)=>sum+count,0));
 
 /** Losing the departure city changes the home marker, never ownership, cargo or the reserved return time. */
 export function retargetArmyReturns(state:CozyState){

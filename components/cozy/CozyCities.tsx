@@ -6,7 +6,7 @@ import {useState} from "react";
 import CozySymbol from "./CozySymbol";
 
 import { ChevronDown, ChevronRight, Hammer } from "lucide-react";
-import { CITY_TYPES, SECTORS, getCityAppearance } from "@/lib/cozy/catalog";
+import { CITY_TYPES, cityBuiltLevels, cityStructureLimit, cityStructures, getCityAppearance } from "@/lib/cozy/catalog";
 import type { CozyCity, CozyPayload, CozySector } from "@/lib/cozy/types";
 import styles from "./cozy-cities.module.css";
 import CozyArt from "./CozyArt";
@@ -16,13 +16,8 @@ import {cityNotice,isNewNotice} from "@/lib/cozy/notices";
 import {orderQueued,orderStartsAt} from "@/lib/cozy/order-presentation";
 
 type Props = { data: CozyPayload; now: number; onCity: (id: string) => void };
-const sectors: Record<CozySector, { art: string; label: string }> = {
-  administration: { art: "/buildings/palacio.png", label: "Admin." },
-  economy: { art: "/buildings/fazenda.png", label: "Economia" },
-  society: { art: "/buildings/habitacao.png", label: "Sociedade" },
-  recruitment: { art: "/buildings/quartel.png", label: "Recrut." },
-  defense: { art: "/icons/building-wall.png", label: "Defesa" },
-};
+import { cityBuildingArt } from "./cozy-building-art";
+import CozyTimedOrder, { nextTimedOrder } from "./CozyTimedOrder";
 const number = (value: number) =>
   new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(
     Math.floor(value),
@@ -43,13 +38,20 @@ function CityCard({ city, data, now, onCity, showAvailability }: Props & { city:
   const waiting = orders.filter(orderQueued).sort((a,b)=>orderStartsAt(a)-orderStartsAt(b));
   const order = active ?? waiting[0];
   const appearance = getCityAppearance(city);
-  const workName = SECTORS.find((sector) => sector.id === order?.sector)?.name;
-  const complete = SECTORS.every(({id})=>city.sectors[id]>=10);
+  const structures = cityStructures(city);
+  const maximum = cityStructureLimit(city);
+  const workName = structures.find((sector) => sector.id === order?.sector)?.name;
+  const complete = structures.every(({id})=>city.sectors[id]>=maximum);
   const work = order ?
-    <span className={styles.work}><CozySymbol name="time" size={18}/>{workName} · {active ? remaining(active.arrivesAt,now) : `Começa em ${remaining(orderStartsAt(order),now)}`}
+    <span className={styles.work}><CozySymbol name="time" size={18}/>{workName} · {data.world.persistent || city.cityBuildings ? active ? "Em andamento" : "Na fila" : active ? remaining(active.arrivesAt,now) : `Começa em ${remaining(orderStartsAt(order),now)}`}
       {waiting.length>0 && <small>· {waiting.length} na fila</small>}</span> :
-    showAvailability ? <span className={styles.work}><Hammer size={15}/>{complete ? "Setores completos" : "Obra livre"}</span> : null;
-  const decision = data.computed.cityLife[city.id]?.decision;
+    showAvailability ? <span className={styles.work}><Hammer size={15}/>{complete ? (city.cityBuildings ? "Edifícios completos" : "Setores completos") : "Obra livre"}</span> : null;
+  const cityLife = data.computed.cityLife[city.id];
+  const decision = cityLife?.decision;
+  const threatened = data.computed.playerThreats?.some(attack => attack.cityId === city.id);
+  const reasons = threatened ? ["Ataque a caminho", ...(cityLife?.attention ?? [])]
+    : cityLife?.attention?.length ? cityLife.attention : decision ? [decision.title] : [];
+  const cityAlert = data.computed.started && !data.computed.readOnly && reasons.join(" · ");
   const unseen = Boolean(data.world.persistent && decision && isNewNotice(data.state,cityNotice(decision.id)));
   return (
     <button
@@ -58,7 +60,7 @@ function CityCard({ city, data, now, onCity, showAvailability }: Props & { city:
       data-city-class={city.capital?"capital":city.cityClass??"neutral"}
       onClick={() => onCity(city.id)}
       aria-label={`Ver cidade ${city.name}`}
-      aria-description={unseen ? "Decisão local nova" : undefined}
+      aria-description={cityAlert || undefined}
     >
       <span className={styles.cityTop}>
         <span className={styles.cityArt}>
@@ -67,33 +69,35 @@ function CityCard({ city, data, now, onCity, showAvailability }: Props & { city:
         <span className={styles.cityIdentity}>
           <span className={styles.cityHeading}>
             <strong title={city.name}>{city.name}</strong>
-            {unseen&&<CozyNovelty/>}
+            {cityAlert && <span className={styles.attentionBadge} data-danger={Boolean(threatened || (cityLife?.contentment ?? 100) < 35)} title={cityAlert} aria-hidden="true">!</span>}
+            {!cityAlert && unseen && <CozyNovelty/>}
             <span className={styles.cityKind} aria-label={`${city.capital ? "Capital" : "Colônia"}, coordenadas ${city.q}, ${city.r}`}>
               {city.capital?"Capital":city.cityClass&&city.cityClass!=="neutral"?CITY_TYPES[city.cityClass]:"Sem tipo"} · {city.q}, {city.r}
             </span>
           </span>
-          {data.computed.cityLife[city.id]&&data.computed.cityLife[city.id].contentment<60&&<small className={styles.cityAlert}>{data.computed.cityLife[city.id].status}</small>}
+          {cityLife&&cityLife.contentment<60&&<small className={styles.cityAlert}>{cityLife.status}</small>}
+          {!!cityLife?.royalEvents?.length&&<small className={styles.cityAlert}>{cityLife.royalEvents.map(event=>event.name).join(" · ")}</small>}
           {(city.integrity??100)<100&&<small className={styles.cityAlert}>Estruturas {city.integrity}%</small>}
         </span>
-        <span className={styles.cityCredit} aria-label={`Influência de infraestrutura: ${data.computed.influenceDetails.cities[city.id]??0} pontos`}>
+        {city.cityBuildings ? <span className={styles.cityCredit} aria-label={`Nível da cidade: ${cityBuiltLevels(city)} de 15`}>{cityBuiltLevels(city)}/15</span> : <span className={styles.cityCredit} aria-label={`Influência de infraestrutura: ${data.computed.influenceDetails.cities[city.id]??0} pontos`}>
           <CozyArt src="/icons/influence-infrastructure.png" size={19}/>
           {number(data.computed.influenceDetails.cities[city.id]??0)}
-        </span>
+        </span>}
         <ChevronRight size={18} className={styles.chevron} aria-hidden="true" />
       </span>
       <span
         className={styles.sectorStrip}
-        aria-label={`Níveis dos setores de ${city.name}`}
+        aria-label={`Níveis dos ${city.cityBuildings ? "edifícios" : "setores"} de ${city.name}`}
       >
-        {SECTORS.map((sector) => (
+        {structures.map((sector) => (
           <span
             className={styles.sector}
             data-city-sector={sector.id}
             data-upgrading={active?.sector === sector.id || undefined}
             key={sector.id}
-            aria-label={`${sector.name}: nível ${city.sectors[sector.id]} de 10`}
+            aria-label={`${sector.name}: nível ${city.sectors[sector.id]} de ${maximum}`}
           >
-            <CozyArt src={sectors[sector.id].art} size={36} />
+            <CozyArt src={cityBuildingArt[sector.id]} size={36} />
             <strong className={styles.levelNumber}>{city.sectors[sector.id]}</strong>
           </span>
         ))}
@@ -119,31 +123,14 @@ function CityList(props: Props & {cities?:CozyCity[];showAvailability?:boolean})
   );
 }
 
-export function CityCollection(props: Props) {
-  return (
-    <section className={styles.collection} aria-label="Cidades do reino">
-      <header className={styles.heading}>
-        <div>
-          <h2>Suas cidades</h2>
-        </div>
-        
-        <span className={styles.count}>
-          {props.data.state.cities.length}
-          <small> / 10</small>
-        </span>
-      </header>
-      <CityList {...props} />
-    </section>
-  );
-}
-
-export function InfrastructureSummary(props: Props) {
+export function InfrastructureSummary(props: Props & {onWorks?: () => void}) {
   const { computed,state,world } = props.data;
   const [onlyFree,setOnlyFree] = useState(false);
   const paused = computed.readOnly || !computed.started;
   const showAvailability = Boolean(world.persistent && !paused);
+  const nextWork = nextTimedOrder(state.orders.filter(order => order.kind === "upgrade"));
   const occupied = new Set(state.orders.filter(order=>order.kind==="upgrade").map(order=>order.cityId));
-  const freeCities = state.cities.filter(city=>!occupied.has(city.id)&&SECTORS.some(({id})=>city.sectors[id]<10));
+  const freeCities = state.cities.filter(city=>!occupied.has(city.id)&&cityStructures(city).some(({id})=>city.sectors[id]<cityStructureLimit(city)));
   return (
     <section className={styles.collection} aria-label="Cidades do reino">
       
@@ -153,6 +140,7 @@ export function InfrastructureSummary(props: Props) {
         </div>
         <span className={styles.count}>{props.data.state.cities.length}<small> / 10</small></span>
       </header>
+      {nextWork && <CozyTimedOrder order={nextWork} data={props.data} now={props.now} onOpen={props.onWorks} />}
       {showAvailability&&<div className={styles.workFilters} role="group" aria-label="Filtrar cidades por obra">
         <button type="button" aria-pressed={!onlyFree} onClick={()=>setOnlyFree(false)}>Todas</button>
         <button type="button" aria-pressed={onlyFree} onClick={()=>setOnlyFree(true)}>Obras livres <b>{freeCities.length}</b></button>

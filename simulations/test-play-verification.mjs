@@ -42,12 +42,26 @@ try{
   if(url.endsWith(':acknowledge')){events.push('ack');return new Response(null,{status:ackStatus});}
   assert(url.includes('/purchases/subscriptionsv2/'));return Response.json(payload,{status:googleStatus});
  },{error(){},warn(){},log(){}});
- const request=async({token='fixture-purchase-token',origin='http://localhost',authorization='Bearer fixture-auth',body}={})=>{
+ const request=async({token='fixture-purchase-token',origin='https://localhost',authorization='Bearer fixture-auth',body}={})=>{
   events=[];const response=await handler(new Request('https://fixture.supabase.invalid/functions/v1/verify-google-play-purchase',{method:'POST',headers:{origin,authorization,'Content-Type':'application/json'},body:JSON.stringify(body??{productId:'premium_monthly',purchaseToken:token,packageName:'com.kingsworld.app'})}));return {status:response.status,body:await response.json()};
  };
+ const preflight=await handler(new Request('https://fixture.supabase.invalid/functions/v1/verify-google-play-purchase',{
+  method:'OPTIONS',headers:{origin:'https://localhost','access-control-request-method':'POST','access-control-request-headers':'authorization, content-type, apikey, x-client-info'},
+ }));
+ assert.equal(preflight.status,200);
+ assert.equal(preflight.headers.get('access-control-allow-origin'),'https://localhost');
  let result=await request();assert.equal(result.status,200);assert.equal(result.body.premiumActive,true);assert.deepEqual(events,['grant','ack']);
  assert.equal((await db.query('select user_id from user_entitlements')).rows[0].user_id,user);
  result=await request();assert.equal(result.body.duplicate,true);assert.equal((await db.query('select count(*) n from user_entitlements')).rows[0].n,1);
+ payload={...active(),lineItems:[{productId:'premium_monthly',expiryTime:expiry,offerDetails:{basePlanId:'monthly'},prepaidPlan:{allowExtendAfterTime:expiry}}]};
+ result=await request({token:'prepaid-monthly'});
+ assert.equal(result.body.premiumActive,true);
+ assert.deepEqual(events,['grant','ack']);
+ const prepaid=(await db.query("select expires_at,auto_renewing,will_renew from user_entitlements where purchase_token='prepaid-monthly'")).rows[0];
+ assert.equal(new Date(prepaid.expires_at).toISOString(),expiry);
+ assert.equal(prepaid.auto_renewing,false);
+ assert.equal(prepaid.will_renew,false);
+ payload=active();
  actor=foreignAuth;assert.equal((await request()).status,403);assert.deepEqual(events,[]);actor=auth;
  failSave=true;result=await request({token:'failed-credit'});assert.equal(result.status,503);assert.deepEqual(events,['grant']);assert(!JSON.stringify(result).includes('private database'));failSave=false;
  payload={...active(),subscriptionState:'SUBSCRIPTION_STATE_CANCELED'};result=await request();assert.equal(result.body.premiumActive,true);assert.equal(result.body.status,'canceled');

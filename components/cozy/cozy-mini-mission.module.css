@@ -1,5 +1,6 @@
 .prompt,.active{width:100%;display:flex;align-items:center;gap:10px;padding:9px 12px;background:linear-gradient(110deg,#30251e,#181a1c);color:#f5e2ba;border:1px solid #a17c45;border-radius:8px;text-align:left}.prompt span,.active span{display:grid;flex:1}.prompt small,.active small{color:#c8b895;font-size:12px}.prompt b{font-size:24px;color:#eac779}.dialog{width:min(92vw,440px);max-height:85dvh;padding:0;border:1px solid #ad8b56;border-radius:12px;background:linear-gradient(150deg,#302722,#16191c);color:#f7e8c9}.dialog::backdrop{background:#000b}.dialog header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #716047;color:#d6bb88}.dialog header button{border:0;background:none;color:#f6dfb4;font-size:28px;min-width:44px;min-height:44px}.body{padding:16px;overflow:auto}.body h2{margin:0;font-family:Georgia,serif}.body p{margin:12px 0}.body small{color:#d4c7b3}.comparison{display:flex;justify-content:space-between;gap:10px;padding:10px;border-block:1px solid #57483b}.comparison strong{font-size:20px}.costs,.actions{display:flex;gap:10px;flex-wrap:wrap}.actions{margin-top:18px}.actions button{flex:1;min-height:44px}
 .costs>span,.body p>span{font-size:15px}.costs{gap:18px}.dialog:focus-visible,.prompt:focus-visible{outline:2px solid #f6d881;outline-offset:2px}
+.actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
 .story {
   position: relative;
   isolation: isolate;
@@ -9,3 +10,30 @@
   background: #2d2c27;
 }
 .body .story p { margin: 6px 0 0; color: #f3e2c0; }
+
+.dialog { background: var(--kw-panel-art, none), var(--kw-surface-deep); }
+.story { padding: 0 0 10px; overflow: hidden; border-radius: 13px; background: var(--kw-surface); }
+.story > :is(h2, p) { padding-inline: 12px; }
+.story h2 { margin-top: 9px; }
+
+.dialog {
+  background: var(--kw-glass);
+  border-color: var(--kw-glass-edge);
+  box-shadow: var(--kw-glass-shadow);
+  backdrop-filter: var(--kw-glass-filter);
+  text-shadow: var(--kw-glass-type-shadow);
+}
+.dialog::backdrop { background: #17203521; }
+
+.prompt {
+  background: var(--kw-glass);
+  border-color: var(--kw-glass-divider);
+  backdrop-filter: var(--kw-glass-filter);
+  text-shadow: var(--kw-glass-type-shadow);
+}
+
+.dialog > :global(.kw-modal-pane) {
+  background: linear-gradient(#2c231e78, #181c20d1), url('/images/cenas-cozy/expedicao.jpg') center / cover;
+}
+.body .story { padding: 8px; background: #202328de; border-radius: 7px; }
+.body .story > :is(h2, p) { margin-top: 0; padding-inline: 2px; }

@@ -386,6 +386,502 @@ test("1500 influence awards victory immediately in classic and express; loss nev
     assert.throws(()=>act(save,{type:'recruit',troop:'militia',amount:1},START+120*d,w),/terminou/);
   }
 });
+test("New seasons award the seal once, on an explicit crossing during the Exodus",()=>{
+  for(const mode of ["classic","express"]){
+    const w={...world,mode,economyVersion:3,influenceVersion:2,cityBuildings:true};
+    const dayMs=DAY/(mode==="express"?4:1);
+    const exodus=START+90*dayMs;
+    let save=setup(w);
+    assert.throws(()=>act(save,{type:"portal"},exodus,w),/1.500/);
+    save.state.cities=Array.from({length:10},(_,i)=>({...save.state.cities[0],id:`new-city-${i}`,q:i+1,r:20,
+      capital:i===0,sectors:{administration:3,economy:3,society:3,recruitment:3,defense:3}}));
+    save.state.heroes=Array.from({length:10},(_,i)=>({id:`hero-${i}`,name:`Hero ${i}`,role:"general",cityId:null}));
+    save.state.research={economy:5,military:5,exploration:5,fortification:5};
+    save.state.progression.council.merit=450;
+    save.state.army.machinery=5000;
+    assert(computed(save,exodus-1,w).influence.total>=1500);
+    assert.throws(()=>act(save,{type:"portal"},exodus-1,w),/últimos 30 dias/);
+    save=settle(save,exodus,w);
+    assert.equal(save.state.portalCrossedAt,null);
+    assert.equal(computed(save,exodus,w).canEnterPortal,true);
+    assert.throws(()=>act(save,{type:"portal"},START+120*dayMs,w),/terminou/);
+    const crossed=act(save,{type:"portal"},exodus,w);
+    assert.equal(crossed.state.portalCrossedAt,exodus);
+    assert.equal(crossed.state.reports.filter(report=>report.kind==="portal").length,1);
+    assert.equal(computed(crossed,exodus,w).canEnterPortal,false);
+    assert.throws(()=>act(crossed,{type:"portal"},exodus,w),/só pode ser feita uma vez/);
+  }
+});
+function portalFixture(w,playerId) {
+  const save=setup(w,playerId);
+  save.state.cities=Array.from({length:10},(_,i)=>({...save.state.cities[0],id:`rite-city-${i}`,q:i+1,r:20,
+    capital:i===0,sectors:{administration:3,economy:3,society:3,recruitment:3,defense:3}}));
+  save.state.heroes=Array.from({length:10},(_,i)=>({id:`hero-${i}`,name:`Hero ${i}`,role:"general",cityId:i===0?"rite-city-0":null}));
+  save.state.research={economy:5,military:5,exploration:5,fortification:5};
+  save.state.progression.council.merit=450;
+  save.state.army.machinery=5000;
+  return save;
+}
+
+test("All three Portal rites resolve three distinct timed choices and award only one title and a single Legacy bonus",()=>{
+  const w={...world,id:"rites",mode:"classic",economyVersion:3,influenceVersion:2,cityBuildings:true};
+  const roll=seed=>{
+    let value=2166136261;
+    for(const char of seed)value=Math.imul(value^char.charCodeAt(0),16777619);
+    return (value>>>0)%100;
+  };
+  for(const path of ["warrior","prosperous","beloved"]){
+    const id=Array.from({length:60},(_,i)=>`rite-player-${i}`).find(playerId=>[0,1,2].every(step=>
+      roll(`portal-rite:${w.id}:${playerId}:${path}:1:${step}`)<80));
+    assert(id);
+    let save=portalFixture(w,id),at=START+90*DAY;
+    const enter={type:"portal_rite_start",path};
+    assert.throws(()=>act(save,enter,at-1,w),/Portal aberto/);
+    assert.throws(()=>act(save,enter,START+119*DAY,w),/não há tempo/);
+    save=act(save,enter,at,w);
+    assert.equal(save.state.portalRite.path,path);
+    assert.equal(computed(save,at,w).kingdomBook[3].goals.find(goal=>goal.id==="path").complete,true);
+    assert.throws(()=>act(save,enter,at,w),/já escolheu/);
+    assert.throws(()=>act(save,{type:"portal",rite:true},at,w),/três etapas/);
+    for(let step=0;step<3;step++){
+      const command={type:"portal_rite_choose",attempt:1,step,choice:"careful"};
+      const before=structuredClone(save.state.resources);
+      save=act(save,command,at,w);
+      assert.deepEqual(save.state.resources,before);
+      assert.equal(save.state.portalRite.readyAt,at+DAY);
+      assert.throws(()=>act(save,command,at,w),/já foi escolhida/);
+      assert.equal(settle(save,at+DAY-1,w).state.portalRite.status,"waiting");
+      at+=DAY;
+      save=settle(save,at,w);
+      assert.equal(save.state.portalRite.step,step+1);
+      assert.equal(save.state.reports.filter(report=>report.portalRite).length,step+1);
+      assert.equal(save.state.reports.find(report=>report.portalRite).decisionAuthor.name,"Hero 0");
+    }
+    assert.equal(save.state.portalRite.status,"complete");
+    const before=computed(save,at,w).influence.legacy;
+    save=act(save,{type:"portal",rite:true},at,w);
+    assert.equal(save.state.portalPath,path);
+    assert.equal(save.state.portalCrossedAt,at);
+    assert.equal(computed(save,at,w).influence.legacy-before,50);
+    assert.throws(()=>act(save,{type:"portal",rite:true},at,w),/uma vez/);
+    assert.deepEqual(settle(save,at,w),save);
+  }
+  const failedWorld={...w,id:"rite-retry"};
+  const failedId=Array.from({length:100},(_,i)=>`retry-${i}`).find(id=>
+    roll(`portal-rite:${failedWorld.id}:${id}:warrior:1:0`)<95 &&
+    roll(`portal-rite:${failedWorld.id}:${id}:warrior:1:1`)>=70);
+  assert(failedId);
+  let failed=portalFixture(failedWorld,failedId);
+  let at=START+90*DAY;
+  failed=act(failed,{type:"portal_rite_start",path:"warrior"},at,failedWorld);
+  failed=act(failed,{type:"portal_rite_choose",attempt:1,step:0,choice:"careful"},at,failedWorld);
+  at+=DAY;
+  failed=settle(failed,at,failedWorld);
+  assert.equal(failed.state.portalRite.step,1);
+  failed=act(failed,{type:"portal_rite_choose",attempt:1,step:1,choice:"daring"},at,failedWorld);
+  at+=DAY/2;
+  const army=structuredClone(failed.state.army);
+  const withoutRite=structuredClone(failed);
+  delete withoutRite.state.portalRite;
+  failed=settle(failed,at,failedWorld);
+  assert.equal(failed.state.portalRite.status,"failed");
+  assert.deepEqual(failed.state.army,army);
+  assert.deepEqual(failed.state.resources,settle(withoutRite,at,failedWorld).state.resources);
+  const resumed=act(failed,{type:"portal_rite_start",path:"warrior"},at,failedWorld);
+  assert.equal(resumed.state.portalRite.step,1,"Repetir conserva a etapa anterior");
+  const retry=act(failed,{type:"portal_rite_start",path:"beloved"},at,failedWorld);
+  assert.equal(retry.state.portalRite.attempt,2);
+  assert.equal(retry.state.portalRite.step,0);
+  assert.throws(()=>act(retry,{type:"portal_rite_choose",attempt:1,step:0,choice:"careful"},at,failedWorld),/já foi escolhida/);
+  const direct=act(retry,{type:"portal"},at,failedWorld);
+  assert.equal(direct.state.portalRite,undefined);
+  assert.equal(direct.state.portalPath,undefined);
+  assert.equal(direct.state.portalCrossedAt,at);
+});
+test("Royal orders quote real effects and costs, enforce cooldowns and carry into the Kingdom Book",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  let save=setup(w);
+  const city=save.state.cities[0];
+  const order=id=>({type:"city_royal_order",cityId:city.id,order:id});
+  assert.throws(()=>act(save,order("festival"),START,w),/soberano/);
+  save=act(save,{type:"king_choose",profileId:"builder",nickname:"Soberano"},START,w);
+  assert.throws(()=>act(save,{...order("visit"),cityId:"foreign"},START,w));
+  const before=save.state.resources.supplies;
+  save=act(save,order("festival"),START,w);
+  assert.equal(save.state.resources.supplies,before-100);
+  assert.equal(save.state.cities[0].life.contentment,82);
+  assert.throws(()=>act(save,order("festival"),START+1,w),/tempo de espera/);
+  save=act(save,order("visit"),START,w);
+  assert.equal(save.state.cities[0].life.loyalty,78);
+  save=act(save,order("fair"),START,w);
+  assert.throws(()=>act(save,order("tournament"),START,w),/tempo de espera/);
+  assert(computed(save,START,w).kingdomBook[2].goals.find(goal=>goal.id==="celebrations").complete);
+  assert(computed(save,START,w).cityLife[city.id].royalEvents.some(event=>event.id==="fair"));
+  assert.equal(computed(save,START+2*DAY,w).cityLife[city.id].royalEvents.length,0);
+  const taxOffset=[...city.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
+  const taxDay=START+(((4-taxOffset%5+5)%5+4)%5)*DAY+5*DAY;
+  save=settle(save,taxDay,w);
+  const tax=computed(save,taxDay,w).cityLife[city.id].decision;
+  assert(tax.options.some(option=>option.id==="levy"&&option.rewards.gold===12));
+  save=act(save,order("tax_relief"),taxDay,w);
+  assert.throws(()=>act(save,{type:"city_decision",cityId:city.id,decisionId:tax.id,optionId:"levy"},taxDay,w),/inválida/);
+  assert(computed(save,taxDay,w).kingdomBook[1].goals.find(goal=>goal.id==="loyalty").complete);
+  assert(computed(save,taxDay,w).kingdomBook[2].goals.find(goal=>goal.id==="happy-day").complete);
+  assert.deepEqual(settle(save,taxDay,w),save);
+});
+test("Foundation records five explored destinations, a completed factory and an actual recruit; its hero is claimed once",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  let save=setup(w),at=START;
+  const city=save.state.cities[0], reward={type:"book_founder_reward",role:"explorer"};
+  assert.throws(()=>act(save,reward,at,w),/Conclua a Fundação/);
+  save=act(save,{type:"king_choose",profileId:"builder",nickname:"Soberano"},at,w);
+  save.state.resources={gold:1000,materials:10000,supplies:10000};
+  const decree=computed(save,at,w).decree;
+  save=act(save,{type:"decree",decreeId:decree.id,optionId:decree.options[0].id},at,w);
+  save=act(save,{type:"city_royal_order",cityId:city.id,order:"festival"},at,w);
+  assert.equal(computed(save,at,w).kingdomBook[0].goals.find(goal=>goal.id==="recruit").complete,false);
+  save=act(save,{type:"recruit",troop:"militia",amount:5},at,w);
+  save=act(save,{type:"upgrade",cityId:city.id,sector:"economy"},at,w);
+  assert.equal(computed(save,at,w).kingdomBook[0].goals.find(goal=>goal.id==="factory").complete,false);
+  for(let index=0;index<5;index++){
+    const tile=E.getCozyTiles(save.state,save.shared,w,at).find(tile=>!tile.revealed&&tile.distance>=2);
+    save=act(save,{type:"explore",q:tile.q,r:tile.r},at,w);
+    at=save.state.orders.find(order=>order.kind==="explore").arrivesAt;
+    save=settle(save,at,w);
+  }
+  assert(computed(save,at,w).kingdomBook[0].goals.every(goal=>goal.complete));
+  const before=save.state.resources.gold;
+  save=act(save,reward,at,w);
+  assert.equal(save.state.resources.gold,before);
+  assert.equal(save.state.heroes.length,1);
+  assert.deepEqual([save.state.heroes[0].role,save.state.heroes[0].cityId],["explorer",null]);
+  assert.throws(()=>act(save,reward,at,w),/uma vez/);
+});
+test("Book rewards grant materials and chapter Legacy once while retiring historical claims",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  let save=setup(w);
+  assert.deepEqual(computed(save,START,w).questProgress,[]);
+  assert.throws(()=>act(save,{type:"quest",questId:"city"},START,w),/não está pronta/);
+  const goal={type:"book_goal_reward",goalId:"festival"};
+  const growth={type:"book_chapter_reward",chapter:"growth"};
+  assert.throws(()=>act(save,goal,START,w),/Conclua a meta/);
+  assert.throws(()=>act(save,growth,START,w),/Conclua o capítulo/);
+  save.state.kingdomBook.completed=Object.fromEntries(
+    computed(save,START,w).kingdomBook.slice(0,3).flatMap(chapter=>chapter.goals.map(goal=>[goal.id,true])));
+  const materials=save.state.resources.materials;
+  save=act(save,goal,START,w);
+  assert.equal(save.state.resources.materials,materials+15);
+  assert.throws(()=>act(save,goal,START,w),/uma vez/);
+  save=act(save,growth,START,w);
+  assert.equal(computed(save,START,w).influence.legacy,100);
+  assert.throws(()=>act(save,growth,START,w),/uma vez/);
+  save=act(save,{type:"book_chapter_reward",chapter:"glory"},START,w);
+  assert.equal(computed(save,START,w).influenceDetails.conquests.bookPoints,250);
+  assert.equal(computed(save,START,w).influence.legacy,250);
+  assert.deepEqual(settle(save,START,w),save);
+});
+test("All 18 Book goal prizes match their preview and grant 375 materials once in both rhythms",()=>{
+  const {cityUpgradeCost}=loadCozyEngine("catalog");
+  for(const mode of ["classic","express"]){
+    const w={...world,mode,economyVersion:3,influenceVersion:2,cityBuildings:true};
+    let save=setup(w);
+    const overview=computed(save,START,w);
+    assert.equal(cityUpgradeCost(save.state,save.state.cities[0],0),150);
+    assert.equal(overview.troopCosts.militia*5,60);
+    assert.deepEqual(overview.kingdomBook.map(chapter=>chapter.goals.reduce((total,goal)=>total+goal.materials,0)),
+      [75,100,125,75]);
+    const goals=overview.kingdomBook.flatMap(chapter=>chapter.goals);
+    assert.equal(goals.length,18);
+    save.state.kingdomBook.completed=Object.fromEntries(goals.map(goal=>[goal.id,true]));
+    const startingMaterials=save.state.resources.materials;
+    for(const goal of goals){
+      const action={type:"book_goal_reward",goalId:goal.id};
+      const before=save.state.resources.materials;
+      save=act(save,action,START,w);
+      assert.equal(save.state.resources.materials,before+goal.materials);
+      assert.throws(()=>act(save,action,START,w),/uma vez/);
+    }
+    assert.equal(save.state.resources.materials-startingMaterials,375);
+  }
+});
+test("New research has three lines and three levels, with the same Barracks check for direct orders and queues",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  let save=setup(w),at=START;
+  save.state.resources.gold=10000;
+  assert.throws(()=>act(save,{type:"research",research:"fortification"},at,w),/completa/);
+  save=act(save,{type:"research",research:"military",expectedLevel:0},at,w);
+  assert.throws(()=>act(save,{type:"plan_research",research:"military",expectedLevel:1},at,w),/Quartel nível 2/);
+  at=save.state.orders[0].arrivesAt;
+  save=settle(save,at,w);
+  assert.equal(save.state.research.military,1);
+  assert.throws(()=>act(save,{type:"research",research:"military",expectedLevel:0},at,w),/mudou/);
+  assert.throws(()=>act(save,{type:"research",research:"military",expectedLevel:1},at,w),/Quartel nível 2/);
+  save.state.cities[0].sectors.recruitment=3;
+  assert.throws(()=>act(save,{type:"plan_research",research:"military",steps:3},at,w),/nível máximo/);
+  assert.deepEqual(save.state.orders,[]);
+  save=act(save,{type:"plan_research",research:"military",steps:2},at,w);
+  at=save.state.orders.at(-1).arrivesAt;
+  save=settle(save,at,w);
+  assert.equal(save.state.research.military,3);
+  assert.throws(()=>act(save,{type:"research",research:"military"},at,w),/completa/);
+  const old={...w,cityBuildings:undefined};
+  const historic=setup(old);
+  historic.state.research.fortification=4;
+  historic.state.resources.gold=10000;
+  const pending=act(historic,{type:"research",research:"fortification"},START,old);
+  assert.equal(settle(pending,pending.state.orders[0].arrivesAt,old).state.research.fortification,5);
+});
+test("Counselors warn before departure, can reconcile, and stay seated during inactivity",()=>{
+  for(const persistent of [false,true]){
+    const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true,...(persistent?{persistent:true}:{})};
+    let save=setup(w),at=START;
+    save.state.resources={gold:50000,materials:50000,supplies:50000};
+    const [id,other]=save.state.counselors;
+    const choose=(input,at,agree=false)=>{
+      const draft=computed(input,at,w).decree;
+      assert(draft.suggestedOptionId);
+      const option=draft.options.find(entry=>(entry.id===draft.suggestedOptionId)===agree&&entry.resolution==="certain");
+      return act(input,{type:"decree",decreeId:draft.id,optionId:option.id},at,w);
+    };
+    for(let cycle=0;cycle<3;cycle++){
+      at=START+cycle*6*DAY;
+      save=settle(save,at,w);
+      assert.equal(computed(save,at,w).decree.counselorId,id);
+      save=choose(save,at);
+      assert.equal(save.state.counselors[0],id);
+    }
+    assert.deepEqual(save.state.decisionInbox.affinity[id],[false,false,false]);
+    assert.equal(save.state.reports.filter(report=>report.title.endsWith("pediu uma conversa")).length,1);
+    assert.equal(settle(save,at+18*DAY,w).state.counselors[0],id);
+    const reconcile={type:"counselor_reconcile",counselorId:id};
+    const recovered=act(save,reconcile,at,w);
+    assert.deepEqual(recovered.state.resources,save.state.resources);
+    assert.deepEqual(recovered.state.decisionInbox.affinity[id],[]);
+    assert.throws(()=>act(recovered,reconcile,at,w),/não precisa/);
+    at+=6*DAY;
+    save=settle(save,at,w);
+    const agreed=choose(save,at,true);
+    assert.equal(agreed.state.counselors[0],id);
+    assert.deepEqual(agreed.state.decisionInbox.affinity[id],[false,false,true]);
+    const departed=choose(save,at);
+    assert.deepEqual(departed.state.counselors,["",other]);
+    const thereafter=settle(departed,at+6*DAY,w);
+    assert.equal(computed(thereafter,at+6*DAY,w).decree.counselorId,other);
+    const replaced=act(thereafter,{type:"counselor",slot:0,counselorId:id},at+6*DAY,w);
+    assert.equal(replaced.state.counselors[0],id);
+    assert.equal(replaced.state.decisionInbox.affinity[id],undefined);
+  }
+});
+test("Merchants leave one unclaimed gift per city's festival, redeemable after half a game day",()=>{
+  for(const mode of ["classic","express"]){
+    const w={...world,mode,economyVersion:3,influenceVersion:2,cityBuildings:true};
+    let save=setup(w);
+    save=act(save,{type:"king_choose",profileId:"builder",nickname:"Soberano"},START,w);
+    const order={type:"city_royal_order",cityId:save.state.cities[0].id,order:"festival"};
+    const before=save.state.resources.gold;
+    save=act(save,order,START,w);
+    const [gift]=save.state.councilRescues;
+    const day=computed(save,START,w).dayMs;
+    const claim={type:"council_claim_rescue",id:gift.id};
+    assert.equal(gift.reaction.availableAt,START+day/2);
+    assert.equal(save.state.resources.gold,before);
+    assert.throws(()=>act(save,claim,gift.reaction.availableAt-1,w),/não está disponível/);
+    const twice=act(save,order,START+day,w);
+    assert.deepEqual(twice.state.councilRescues,[gift]);
+    const claimed=act(save,claim,gift.reaction.availableAt,w);
+    assert.equal(claimed.state.resources.gold,before+80);
+    assert.equal(claimed.state.reports[0].title,"Presente dos mercadores recolhido");
+    assert.throws(()=>act(claimed,claim,gift.reaction.availableAt,w),/já foi recolhido/);
+    assert.notEqual(act(claimed,order,START+day,w).state.councilRescues[0].id,gift.id);
+  }
+});
+test("A ruin creates a protected Council claim only on arrival, and reading reports never collects it",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  const save=setup(w);
+  const visible=structuredClone(save.state);
+  visible.explored=Array.from({length:81*81},(_,index)=>`${index%81-40},${Math.floor(index/81)-40}`);
+  const ruin=E.getCozyTiles(visible,save.shared,w,START).find(tile=>tile.kind==="ruin"&&
+    Math.abs(tile.q+tile.r)<=E.worldDiagonalLimit(save.state,save.shared)&&tile.exploreCost<=500);
+  assert(ruin);
+  const explore={type:"explore",q:ruin.q,r:ruin.r};
+  const sent=act(save,explore,START,w);
+  const order=sent.state.orders.find(order=>order.kind==="explore");
+  const command={type:"council_claim_rescue",id:order.id};
+  assert.throws(()=>act(sent,command,order.arrivesAt-1,w),/não está disponível/);
+  const arrived=settle(sent,order.arrivesAt,w);
+  const [rescue]=arrived.state.councilRescues;
+  assert.equal(rescue.id,order.id);
+  assert.equal(arrived.state.resources.gold,save.state.resources.gold);
+  const read=act(arrived,{type:"read_reports"},order.arrivesAt,w);
+  assert.deepEqual(read.state.councilRescues,[rescue]);
+  const claimed=act(read,command,order.arrivesAt,w);
+  assert.equal(claimed.state.resources.gold,save.state.resources.gold+rescue.gold);
+  assert.deepEqual(claimed.state.councilRescues,[]);
+  assert.throws(()=>act(claimed,command,order.arrivesAt,w),/já foi recolhido/);
+  assert.throws(()=>act(claimed,explore,order.arrivesAt,w),/já foi totalmente explorada/);
+  const oldWorld={...w,cityBuildings:undefined};
+  const oldSent=act(setup(oldWorld),explore,START,oldWorld);
+  const oldArrival=settle(oldSent,oldSent.state.orders[0].arrivesAt,oldWorld);
+  assert.equal(oldArrival.state.councilRescues,undefined);
+  assert.equal(oldArrival.state.resources.gold,save.state.resources.gold+rescue.gold);
+});
+test("Assigned heroes strengthen their buildings and bring local decisions after urgent needs",()=>{
+  const roles={
+    general:"garrison",administrator:"factory-order",engineer:"workshops",
+    explorer:"caravan",sage:"temple-meeting",
+  };
+  for(const persistent of [false,true]){
+    const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true,persistent};
+    for(const [role,card] of Object.entries(roles)){
+      const draft=setup(w);
+      const [city]=draft.state.cities;
+      city.sectors={administration:2,economy:2,society:2,recruitment:2,defense:2};
+      const offset=[...city.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
+      const day=(4-offset%5+5)%5||5;
+      const now=START+(day-1)*DAY;
+      city.heroId="specialist";
+      draft.state.heroes=[{id:city.heroId,name:"Lia",role,cityId:city.id}];
+      const crisis=structuredClone(draft);
+      crisis.state.cities[0].life={contentment:30,lastDecisionDay:null};
+      for(const save of [draft,crisis]){
+        if(save.state.decisionInbox)delete save.state.decisionInbox.cities[city.id];
+      }
+      const view=save=>computed(settle(save,now,w),now,w).cityLife[city.id];
+      assert.equal(view(crisis).decision.id.split(":").at(-1),"crisis");
+      const baseline=structuredClone(draft);
+      baseline.state.cities[0].heroId=null;
+      baseline.state.heroes[0].cityId=null;
+      assert.equal(view(baseline).decision.id.split(":").at(-1),"square");
+      const life=view(draft);
+      assert.equal(life.decision.id.split(":").at(-1),card);
+      assert.deepEqual(life.decision.author,{name:"Lia",role});
+      if(role==="general")assert.equal(life.fortification,Math.floor(view(baseline).fortification*1.2));
+      if(role==="administrator")assert(life.production.materials>view(baseline).production.materials);
+      if(role==="engineer"){
+        const duration=E.getCozyUpgradeDurationMs(draft.state,city,"economy",DAY);
+        assert(duration<Math.round(DAY*(.04+.014*2)*(1-.25*(1+2/3))));
+      }
+      if(role==="explorer"){
+        const {satisfactionProtection}=loadCozyEngine("progression");
+        assert.equal(satisfactionProtection(draft.state,city),.09);
+      }
+      if(role==="sage"){
+        const {cityLoyaltyDelta}=loadCozyEngine("city-life");
+        assert.equal(cityLoyaltyDelta(city,-20,role),-14);
+      }
+      if(role==="general"){
+        const save=settle(draft,now,w);
+        const next=act(save,{type:"city_decision",cityId:city.id,decisionId:life.decision.id,optionId:"patrol"},now,w);
+        assert.equal(next.state.cities[0].life.loyalty,71);
+        assert.equal(computed(next,now,w).cityLife[city.id].decision,null);
+      }
+    }
+  }
+});
+test("City events drive choices and keep unresolved problems visible after a decision",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  const draft=setup(w);
+  const [city]=draft.state.cities;
+  const view=(save=draft,now=START)=>computed(save,now,w).cityLife[city.id];
+  city.life={contentment:30,loyalty:38,lastDecisionDay:null};
+  assert.deepEqual(view().attention,["Greve na cidade","Lealdade baixa"]);
+  assert.match(view().decision.id,/:crisis$/);
+
+  city.life.contentment=59;
+  assert.equal(view().event,"Protesto na praça");
+  assert.match(view().decision.id,/:families$/);
+  city.life.contentment=60;
+  const petition=view().decision;
+  assert.match(petition.id,/:loyalty-petition$/);
+  const heard=act(draft,{type:"city_decision",cityId:city.id,decisionId:petition.id,optionId:"hear"},START,w);
+  assert.equal(view(heard).loyalty,41);
+  assert.equal(view(heard).decision,null);
+  assert.deepEqual(view(heard).attention,["Lealdade baixa"]);
+
+  city.life={contentment:85,loyalty:70,lastDecisionDay:null};
+  const offset=[...city.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
+  const day=(2-offset%5+5)%5||5;
+  const now=START+(day-1)*DAY;
+  assert.equal(view(draft,now).event,"Festa na praça");
+  assert.match(view(draft,now).decision.id,/:harvest-feast$/);
+  city.life.contentment=84;
+  assert.match(view(draft,now).decision.id,/:workshops$/);
+});
+
+test("Risky city decisions publish their actual outcome and cannot charge twice",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true,persistent:true};
+  const {cityDecisionWeight}=loadCozyEngine("decision-presentation");
+  assert.deepEqual(["crisis","caravan","market","square"].map(topic=>cityDecisionWeight(`city:1:${topic}`)),
+    ["alto","médio","baixo","muito baixo"]);
+  for(const [successPercent,succeeded] of [[1,false],[99,true]]){
+    const save=setup(w);
+    const [city]=save.state.cities;
+    city.life={contentment:70,loyalty:70,lastDecisionDay:null};
+    const id=`${city.id}:1:caravan`;
+    save.state.decisionInbox.cities[city.id]={id,day:1,title:"Caravana",sector:"economy",options:[{
+      id:"venture",label:"Arriscar a rota longa",cost:{supplies:60},contentment:0,productionBonus:0,rewards:{gold:20},
+      chance:{successPercent,failure:{contentment:-3,productionBonus:0}},
+    }]};
+    const action={type:"city_decision",cityId:city.id,decisionId:id,optionId:"venture"};
+    const result=act(save,action,START,w);
+    const report=result.state.reports.find(entry=>entry.cityDecision?.id===id);
+    assert.deepEqual(report.cityDecision,{id,optionId:"venture",succeeded});
+    assert.equal(result.state.resources.supplies,save.state.resources.supplies-60);
+    assert.equal(result.state.resources.gold,save.state.resources.gold+(succeeded?20:0));
+    assert.equal(result.state.cities[0].life.contentment,succeeded?70:67);
+    assert.throws(()=>act(result,action,START,w),/já foi resolvida/);
+  }
+});
+
+test("A paid community meal counts as care at full satisfaction",()=>{
+  for(const mode of ["classic","express"]){
+    const w={...world,mode,economyVersion:3,influenceVersion:2,cityBuildings:true};
+    const draft=setup(w);
+    const [city]=draft.state.cities;
+    city.life={contentment:100,loyalty:70,lastDecisionDay:null};
+    const offset=[...city.id].reduce((sum,char)=>sum+char.charCodeAt(0),0);
+    const day=(4-offset%5+5)%5||5;
+    const now=START+(day-1)*computed(draft,START,w).dayMs;
+    const save=settle(draft,now,w);
+    const local=computed(save,now,w).cityLife[city.id].decision;
+    assert.match(local.id,/:square$/);
+    const action={type:"city_decision",cityId:city.id,decisionId:local.id,optionId:"meal"};
+    const next=act(save,action,now,w);
+    assert.equal(next.state.resources.supplies,save.state.resources.supplies-50);
+    assert.equal(next.state.cities[0].life.contentment,100);
+    assert.equal(next.state.kingdomBook.localRequests,1);
+    assert.equal(next.state.progression.council.sources.local,6);
+    assert.throws(()=>act(next,action,now,w),/já foi resolvida/);
+  }
+});
+test("A defense mission warns only its city until arrival, while persistent cards retain their choices",()=>{
+  const w={...world,economyVersion:3,influenceVersion:2,cityBuildings:true};
+  const draft=setup(w);
+  const [capital]=draft.state.cities;
+  draft.state.cities.push({...structuredClone(capital),id:"other-city",name:"Aurora",q:capital.q+1,capital:false});
+  const offer=loadCozyEngine("mini-missions").miniMissionOffer(draft.state,w,START);
+  const {cityId}=offer.horde;
+  const other=draft.state.cities.find(city=>city.id!==cityId);
+  assert(!computed(draft,START,w).cityLife[cityId].attention.length);
+  const marching=act(draft,{type:"mini_mission",id:offer.id,accept:true},START,w);
+  const view=computed(marching,START,w).cityLife;
+  assert.equal(view[cityId].event,"Voluntários nos portões");
+  assert.deepEqual(view[cityId].attention,["Ameaça à cidade"]);
+  assert.match(view[cityId].decision.id,/:volunteer-watch$/);
+  assert(!view[other.id].attention.length);
+  const {arrivesAt}=marching.state.orders.find(order=>order.miniMission);
+  assert(!computed(marching,arrivesAt,w).cityLife[cityId].attention.includes("Ameaça à cidade"));
+
+  const persistentWorld={...w,persistent:true};
+  const persistent=setup(persistentWorld);
+  const [city]=persistent.state.cities;
+  const prior=computed(persistent,START,persistentWorld).cityLife[city.id].decision;
+  assert(prior);
+  city.life={contentment:70,loyalty:35,lastDecisionDay:null};
+  const after=computed(settle(persistent,START,persistentWorld),START,persistentWorld).cityLife[city.id];
+  assert.equal(after.event,"Petição dos moradores");
+  assert.equal(after.decision.id,prior.id);
+});
 test("Area migration conserves reserves; alliance access is live and exhaustion keeps land",()=>{
  let a=setup(),now=START;
  const groups=new Map();
@@ -425,6 +921,20 @@ test("Sanctuary districts reject new city construction without deleting existing
  save.state.explored.push(tile.id);
  assert.throws(()=>act(save,{type:'annex',q:tile.q,r:tile.r,heroId:'free-hero'}),/santuário/);
  assert.equal(settle(save,START).state.cities[0].q,22);
+});
+test("Spawn collision fallback skips a neighboring sanctuary cell and keeps the existing capital",()=>{
+ const save=setup();
+ const city=save.state.cities[0];
+ Object.assign(city,{q:22,r:4});
+ save.shared.claims={
+   "22,4":{playerId:"neighbor",cityId:"neighbor-capital",name:"Vizinha",level:1},
+ };
+ const settled=settle(save,START);
+ assert.notDeepEqual([settled.state.cities[0].q,settled.state.cities[0].r],[21,3]);
+ const target=settled.state.cities[0];
+ assert(Math.max(Math.abs(target.q-22),Math.abs(target.r),Math.abs(target.q-22+target.r))>3);
+ assert.equal(settled.shared.claims["22,4"].playerId,"neighbor");
+ assert.equal(settled.shared.claims[`${target.q},${target.r}`].playerId,save.state.playerId);
 });
 test("Local decisions affect one city, charge once and reject foreign or stale choices",()=>{
  let save=setup();save.state.cities.push({...structuredClone(save.state.cities[0]),id:'second-local',q:save.state.cities[0].q+2,capital:false});save=settle(save,START);

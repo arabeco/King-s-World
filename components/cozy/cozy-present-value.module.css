@@ -1,0 +1,10 @@
+.value {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  min-width: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.value .label { font-size: .78rem; color: #d1c6b4; }
+.value .current { color: #fff3db; font-size: 1.25rem; line-height: 1.15; }
+.value .future { color: #d9b77d; font-size: .78rem; font-weight: 500; }

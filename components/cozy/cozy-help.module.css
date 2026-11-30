@@ -7,5 +7,5 @@
 
 .trigger[data-compact]{padding:0;min-width:44px;width:44px;flex-shrink:0;justify-content:center}
 
-.next:not(:disabled) {background:var(--kw-action-gold); color:var(--kw-action-ink); border-color:var(--kw-action-border); text-shadow:none; box-shadow:var(--kw-action-shadow);}
+.next:not(:disabled) {background:var(--kw-action-fill); color:var(--kw-action-ink); border-color:var(--kw-action-border); text-shadow:none; box-shadow:var(--kw-action-shadow);}
 .skip:not(:disabled) {background:var(--kw-action-secondary); color:var(--kw-action-secondary-ink); border-color:#a79772;}

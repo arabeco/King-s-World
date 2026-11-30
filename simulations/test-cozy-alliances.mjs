@@ -90,6 +90,58 @@ test('Persistent gift packages conserve resources and enforce both daily quotas 
   assert.equal(r.states.p2.allianceGiftDay.received,1);
  }
 });
+test('Trade requires two active allies and exchanges both packs exactly once',()=>{
+ const r=realm({...world,persistent:true}),id=create(r);
+ r.act('p2',{type:'alliance_join',allianceId:id});
+ r.act('p3',{type:'alliance_join',allianceId:id});
+ const {visibleAllianceTrades,pruneAllianceTrades}=loadCozyEngine('alliance-trades');
+ const command={type:'alliance_trade_offer',allianceId:id,recipientId:'p2',offer:'materials',offerAmount:100,requestAmount:50};
+ const apply=(actor,other,action,now=START)=>E.applyAllianceTrade(r.states[actor],r.states[other],r.shared,r.w,action,now);
+ const resources=r.states;
+ const balances=()=>['p1','p2'].map(key=>({...resources[key].resources}));
+ const initial=balances();
+ assert.throws(()=>apply('p1','p2',{...command,offer:'gold'}),/materiais/);
+ assert.throws(()=>apply('p1','p2',{...command,requestAmount:-50}),/pacotes/);
+ assert.throws(()=>apply('p1','p4',{...command,recipientId:'p4'}),/mesma aliança/);
+ apply('p1','p2',command);
+ assert.deepEqual(balances(),initial);
+ assert.deepEqual(visibleAllianceTrades(r.shared,'p3'),[]);
+ assert.throws(()=>apply('p1','p2',command),/pendente/);
+ const [trade]=visibleAllianceTrades(r.shared,'p2');
+ const accept={type:'alliance_trade_respond',tradeId:trade.id,accept:true};
+ assert.throws(()=>apply('p1','p2',accept),/destinatário/);
+ assert.throws(()=>apply('p3','p1',accept),/destinatário/);
+ resources.p1.resources.materials=99;
+ const beforeReject=balances();
+ assert.throws(()=>apply('p2','p1',accept),/sem saldo/);
+ assert.deepEqual(balances(),beforeReject);
+ resources.p1.resources.materials=5000;
+ const scores=['p1','p2'].map(player=>r.view(player).influence.total);
+ apply('p2','p1',accept);
+ assert.deepEqual(balances(),[
+   {gold:5000,materials:4900,supplies:5050},{gold:5000,materials:5100,supplies:4950},
+ ]);
+ assert(['p1','p2'].every(player=>resources[player].reports[0].title==='Troca concluída'));
+ assert.deepEqual(['p1','p2'].map(player=>r.view(player).influence.total),scores);
+ assert.throws(()=>apply('p2','p1',accept),/terminou/);
+ apply('p1','p2',command);
+ const expired=visibleAllianceTrades(r.shared,'p2')[0];
+ assert.throws(()=>apply('p2','p1',{...accept,tradeId:expired.id},expired.expiresAt),/terminou/);
+ pruneAllianceTrades(r.shared,Object.values(resources),expired.expiresAt);
+ assert.deepEqual(visibleAllianceTrades(r.shared,'p2'),[]);
+ apply('p1','p2',command);
+ const canceled=visibleAllianceTrades(r.shared,'p2')[0];
+ apply('p1','p2',{...accept,tradeId:canceled.id,accept:false});
+ assert.deepEqual(visibleAllianceTrades(r.shared,'p2'),[]);
+ apply('p1','p2',command);
+ const declined=visibleAllianceTrades(r.shared,'p2')[0];
+ apply('p2','p1',{...accept,tradeId:declined.id,accept:false});
+ assert.deepEqual(visibleAllianceTrades(r.shared,'p2'),[]);
+ apply('p1','p2',command);
+ r.act('p2',{type:'alliance_leave'});
+ pruneAllianceTrades(r.shared,Object.values(resources),START);
+ assert.deepEqual(visibleAllianceTrades(r.shared,'p2'),[]);
+});
 test('Persistent alliance notices belong to the recipient and reissued requests are new',()=>{
  const r=realm({...world,persistent:true}),id=create(r);
  r.act('p1',{type:'alliance_invite',playerId:'p2'});

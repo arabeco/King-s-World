@@ -13,8 +13,20 @@ export function isNewNotice(state: CozyState, id: string) {
   return !state.seenNotices?.includes(id);
 }
 
-export function isUnreadReport(state: CozyState, report: CozyReport, persistent?: boolean) {
-  return report.at > state.readAt && (!persistent || isNewNotice(state, reportNotice(report.id)));
+export function isUnreadReport(state: CozyState, report: CozyReport, _persistent?: boolean) {
+  return report.at > state.readAt && isNewNotice(state, reportNotice(report.id));
+}
+
+const orderResultTitles = new Set([
+  "Obra concluída", "Setor concluído", "Pesquisa concluída", "Expedição retornou",
+  "Saque concluído", "Caravana comercial voltou", "Coleta recebida",
+]);
+
+export function unreadOrderResults(state: CozyState, persistent?: boolean) {
+  return state.reports.filter(report =>
+    (report.completedWork || report.miniMission || report.kind === "exploration" || orderResultTitles.has(report.title)) &&
+    isUnreadReport(state, report, persistent),
+  ).sort((a, b) => b.at - a.at);
 }
 
 export function unreadAllianceGifts(state: CozyState) {

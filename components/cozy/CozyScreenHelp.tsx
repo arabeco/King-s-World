@@ -1,6 +1,8 @@
 "use client";
 
 import CozyFirstVisitHelp from "./CozyFirstVisitHelp";
+import {usesOptionalHordes} from "@/lib/cozy/mini-missions";
+import type {CozyWorld} from "@/lib/cozy/types";
 
 const guides = {
  map: {title:"Como explorar o mundo",steps:[
@@ -9,7 +11,7 @@ const guides = {
   {art:"/icons/alliance-crest-v1.png",title:"Fronteiras e reservas",text:"Branco indica exploração. Cor e brasão indicam o dono. O tracejado marca reservas. Uma silhueta na névoa indica uma torre avistada."},
  ]},
  crown: {title:"Como comandar seu reino",steps:[
-  {art:"/icons/nav-empire.png",title:"Sua Coroa",text:"As cinco áreas reúnem os comandos do reino. Toque nos ícones para construir, recrutar e decidir."},
+  {art:"/icons/nav-empire.png",title:"Seu Reino",text:"As cinco áreas ficam na barra de baixo. No Reino, use os atalhos para o Mapa e os Relatos."},
   {art:"/icons/recursos.png",title:"Tudo à vista",text:"O topo mostra dias reais. Ordens e hordas mostram o tempo até a chegada e continuam enquanto você está fora."},
   {art:"/icons/nav-cities.png",title:"Seu próximo passo",text:"Toque no próximo passo para ver até três opções. Os atalhos só abrem a tela; nada é gasto até você confirmar a ação."},
  ]},
@@ -31,11 +33,11 @@ const guides = {
   {art:"/icons/action-defend.png",title:"Volte à ação",text:"Use os filtros e a busca. Os atalhos de cada relato levam ao lugar que precisa de atenção."},
  ]},
  influence: {title:"Como acompanhar sua influência",steps:[
-  {art:"/icons/influencia.png",title:"Cinco caminhos",text:"O dourado mostra seus pontos. A faixa cinza é uma referência de simulações para este período, não uma meta nem uma média real."},
+  {art:"/icons/influencia.png",title:"Glória do Reino",text:"A barra no topo mostra o caminho até 1.500 de influência. Os anéis no rodapé mostram o progresso de cada área."},
   {art:"/icons/influence-legacy.png",title:"Seu selo",text:"Alcance 1.500 de influência para registrar o Selo de Vitória. A temporada continua até o ranking final."},
  ]},
  infrastructure: {title:"Como evoluir suas cidades",steps:[
-  {art:"/icons/nav-cities.png",title:"Cada cidade conta",text:"Abra uma cidade para ver os cinco setores e escolher sua próxima obra."},
+  {art:"/icons/nav-cities.png",title:"Cada cidade conta",text:"Toque numa cidade para abrir as decisões. Para escolher uma obra, abra Setores."},
   {art:"/buildings/palacio.png",title:"Nível e cuidado",text:"Obras aumentam os níveis. As decisões da cidade cuidam da eficiência, da confiança e dos reparos."},
   {art:"/icons/influence-infrastructure.png",title:"Seu reino cresce",text:"A base inicial não dá influência. Termine obras para aumentar o reconhecimento de Infraestrutura."},
  ]},
@@ -86,7 +88,7 @@ const persistentGuides: Partial<Record<keyof typeof guides,{title:string;steps:{
   {art:"/icons/influencia.png",title:"Seu caminho à Ascensão",text:"A aba Ascensão mostra sua influência atual, seu recorde e a meta de 1.500."},
  ]},
  influence: {...guides.influence,steps:[
-  {art:"/icons/influencia.png",title:"Cinco caminhos",text:"Veja a influência das cinco áreas da Coroa. Toque em uma área para ver de onde vêm seus pontos."},
+  {art:"/icons/influencia.png",title:"Cinco caminhos",text:"Toque numa das cinco áreas para ver de onde vêm seus pontos. A barra Glória do Reino acompanha o caminho até 1.500."},
   {art:"/icons/influence-legacy.png",title:"Meta do reinado",text:"Acompanhe sua influência atual e seu recorde na aba Ascensão em Conquistas."},
  ]},
  alliance: {...guides.alliance,steps:[
@@ -96,7 +98,28 @@ const persistentGuides: Partial<Record<keyof typeof guides,{title:string;steps:{
  ]},
 };
 
-export default function CozyScreenHelp({screen,playerId,enabled=true,compact=true,inHeader=true,persistent,automatic}:{screen:keyof typeof guides;playerId:string;enabled?:boolean;compact?:boolean;inHeader?:boolean;persistent?:boolean;automatic?:boolean}){
- const guide=(persistent ? persistentGuides[screen] : undefined) ?? guides[screen];
+const buildingGuides: Partial<typeof guides> = {
+  city: {...guides.city,steps:[
+   {art:"/buildings/palacio.png",title:"Cinco prédios",text:"Cada prédio evolui do nível 0 ao 3. No nível 15 da cidade, o Monumento aparece na aba Prédios."},
+   {art:"/icons/influence-society.png",title:"Satisfação e lealdade",text:"Confira as duas barras em Decisões. Satisfação afeta a produção e lealdade ajuda nas escolhas arriscadas."},
+  ]},
+  infrastructure: {...guides.infrastructure,steps:[
+   {art:"/icons/nav-cities.png",title:"Cidades que precisam de você",text:"Infra lista as decisões pendentes. Toque numa cidade para responder ou abra Prédios para fazer uma obra."},
+   {art:"/icons/building-production.png",title:"A Fábrica faz a Infra crescer",text:"A Fábrica produz materiais e aumenta a capacidade das coletas que partem dessa cidade."},
+  ]},
+ };
+
+export default function CozyScreenHelp({screen,playerId,enabled=true,compact=true,inHeader=true,persistent,automatic,world}:{screen:keyof typeof guides;playerId:string;enabled?:boolean;compact?:boolean;inHeader?:boolean;persistent?:boolean;automatic?:boolean;world?:CozyWorld}){
+ const baseGuide=(persistent ? persistentGuides[screen] : undefined) ?? guides[screen];
+ const optionalMissions=world && usesOptionalHordes(world);
+ const guide=(world?.cityBuildings ? buildingGuides[screen] : undefined) ?? (
+  optionalMissions && screen==="military" ? {...guides.military,steps:[
+    guides.military.steps[0],
+    {art:"/icons/action-defend.png",title:"Missões opcionais",text:"As ameaças chegam pelo Conselho. Confira a chance de vitória, o prazo e o custo antes de aceitar."},
+   ]} :
+  world?.cityBuildings && !persistent && screen==="influence" ? {...guides.influence,steps:[
+    guides.influence.steps[0],
+    {art:"/icons/influence-legacy.png",title:"Seu selo",text:"Nos últimos 30 dias de jogo, atravesse o Portal com 1.500 ou mais de influência para receber o Selo de Vitória."},
+   ]} : baseGuide);
  return <CozyFirstVisitHelp helpId={`${screen}:${playerId}`} enabled={enabled} compact={compact} inHeader={inHeader} automatic={automatic} title={guide.title} steps={guide.steps}/>;
 }

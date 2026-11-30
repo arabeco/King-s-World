@@ -17,6 +17,7 @@ const PUBLIC_ENV = [
   "NEXT_PUBLIC_KW_SHOW_PVP",
   "KW_APP_API_URL",
   "KW_APP_DEV_AUTH",
+  "KW_APP_ENABLE_PREMIUM_CHECKOUT",
 ];
 
 export default defineConfig(({ mode }) => {

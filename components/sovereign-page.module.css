@@ -1,2 +1,69 @@
 .page{min-height:100dvh;padding:env(safe-area-inset-top) 12px 28px;background:radial-gradient(ellipse at 50% 0%,#38342e55,transparent 45%),linear-gradient(115deg,#171819,#202021 48%,#151617);color:#f4e9cd}.stage{max-width:540px;position:relative;margin:auto}.back{position:absolute;z-index:1;top:5px;left:0;width:44px;height:44px;background:transparent;border:0;color:#dfccaa;font:38px/1 Georgia;cursor:pointer}.page>details{color:#c8b998;font-size:13px}
 .legacyLink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;margin:0 0 10px;border:1px solid #b6a07555;border-radius:8px;color:#f0d48e}
+
+.page[data-kw-scene] .stage > h1 {
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--kw-glass-ink);
+  text-shadow: 0 2px 5px #110e13;
+}
+.page[data-kw-scene] {
+  --kw-glass-reading: #201a23db;
+  --kw-reading-surface: #221c26;
+  background: linear-gradient(180deg, #211b256b, #211b25b8 42%, #1a1820ec 100%);
+}
+.page[data-kw-scene="account-inventory"],
+.page[data-kw-scene="account-legacy"] {
+  --kw-glass-reading: #2a231bdf;
+  --kw-reading-surface: #282119;
+  background: linear-gradient(180deg, #2a231b63, #251e18be 43%, #211b17ee 100%);
+}
+.page[data-kw-scene] :global(:is([data-mode="profile"], [data-mode="inventory"], [data-mode="shop"])) {
+  border-block: 1px solid var(--kw-glass-divider);
+  background: linear-gradient(180deg, var(--kw-glass-reading), var(--kw-reading-surface));
+  color: var(--kw-glass-ink);
+  padding-inline: 10px;
+}
+.page[data-kw-scene] > details > summary {
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--kw-glass-reading);
+  color: var(--kw-glass-ink);
+}
+
+.page[data-kw-scene="account-profile"] {
+  --profile-vignette: linear-gradient(180deg, #17131ca6, #1e1524d9 46%, #151019f5 100%);
+}
+.page[data-kw-scene="account-profile"]::before {
+  background: var(--profile-vignette), var(--kw-page-art) var(--kw-page-position, center) / cover no-repeat;
+}
+.page[data-kw-scene="account-profile"] :global([data-mode="profile"]) {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+}
+.page[data-kw-scene="account-profile"] .back {
+  display: grid;
+  place-items: center;
+  border: 1px solid #e0c4b34f;
+  border-radius: 50%;
+  background: #241b2ce0;
+  font: 27px/1 system-ui, sans-serif;
+}
+
+.accountSettings { max-width: 540px; margin: 24px auto 0; }
+.accountSettings > summary { cursor: pointer; min-height: 44px; padding: 12px; }
+.settingsBody { display: grid; gap: 12px; padding: 12px; border-bottom: 1px solid var(--kw-glass-divider); }
+.settingsBody input { color: #fff0de; background: #1a141e; }
+.settingsActions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.deleteAccount {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #f2a89f;
+  font: inherit;
+  cursor: pointer;
+}

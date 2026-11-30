@@ -14,10 +14,9 @@ export function MarketingShell({
   compact?: boolean;
 }) {
   return (
-    <main className={`marketing-shell marketing-shell--${scene}`}>
-      <div className="marketing-brand-mark" aria-hidden="true" />
+    <main className={`marketing-shell marketing-shell--${scene} kw-game-theme`}>
       <section className={`marketing-hero${compact ? " marketing-hero--compact" : ""}`}>
-        <p className="eyebrow">KingsWorld</p>
+        <p className="eyebrow">King’s World</p>
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </section>

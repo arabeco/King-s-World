@@ -13,6 +13,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        CouncilAdsRegistration.register(this);
         // Register before BridgeActivity constructs/loads the WebView, including
         // low-memory termination during the first page load.
         bridgeBuilder.addWebViewListener(new WebViewListener() {

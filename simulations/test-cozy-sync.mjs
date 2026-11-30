@@ -25,11 +25,16 @@ try{
   const dependencies={
    react:window.React,
    '@/lib/cozy/snapshot-order':orderModule.exports,
+   '@/lib/ui-feedback':{triggerHaptic: tone=>window.tactileEvents.push(tone)},
    // These lightweight snapshots test transport (the confirmed path). test-app-shell checks
    // instant taps with the real rules, and that their prediction matches the server.
-   '@/lib/cozy/predict':{predictCozyPayload:()=>null},
+   '@/lib/cozy/predict':{predictCozyPayload:(base,action,serverNow)=>{
+    if(action.type!=="book_goal_reward"||base.state.claimedGoal)return null;
+    return {...base,serverNow,state:{...base.state,claimedGoal:true,materials:base.state.materials+10}};
+   }},
   };
   new Function('require','module','exports',hook)(name=>dependencies[name],hookModule,hookModule.exports);
+  window.tactileEvents=[];
   window.testRoot=ReactDOM.createRoot(document.querySelector('#app'));
   window.renderWorld=id=>{
    // Keep a stable component identity to exercise the actual world-id effect.
@@ -39,7 +44,7 @@ try{
  },{ordering:compile('lib/cozy/snapshot-order.ts'),hook:compile('components/cozy/useCozyWorld.ts')});
  };
  await mountHarness(page);
- const snapshot=(id,revision,serverNow=Date.now())=>({world:{id},revision,serverNow,state:{playerId:`player-${id}`,orders:[]},computed:{cityLife:{}}});
+ const snapshot=(id,revision,serverNow=Date.now())=>({world:{id},revision,serverNow,state:{playerId:`player-${id}`,orders:[],reports:[]},computed:{cityLife:{}}});
  let requests=[],handler=async route=>route.fulfill({json:snapshot('a',1)});
  await page.route('**/api/worlds/*/cozy',async route=>{requests.push(route.request());await handler(route);});
  await page.evaluate(()=>window.renderWorld('a'));
@@ -268,6 +273,60 @@ try{
   await clean.evaluate(()=>{for(const key of ['localStorage','sessionStorage'])Object.defineProperty(window,key,{configurable:true,get(){throw new DOMException('Storage disabled','SecurityError');}});});
   assert.equal(await clean.evaluate(()=>window.cozy.act({type:'read_reports'})),true);
   await clean.close();
+ });
+ await check('Royal event expiry and the happy-day milestone refresh without an active order',async()=>{
+  const tab=await browser.newPage();await mountHarness(tab);await tab.clock.install();
+  const initial=snapshot('royal-times',1);
+  initial.computed.cityLife={capital:{royalEvents:[{id:'festival',endsAt:initial.serverNow+1000}]}};
+  let reply=initial;
+  await tab.route('**/api/worlds/*/cozy',route=>route.fulfill({json:reply}));
+  await tab.evaluate(()=>window.renderWorld('royal-times'));
+  await tab.waitForFunction(()=>window.cozy?.payload?.revision===1);
+  const afterEvent=snapshot('royal-times',2,initial.serverNow+3000);
+  afterEvent.computed.dayMs=86400000;
+  afterEvent.state.kingdomBook={happySince:afterEvent.serverNow-afterEvent.computed.dayMs+1000};
+  reply=afterEvent;
+  await tab.clock.runFor(3000);await tab.waitForFunction(()=>window.cozy.payload.revision===2);
+  reply=snapshot('royal-times',3,afterEvent.serverNow+3000);
+  await tab.clock.runFor(3000);await tab.waitForFunction(()=>window.cozy.payload.revision===3);
+  await tab.close();
+ });
+ await check('Reward updates immediately, spends one receipt, rolls back on rejection and only celebrates a confirmation',async()=>{
+  const tab=await browser.newPage();await mountHarness(tab);
+  const initial=snapshot('reward',1);
+  initial.state.materials=50;
+  let posts=0, release;
+  let gate = new Promise(resolve=>release=resolve);
+  let reject = true;
+  await tab.route('**/api/worlds/*/cozy',async route=>{
+   if(route.request().method()==='GET')return route.fulfill({json:initial});
+   posts++;
+   await gate;
+   if(reject)return route.fulfill({status:422,json:{error:'Recompensa indisponível.'}});
+   await route.fulfill({json:{...initial,revision:2,serverNow:Date.now(),state:{...initial.state,materials:60,claimedGoal:true}}});
+  });
+  await tab.evaluate(()=>window.renderWorld('reward'));
+  await tab.waitForFunction(()=>window.cozy.payload?.revision===1);
+  const tap = ()=>tab.evaluate(()=>{window.claim=window.cozy.act({type:'book_goal_reward',goalId:'test'});});
+  await tap();
+  await tab.waitForFunction(()=>window.cozy.payload.state.materials===60);
+  assert.equal(await tab.evaluate(()=>window.cozy.lastAction),null);
+  assert.deepEqual(await tab.evaluate(()=>window.tactileEvents),[]);
+  assert.equal(await tab.evaluate(()=>window.cozy.act({type:'book_goal_reward',goalId:'test'})),false);
+  release();
+  assert.equal(await tab.evaluate(()=>window.claim),false);
+  await tab.waitForFunction(()=>window.cozy.payload.state.materials===50);
+  assert.deepEqual(await tab.evaluate(()=>window.tactileEvents),['blocked']);
+  reject=false;
+  gate=new Promise(resolve=>release=resolve);
+  await tap();
+  await tab.waitForFunction(()=>window.cozy.payload.state.materials===60);
+  release();
+  assert.equal(await tab.evaluate(()=>window.claim),true);
+  await tab.waitForFunction(()=>window.cozy.lastAction?.action.type==='book_goal_reward');
+  assert.equal(posts,2);
+  assert.deepEqual(await tab.evaluate(()=>window.tactileEvents),['blocked','success']);
+  await tab.close();
  });
  console.log(`PASS ${checks} synchronization scenarios (React + local browser transport).`);
 }finally{await browser.close();}

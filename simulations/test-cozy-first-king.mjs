@@ -55,9 +55,9 @@ try{
   await page.setViewportSize({width,height});const nav=await page.getByRole('navigation',{name:'Áreas do reino'}).boundingBox();
   for(const label of ['Infraestrutura','Militar','Governo','Conselho','Conquistas']){const b=await page.getByRole('button',{name:label,exact:true}).boundingBox();assert.ok(b.y+b.height<=nav.y+1,`started ${width}x${height} ${label}: bottom ${b.y+b.height}, nav ${nav.y}`);}
  }
- await page.setViewportSize({width:360,height:740});await page.getByRole('button',{name:/Detalhes da influência/}).tap();const influence=page.getByRole('dialog',{name:'Influência',exact:true});await influence.waitFor();
+ await page.setViewportSize({width:360,height:740});await page.getByRole('button',{name:/Detalhes da influência/}).tap();const influence=page.getByRole('region',{name:'Influência',exact:true});await influence.waitFor();
  const influenceGuide=page.getByRole('dialog',{name:'Como acompanhar sua influência'});await influenceGuide.waitFor();await influenceGuide.getByRole('button',{name:'Fechar ajuda'}).tap();
- await influence.getByRole('button',{name:'Fechar painel'}).tap();await page.getByRole('button',{name:'Mundo',exact:true}).tap();
+ await influence.getByRole('button',{name:'Voltar'}).tap();await page.getByRole('button',{name:'Mundo',exact:true}).tap();
  const mapGuide=page.getByRole('dialog',{name:'Como explorar o mundo'});await mapGuide.waitFor();await mapGuide.getByRole('button',{name:'Fechar ajuda'}).tap();
  for(const {width,height} of [{width:320,height:568},{width:360,height:640},{width:390,height:844}]){
   await page.setViewportSize({width,height});await page.getByRole('button',{name:'Restaurar visão da capital'}).tap();
@@ -201,7 +201,7 @@ try{
   }
   if(label==='Conselho'){
    const sign=panel.getByRole('button',{name:'Assinar',exact:true});
-   assert.ok(await sign.isDisabled());
+   assert.equal(await sign.count(),0);
    await panel.locator('button[aria-pressed="false"]').first().tap();
    assert.ok(await sign.isEnabled());await audit(page,'Conselho - assinar');
    const response=page.waitForResponse(r=>r.url().endsWith('/cozy')&&r.request().method()==='POST');

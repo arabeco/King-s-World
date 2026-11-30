@@ -6,7 +6,7 @@ import {CollectionHub} from "@/components/profile/CollectionHub";
 import styles from "@/components/sovereign-page.module.css";
 export default async function InventoryPage({searchParams}:{searchParams:{season?:string}}) {
   await requireAuthenticatedAppUser();
-  return <main className={styles.page}><div className={styles.stage}>
+  return <main className={`${styles.page} kw-scenic-page`} data-kw-scene="account-inventory"><div className={styles.stage}>
     <AccountNavigation active="inventory"/>
     <h1>Inventário</h1>
     {persistentWorldsEnabled() &&<Link className={styles.legacyLink} href="/inventory/legacy">Legado</Link>}

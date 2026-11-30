@@ -1,0 +1,25 @@
+.order {
+  display: grid;
+  position: relative;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  width: 100%;
+  min-height: 53px;
+  margin-block: 6px;
+  padding: 8px 11px 9px;
+  border: 1px solid #d3ae6c65;
+  border-radius: 7px;
+  background: linear-gradient(110deg, #2d393b, #192127);
+  box-shadow: inset 0 1px #f8deaf22, 0 3px 8px #0004;
+  color: #f5dfb4;
+  text-align: start;
+  font: inherit;
+}
+button.order { cursor: pointer; }
+.name { display: grid; gap: 3px; min-width: 0; }
+.name strong { font-size: .82rem; overflow-wrap: anywhere; }
+.name small { color: #e4d5be; font-size: .72rem; }
+.name time { color: #f9d48f; font-weight: 700; font-variant-numeric: tabular-nums; }
+.progress { grid-column: 2 / -1; width: 100%; height: 4px; accent-color: #d6ad65; }
+.order:focus-visible { outline: 2px solid #edcd8c; outline-offset: 2px; }

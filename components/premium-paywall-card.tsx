@@ -149,13 +149,15 @@ export function PremiumPaywallCard() {
     <header className={styles.heading}><Link href="/profile" aria-label="Voltar ao perfil">‹</Link><h1>Coroa Premium</h1><Crown aria-hidden="true"/></header>
     <img className={styles.crest} src="/icons/premium.png" alt=""/>
     <p className={styles.subtitle}>Sua identidade em todos os reinos</p>
-    <div className={styles.status} role="status"><ShieldCheck size={18}/>{loadingOffer?"Consultando assinatura…":premiumActive?"Premium ativo":"Coleção em preparação"}</div>
+    <div className={styles.status} role="status"><ShieldCheck size={18}/>{loadingOffer?"Consultando assinatura…":premiumActive?"Premium ativo":PREMIUM_SALES_ENABLED?"Conta gratuita":"Assinatura em preparação"}</div>
     
     <div className={styles.features}>
       <div><Crown/><span>Até cinco mundos ativos<small>Conta gratuita: um mundo ativo</small></span></div>
-      <div><Sparkles/><span>Sem propaganda<small>Mundos com senha e visual exclusivo</small></span></div>
+      <div><Sparkles/><span>Mundos com senha<small>Escolha com quem jogar</small></span></div>
+      <div><ShieldCheck/><span>Acabamento imperial<small>Personalize o brasão do seu reino</small></span></div>
+      <div><Sparkles/><span>Conselho do Reino<small>Até cinco consultas por dia, sem publicidade</small></span></div>
     </div>
-    <details className={styles.info}><summary>Como vai funcionar</summary><p>Premium reúne cinco mundos simultâneos, remoção de anúncios, criação de mundos com senha e acesso ao visual exclusivo.</p><p>A assinatura será disponibilizada quando os benefícios e a validação Android estiverem concluídos. Gemas e reis comprados pertencem à coleção da conta.</p></details>
+    <details className={styles.info}><summary>Como funciona</summary><p>Com o Premium ativo, você pode jogar em até cinco mundos e criar mundos com senha. Se a assinatura expirar, você conserva seus mundos ativos. O limite da conta gratuita volta a valer para novas entradas.</p><p>Gemas e reis comprados pertencem à coleção da conta.</p></details>
     {entitlement?.expires_at&&<p className={styles.subtitle}>{Math.max(0,Math.ceil((Date.parse(entitlement.expires_at)-Date.now())/86_400_000))} dias restantes · até {new Date(entitlement.expires_at).toLocaleDateString("pt-BR")}{entitlement.status==='canceled'?' · renovação cancelada':''}</p>}
     <button className="primary-button" type="button" disabled={!PREMIUM_SALES_ENABLED || !offer || loadingOffer || !isNativeAndroidBillingAvailable() || busy!==null || premiumActive} onClick={handlePurchase}>{busy==="purchase"?"Verificando…":premiumActive?"Premium ativo":PREMIUM_SALES_ENABLED?`Assinar · ${offer?.priceString??"Indisponível"}`:"Em preparação"}</button>
     <button className={styles.restore} type="button" disabled={!isNativeAndroidBillingAvailable() || loadingOffer || busy!==null} onClick={handleRestore}><RotateCcw size={16}/>{busy==="restore"?"Restaurando…":"Restaurar assinatura"}</button>

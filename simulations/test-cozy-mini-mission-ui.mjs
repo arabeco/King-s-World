@@ -26,9 +26,13 @@ try {
  delete founded.state.firstAudience;founded.state.army.militia=100;founded.state.resources.supplies=500;
  await db.query('update kw_cozy_player_states set state_json=$1::jsonb,revision=revision+1 where world_player_id=$2',[JSON.stringify(founded.state),founded.state.playerId]);
  await context.addInitScript(id=>{for(const screen of ['crown','cities','city','council','influence'])localStorage.setItem(`kw-screen-help:v1:${screen}:${id}`,'seen');},founded.state.playerId);
- await page.goto(base+`/world/${world.slug}/intelligence`,{waitUntil:'networkidle'});
- const card=page.getByRole('button',{name:/Encontro disponível/});await card.waitFor();await card.tap();
- const dialog=page.getByRole('dialog').filter({hasText:'Encontro opcional'});await dialog.waitFor();
+ await page.goto(base+`/world/${world.slug}/intelligence`,{waitUntil:'domcontentloaded',timeout:60000});
+ const councilMission=founded.world.cityBuildings&&founded.world.combatMode!=='competitive';
+ if(councilMission)await page.getByRole('navigation',{name:'Áreas do reino'}).getByRole('button',{name:'Sociedade',exact:true}).tap();
+ const card=page.getByRole('button',{name:/Encontro disponível|Inês ·/});
+ await card.waitFor();await card.tap();
+ const dialog=page.getByRole('dialog').filter({hasText:councilMission?'Missão opcional':'Encontro opcional'});await dialog.waitFor();
+ await dialog.getByRole('button',{name:'Enviar exército',exact:true}).getByText('30',{exact:true}).waitFor();
  for(const width of [320,390,430]){await page.setViewportSize({width,height:844});assert(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));await dialog.getByRole('button',{name:'Enviar exército'}).scrollIntoViewIfNeeded();assert(await dialog.getByRole('button',{name:'Enviar exército'}).isEnabled());}
  await page.setViewportSize({width:390,height:844});await dialog.getByRole('button',{name:'Enviar exército'}).scrollIntoViewIfNeeded();
  const images=await dialog.locator('svg image').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));assert(images.length>=3);for(const src of images){const response=await page.request.get(new URL(src,base).href);assert(response.ok(),`asset ${src}: ${response.status()}`);}await page.waitForLoadState('networkidle');

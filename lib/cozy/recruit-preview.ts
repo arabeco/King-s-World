@@ -1,8 +1,8 @@
 import type {CozyPayload,CozyTroop} from './types';
 import {armyPower,defensePower,wallPower} from './military-power';
-import {committedTroops,empireArmy} from './expedition-army';
+import {empireArmy,freeArmySlots} from './expedition-army';
 import {hasZeroProgression,progressionBreakdown,zeroInfluence} from './progression';
-import {canRecruitTroop} from './catalog';
+import {canRecruitTroop,fullRecruitmentGroups,recruitmentGroupSize} from './catalog';
 import {royalBonus} from './royal-profiles';
 
 /** Immediate purchase result, with current bonuses. No future horde win is credited. */
@@ -19,12 +19,13 @@ export function recruitPreview(data:CozyPayload,troop:CozyTroop,quantity:number,
 
 /** Smallest affordable lot covering the known horde. A null result means it cannot cover it. */
 export function hordeRecruitment(data:CozyPayload,troop:CozyTroop,maxUnits:number,at:number){
- const limit=Math.max(0,Math.floor(maxUnits));
+ const groupSize=recruitmentGroupSize(data.world);
+ const limit=fullRecruitmentGroups(data.world,maxUnits);
  if(!data.computed.nextHorde||recruitPreview(data,troop,0,at).shortfall===0)return 0;
  if(recruitPreview(data,troop,limit,at).shortfall>0)return null;
- let low=1,high=limit;
- while(low<high){const mid=Math.floor((low+high)/2);if(recruitPreview(data,troop,mid,at).shortfall===0)high=mid;else low=mid+1;}
- return low;
+ let low=1,high=limit/groupSize;
+ while(low<high){const mid=Math.floor((low+high)/2);if(recruitPreview(data,troop,mid*groupSize,at).shortfall===0)high=mid;else low=mid+1;}
+ return low*groupSize;
 }
 
 /** A visual estimate from the last confirmed state. Never used to authorize a command. */
@@ -33,10 +34,10 @@ export function projectRecruitment(data: CozyPayload, troop: CozyTroop, amount: 
  if(!computed.started || computed.readOnly || state.founding ||
     !Object.hasOwn(state.army,troop) || !canRecruitTroop(state,troop)) return data;
  const cost=computed.troopCosts[troop];
- const capacity=computed.armyCapacity-committedTroops(state)-Object.values(state.army).reduce((sum,count)=>sum+count,0);
- const limit=Math.min(capacity,Math.floor(state.resources.materials/cost));
+ const capacity=freeArmySlots(state,computed.armyCapacity);
+ const limit=fullRecruitmentGroups(data.world,Math.min(capacity,Math.floor(state.resources.materials/cost)));
  const quantity=amount==='max' ? limit : amount;
- if(!Number.isSafeInteger(quantity) || quantity<=0 || quantity>limit) return data;
+ if(!Number.isSafeInteger(quantity) || quantity<=0 || quantity>limit || quantity%recruitmentGroupSize(data.world)!==0) return data;
  const preview=recruitPreview(data,troop,quantity,serverNow);
  const next={
   ...state,

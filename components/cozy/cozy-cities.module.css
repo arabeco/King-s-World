@@ -286,6 +286,28 @@
 .cityHeading .cityKind {flex:none;white-space:nowrap;font-size:10px;color:#bcc5ba;font-variant-numeric:tabular-nums;}
 .collection .cityCredit {font-size:13px;gap:2px;}
 .collection .cityAlert {margin-top:2px;}
+.cityAttention {
+  margin-bottom: 12px;
+  padding: 8px 10px;
+  border-left: 2px solid #d7ad63;
+  color: #ecd5a8;
+  font-size: 12px;
+}
+.cityAttention ul {
+  margin: 4px 0 0;
+  padding-inline-start: 18px;
+}
+.cityAttention button {
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
 
 .collection .cityCard[data-city-class]{background:linear-gradient(105deg,var(--village-tint,#485059),#1b2020 76%);border-inline-start:2px solid var(--village-tint,#485059)}
 .cityCard[data-city-class="metropole"]{--village-tint:#483856}
@@ -297,3 +319,42 @@
 .workFilters button { min-height: 44px; padding: 5px 12px; border-radius: 6px; border: 1px solid #a7ba903f; background: #232c25; color: #e6ebdc; font: inherit; }
 .workFilters button[aria-pressed="true"] { border-color: #b1c497; background: #384835; }
 .workFilters b { color: #e3d6a9; margin-left: 4px; }
+
+.collection .heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  overflow: hidden;
+  border: 1px solid var(--kw-line);
+  border-radius: 13px;
+  background: var(--kw-surface);
+}
+.collection .heading > div { padding: 0 0 10px 12px; }
+.collection .heading > .count { padding: 0 12px 10px 0; }
+.collection .heading h2 { font-family: var(--kw-heading); }
+
+.collection .heading { align-items: center; padding: 10px 12px; }
+.collection .heading > div, .collection .heading > .count { padding: 0; }
+
+.collection .heading,
+.collection .cityList .cityCard {
+  background: #1b253543;
+  border: 1px solid var(--kw-glass-divider);
+  border-radius: 12px;
+  box-shadow: inset 0 1px #ffffff26;
+}
+.collection .cityList .cityCard { padding: 8px; }
+
+.attentionBadge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f1c776;
+  color: #392513;
+  font: 800 13px/1 system-ui, sans-serif;
+  box-shadow: 0 2px 4px #0007;
+}
+.attentionBadge[data-danger="true"] { background: #f1a28d; color: #4a1817; }

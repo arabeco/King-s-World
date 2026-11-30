@@ -44,6 +44,7 @@ export default function ForgotPasswordPage() {
         <input
           type="email"
           placeholder="Seu e-mail"
+          aria-label="E-mail"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -52,7 +53,7 @@ export default function ForgotPasswordPage() {
         <button className="primary-button" type="submit" disabled={loading}>
           {loading ? "Enviando..." : "Enviar link"}
         </button>
-        {message ? <p>{message}</p> : null}
+        {message ? <p role="status">{message}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         <Link className="ghost-link" href="/login">
           Voltar ao login

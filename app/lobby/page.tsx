@@ -12,7 +12,7 @@ export default async function LobbyPage() {
   const appUser = await requireAuthenticatedAppUser();
   const worlds = await listWorldSummaries(appUser.id);
 
-  return <main className={styles.page}><div className={styles.stage}>
+  return <main className={`${styles.page} kw-scenic-page`} data-kw-scene="lobby"><div className={styles.stage}>
     <h1 className={styles.brand}>KING’S WORLD</h1>
     <AccountNavigation active="worlds"/>
     <LobbyAccountBanner username={appUser.username}/>

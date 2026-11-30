@@ -173,16 +173,20 @@ try {
   assert.notEqual(after, before, "the confirmed result keeps the recruited troops");
   assert(tapToScreenMs < serverMs, "the screen must change before the server answers");
 
-  // Two quick taps in a row are both accepted (no lock while the first is confirmed).
+  // A double tap on the same order while it is pending spends once.
   const second = page.waitForResponse(response => /\/cozy$/.test(response.url()) && response.request().method() === "POST");
   await recruit.tap();
   await recruit.tap();
   await second;
   await page.waitForTimeout(2600);
   const finalSnapshot = await (await fetch(`${api}/api/worlds/${encodeURIComponent(slug)}/cozy`, {headers: {authorization: "Bearer dev:1"}})).json();
+  const firstSnapshot = await confirmedResponse.json();
+  const secondReceipt = await (await second).json();
+  assert.deepEqual(finalSnapshot.state.army, secondReceipt.state.army, "double tap spends once");
+  assert(finalSnapshot.state.army.militia >= firstSnapshot.state.army.militia);
   assert.equal(await armyCount.getAttribute("aria-label"), `${finalSnapshot.state.army.militia} no exército`, "screen matches the server after the queue");
   console.log(JSON.stringify({lobbyMs, tapToScreenMs, serverMs, army: {before, after, final: finalSnapshot.state.army.militia}}, null, 1));
-  console.log("PASS app shell: lobby, modos 120/Expresso, criação, mundo, previsão = servidor, clique instantâneo e cliques em sequência.");
+  console.log("PASS app shell: lobby, modos 120/Expresso, criação, mundo, previsão = servidor, clique instantâneo e proteção contra toque duplicado.");
 } finally {
   await browser?.close();
   await vite?.close();

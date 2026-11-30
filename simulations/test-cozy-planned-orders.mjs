@@ -70,7 +70,7 @@ console.log('PASS projected research quotes match charged cost and completion ac
  const before=structuredClone(poor);
  assert.throws(()=>send(quote.works,poor),/precisa de mais materiais/i);
  assert.deepEqual(poor,before,'A rejected batch reserves nothing');
- assert.throws(()=>E.applyCozyAction(manual.state,manual.shared,{...world,persistent:false},{...action,works:quote.works},START),/Cozy persistente/);
+ assert.throws(()=>E.applyCozyAction(manual.state,manual.shared,{...world,persistent:false},{...action,works:quote.works},START),/regras de obras em lote/);
  const queued=send(quote.works);
  const chain=queued.state.orders;
  assert.equal(chain.length,5);
@@ -87,4 +87,24 @@ console.log('PASS projected research quotes match charged cost and completion ac
  assert.deepEqual(canceled.state.orders,[chain[0]]);
  assert.equal(canceled.state.resources.materials,manual.state.resources.materials);
  console.log('PASS batch works: mixed sectors, exact debit and ETA, stale rejection, offline progression and cancellation');
+}
+
+for(const mode of ['classic','express']){
+ const {cityWorksPreview}=loadCozyEngine('city-works');
+ const world={...w,mode,economyVersion:3,cityBuildings:true};
+ const state=E.createCozyState(world,'season-batch','Season',START),shared=E.createCozyShared(world);
+ const computed=E.getCozyComputed(state,shared,world,START),city=state.cities[0];
+ const nearEnd=computed.endsAt-Math.round(computed.dayMs*.05);
+ const quote=cityWorksPreview(state,city,computed.dayMs,START,computed.endsAt);
+ assert.equal(quote.works.length,5);
+ assert.equal(cityWorksPreview(state,city,computed.dayMs,nearEnd,computed.endsAt).works.length,1);
+ const action={type:'plan_city_works',cityId:city.id,works:quote.works};
+ const original=structuredClone(state);
+ assert.throws(()=>E.applyCozyAction(state,shared,world,action,nearEnd),/fim da temporada/);
+ assert.deepEqual(state,original);
+ const queued=E.applyCozyAction(state,shared,world,action,START);
+ assert.equal(queued.state.resources.materials,state.resources.materials-quote.materials);
+ const done=E.settleCozyState(queued.state,queued.shared,world,quote.arrivesAt);
+ assert.deepEqual(Object.values(done.state.cities[0].sectors),[1,1,1,1,1]);
+ console.log('PASS seasonal batch works:',mode,'completion, exact debit and atomic deadline rejection');
 }

@@ -9,3 +9,32 @@
 
 .scene{background:radial-gradient(ellipse at 50% 40%,#272a2d,#191c20 75%);}.zoom button{display:grid;place-items:center;padding:0;}.zoom button[aria-pressed=false]{color:#b6b6b2;border-style:dashed;}
 .scene[data-founding] .zoom { top: 10px; }
+
+.scene .scales {
+  padding: 3px;
+  border-color: var(--kw-line);
+  background: #172522ed;
+  border-radius: 13px;
+}
+.scene .scales button[aria-pressed=true] { background: #465344; color: #fff0cd; }
+.scene .zoom button {
+  background: #1d2a25f0;
+  border-color: var(--kw-line);
+  border-radius: 11px;
+  color: var(--kw-ink);
+}
+.scene .zoom button:hover:not(:disabled) { background: #38473a; }
+
+.scene .scales, .scene .zoom button { background: var(--kw-surface); }
+.scene .scales button[aria-pressed=true],
+.scene .zoom button:hover:not(:disabled) { background: var(--kw-surface-raised); }
+.scene .scales, .scene .zoom button {
+  background: #16221de6;
+  border-color: #b6c6a64d;
+  border-radius: 6px;
+}
+.scene .scales button[aria-pressed=true] {
+  background: #384f3be6;
+  box-shadow: inset 0 -1px #dfc390bf;
+}
+.scene .zoom button:hover:not(:disabled) { background: #334a39; }

@@ -1,6 +1,6 @@
 "use client";
 
-import {orderMapLabel,orderQueued,orderStartsAt,orderExpectedLevel,orderProgress,orderSummary} from '@/lib/cozy/order-presentation';
+import {orderMapLabel,orderQueued,orderStartsAt,orderExpectedLevel,orderProgress} from '@/lib/cozy/order-presentation';
 import CozySymbol from "./CozySymbol";
 import CozyScreenHelp from "./CozyScreenHelp";
 
@@ -8,7 +8,7 @@ import {useState} from "react";
 import { ArrowRight } from "lucide-react";
 import type { CozyOrder, CozyPayload } from "@/lib/cozy/types";
 import type {CozyCommand} from "./useCozyWorld";
-import { RESEARCHES, SECTORS } from "@/lib/cozy/catalog";
+import { RESEARCHES, cityStructures } from "@/lib/cozy/catalog";
 import CozyArt from "./CozyArt";
 import styles from "./cozy-activity.module.css";
 
@@ -31,6 +31,8 @@ function countdown(at: number, now: number) {
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 
+export type OrderFilter = "all" | "cities" | "journeys" | "research";
+
 export default function CozyOrders({
   data,
   now,
@@ -40,6 +42,7 @@ export default function CozyOrders({
   onGovernment,
   act,
   locked,
+  initialFilter = "all",
 }: {
   data: CozyPayload;
   now: number;
@@ -49,21 +52,18 @@ export default function CozyOrders({
   onGovernment:()=>void;
   act:(action:CozyCommand)=>Promise<boolean>;
   locked:boolean;
+  initialFilter?: OrderFilter;
 }) {
   const orders = [...data.state.orders].sort(
     (a, b) => a.arrivesAt - b.arrivesAt,
   );
-  const summary=orderSummary(orders);
-  const [filter,setFilter]=useState<'all'|'cities'|'journeys'|'research'>('all');
+  const [filter,setFilter]=useState<OrderFilter>(initialFilter);
   const [cancelFrom,setCancelFrom]=useState<string|null>(null);
   const groups=[{id:'all',label:'Todas',accept:()=>true},{id:'cities',label:'Cidades',accept:(o:CozyOrder)=>o.kind==='upgrade'},{id:'journeys',label:'Viagens',accept:(o:CozyOrder)=>['explore','collect','attack','portal'].includes(o.kind)},{id:'research',label:'Pesquisa',accept:(o:CozyOrder)=>o.kind==='research'}] as const;
   const visible=orders.filter(groups.find(g=>g.id===filter)!.accept);
   return (
-    <section className={styles.root} aria-label="Ordens do reino">
+    <section className={styles.root} aria-label="Fila de ordens">
       <div className={`${styles.heading} ${styles.compactHeading}`}>
-        <h2>
-          {orders.length ? summary.label : "Nenhuma ordem em andamento"}
-        </h2>
         <CozyScreenHelp screen="orders" playerId={data.state.playerId}/>
       </div>
       {orders.length>0&&<div className={styles.orderFilters} aria-label="Filtrar ordens">{groups.map(group=><button type="button" key={group.id} aria-pressed={filter===group.id} onClick={()=>setFilter(group.id)}>{group.label}<span>{orders.filter(group.accept).length}</span></button>)}</div>}
@@ -76,7 +76,7 @@ export default function CozyOrders({
             const city = data.state.cities.find(
               (entry) => entry.id === order.cityId,
             );
-            const sector = SECTORS.find((entry) => entry.id === order.sector);
+            const sector = cityStructures(city ?? data.world).find((entry) => entry.id === order.sector);
             const research = RESEARCHES.find(
               (entry) => entry.id === order.research,
             );
@@ -98,6 +98,8 @@ export default function CozyOrders({
             const queued=orderQueued(order);
             const progress=orderProgress(order,now);
             const arriving = now >= order.arrivesAt;
+            const currentLevel = order.kind === "upgrade" && city && order.sector ? city.sectors[order.sector]
+              : order.kind === "research" && order.research ? data.state.research[order.research] : undefined;
             return (
               <article key={order.id} className={styles.order} data-next={order.id===orders[0]?.id||undefined}>
                 {order.id===orders[0]?.id&&!queued&&<span className={styles.nextOrder}>Próxima conclusão</span>}
@@ -106,8 +108,9 @@ export default function CozyOrders({
                   <CozyArt src={`/icons/${info.art}`} size={44} />
                   <div>
                     <h3>{title}</h3>
-                    {order.kind==="upgrade"&&city&&order.sector&&<span className={styles.resultLevel}>Nível {orderExpectedLevel(order,city.sectors[order.sector])} <ArrowRight size={12} aria-hidden="true"/> {orderExpectedLevel(order,city.sectors[order.sector])+1}</span>}
-                    {order.kind==="research"&&order.research&&<span className={styles.resultLevel}>Nível {orderExpectedLevel(order,data.state.research[order.research])} <ArrowRight size={12} aria-hidden="true"/> {orderExpectedLevel(order,data.state.research[order.research])+1}</span>}
+                    {currentLevel !== undefined && <span className={styles.resultLevel}>
+                      <strong>Nível {currentLevel}</strong><small>→ {orderExpectedLevel(order,currentLevel)+1}</small>
+                    </span>}
                     <p>{target}</p>
                     {(order.returning||order.tradeRoute)&&<div className={styles.expeditionCargo}><span><CozySymbol name="gold" size={18}/>{order.cargo?.gold??0}</span>{!order.tradeRoute&&<span><CozySymbol name="materials" size={18}/>{order.cargo?.materials??0}</span>}</div>}
                   </div>

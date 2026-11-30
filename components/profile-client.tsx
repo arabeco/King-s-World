@@ -4,12 +4,12 @@ import AccountNavigation from "@/components/AccountNavigation";
 import {CozyAccountPanel} from "./cozy/CozyAccountPanel";
 import pageStyles from "./sovereign-page.module.css";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState } from "react";
 import { Trash2, X } from "lucide-react";
 
 import {collectionRequest} from "@/lib/collection-client";
 import { AuthSignOutButton } from "@/components/auth-signout-button";
-import { SectionCard } from "@/components/ui";
 
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
 
@@ -93,15 +93,16 @@ export function ProfileClient({ initialUsername }: ProfileClientProps) {
   };
 
   return (
-    <main className={pageStyles.page}>
+    <main className={`${pageStyles.page} kw-scenic-page`} data-kw-scene="account-profile">
       <AccountNavigation active="profile"/>
       <div className={pageStyles.stage}>
         <button type="button" className={pageStyles.back} aria-label="Voltar" onClick={()=>document.referrer.startsWith(location.origin+"/")?router.back():router.push("/lobby")}>‹</button>
         <CozyAccountPanel username={username}/>
-      </div><details style={{maxWidth:540,margin:"20px auto"}}><summary>Configurações da conta</summary>
-      <div className="dashboard-grid">
-        <SectionCard title={username} eyebrow="Perfil global">
-          <div className="form-stack" style={{ marginTop: "1rem" }}>
+      </div>
+      <details className={pageStyles.accountSettings}>
+        <summary>Configurações da conta</summary>
+        <div className={pageStyles.settingsBody}>
+          <div className="form-stack">
             {editingName ? (
               <>
                 <input
@@ -143,48 +144,18 @@ export function ProfileClient({ initialUsername }: ProfileClientProps) {
                 Editar nick
               </button>
             )}
-
-
           </div>
-        </SectionCard>
-
-      </div>
-      <SectionCard title="Acesso à conta" eyebrow="Conta">
-        {message ? <p style={{ marginTop: "1rem", color: "#86efac" }}>{message}</p> : null}
-        {error&&!editingName ? <p role="alert" style={{ marginTop: "1rem", color: "#fecaca" }}>{error}</p> : null}
-
-        <div className="inline-actions" style={{ marginTop: "1rem" }}>
-          <AuthSignOutButton />
+          {message && <p role="status">{message}</p>}
+          {error&&!editingName && <p role="alert" style={{color:"#fecaca"}}>{error}</p>}
+          <div className={pageStyles.settingsActions}>
+            <Link className="secondary-button" href="/premium">Coroa Premium</Link>
+            <AuthSignOutButton />
+            <button type="button" className={pageStyles.deleteAccount} onClick={() => setDeleteOpen(true)}>
+              <Trash2 size={15} aria-hidden="true"/> Encerrar conta
+            </button>
+          </div>
         </div>
-      </SectionCard>
-
       </details>
-      {/* Zona de risco — discreta, separada dos botões principais */}
-      <div style={{ marginTop: "2rem", textAlign: "center" }}>
-        <button
-          type="button"
-          onClick={() => setDeleteOpen(true)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "0.4rem",
-            background: "none",
-            border: "none",
-            color: "rgba(248,113,113,0.55)",
-            fontSize: "0.75rem",
-            fontWeight: 600,
-            cursor: "pointer",
-            padding: "0.5rem 1rem",
-            borderRadius: 12,
-            transition: "color 0.15s",
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = "rgba(248,113,113,0.9)")}
-          onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(248,113,113,0.55)")}
-        >
-          <Trash2 size={13} />
-          Encerrar conta
-        </button>
-      </div>
 
       {/* Modal de exclusão */}
       {deleteOpen ? (

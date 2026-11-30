@@ -105,128 +105,66 @@ p {
 }
 
 .marketing-shell {
+  --entry-art: url("/images/cozy-interface/paisagens/portao-da-cidade.webp");
+  --ledger-shadow: 18 25 29;
+  --ledger-light: 217 197 160;
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  gap: 1.5rem;
-  padding: 2rem 0 3rem;
-  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100dvh;
+  padding: max(22px, env(safe-area-inset-top)) 0 max(24px, env(safe-area-inset-bottom));
+  color: #fff1da;
 }
 
-.marketing-shell::before,
-.marketing-shell::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
+.marketing-shell--register {
+  --entry-art: url("/images/cozy-interface/paisagens/rua-da-capital.webp");
+  --ledger-shadow: 34 26 32;
+  --ledger-light: 226 191 177;
 }
 
 .marketing-shell::before {
-  z-index: -3;
-  background:
-    linear-gradient(90deg, rgba(2, 6, 23, 0.86) 0%, rgba(2, 6, 23, 0.55) 42%, rgba(2, 6, 23, 0.78) 100%),
-    radial-gradient(circle at 52% 28%, rgba(255, 223, 148, 0.22), transparent 24%),
-    url("/world/login.png") center 28% / cover no-repeat;
-}
-
-.marketing-shell--register::before {
-  background:
-    linear-gradient(90deg, rgba(2, 6, 23, 0.82) 0%, rgba(2, 6, 23, 0.46) 48%, rgba(2, 6, 23, 0.86) 100%),
-    radial-gradient(circle at 50% 18%, rgba(255, 223, 148, 0.2), transparent 26%),
-    url("/world/registro.png") center 18% / cover no-repeat;
-}
-
-.marketing-shell--profile::before {
-  background:
-    linear-gradient(90deg, rgba(2, 6, 23, 0.86) 0%, rgba(2, 6, 23, 0.5) 48%, rgba(2, 6, 23, 0.86) 100%),
-    radial-gradient(circle at 50% 34%, rgba(255, 223, 148, 0.18), transparent 24%),
-    url("/world/perfil.png") center 18% / cover no-repeat;
-}
-
-.marketing-shell--lobby::before {
-  background:
-    linear-gradient(90deg, rgba(2, 6, 23, 0.78) 0%, rgba(2, 6, 23, 0.42) 46%, rgba(2, 6, 23, 0.82) 100%),
-    radial-gradient(circle at 52% 17%, rgba(255, 231, 168, 0.22), transparent 25%),
-    url("/world/lobby2.png") center 16% / cover no-repeat;
-}
-
-.marketing-shell::after {
-  z-index: -2;
-  background:
-    radial-gradient(circle at 50% 18%, transparent 0 24%, rgba(2, 6, 23, 0.16) 46%, rgba(2, 6, 23, 0.72) 100%),
-    linear-gradient(180deg, rgba(2, 6, 23, 0.12), rgba(2, 6, 23, 0.9));
-}
-
-.marketing-shell > * {
-  position: relative;
-  z-index: 1;
-}
-
-.marketing-brand-mark {
+  content: "";
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  z-index: 0;
-  width: min(340px, 78vw);
-  height: 86px;
-  transform: translateX(-50%);
-  background: url("/world/login.png") center 96% / 190% auto no-repeat;
-  opacity: 0.36;
-  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.6));
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-
-.marketing-shell--register .marketing-brand-mark {
-  background-image: url("/world/registro.png");
-}
-
-.marketing-shell--profile .marketing-brand-mark {
-  background-image: url("/world/perfil.png");
-  background-position: center 82%;
-}
-
-.marketing-shell--lobby .marketing-brand-mark {
-  background-image: url("/world/lobby2.png");
-  background-position: center 84%;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #12161921, #12161978 38%, #171618e8 78%),
+    var(--entry-art) center 44% / cover no-repeat #171c21;
+  pointer-events: none;
 }
 
 .marketing-hero {
-  width: min(720px, 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: min(490px, 100%);
+  min-height: clamp(125px, 24dvh, 228px);
+  padding: 16px 12px 18px;
   text-align: center;
+  text-shadow: 0 2px 8px #100d12, 0 1px 3px #100d12;
 }
-
+.marketing-hero .eyebrow { margin: 0 0 6px; color: #f9d8a5; }
 .marketing-hero h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2.6rem, 6vw, 5rem);
-  color: #fff7e6;
-  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.72);
+  margin: 0;
+  font: 700 clamp(2rem, 9vw, 3.4rem)/1.02 var(--kw-heading), Georgia, serif;
+  color: #fff2db;
 }
-.marketing-hero--compact h1 { font-size:clamp(1.9rem,5vw,2.6rem); margin-bottom:0; }
-.marketing-hero--compact .eyebrow { margin-bottom:8px; }
-
-.marketing-hero p:last-child {
-  color: rgba(226, 232, 240, 0.88);
-  font-size: 1.05rem;
-  line-height: 1.6;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.78);
-}
-
+.marketing-hero--compact h1 { font-size: clamp(1.75rem, 8.5vw, 2.75rem); }
 .marketing-panel {
-  width: min(560px, 100%);
-  padding: 1.5rem;
-  border-radius: var(--radius-lg);
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.74), rgba(2, 6, 23, 0.86)),
-    radial-gradient(circle at top, rgba(255, 226, 148, 0.12), transparent 42%);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 26px 80px rgba(0, 0, 0, 0.42);
+  width: min(490px, 100%);
+  padding: 16px clamp(12px, 4vw, 22px);
+  border-block: 1px solid rgb(var(--ledger-light) / .42);
+  background: var(--kw-scenic-ledger);
+  backdrop-filter: var(--kw-glass-filter);
+  box-shadow: inset 0 2px #090c1030, 0 12px 28px #100d154d;
 }
-
+.marketing-panel .form-stack { gap: .65rem; }
+.marketing-panel .form-stack input { border-color: #d4c3a65e; background: #111b23cf; color: #fff2df; }
+.marketing-panel .form-stack input::placeholder { color: #d2c9bb; }
+.marketing-panel .form-stack input:focus { outline: 2px solid #f1c692; outline-offset: 1px; }
+.marketing-panel .auth-provider { min-height: 44px; width: 100%; gap: 9px; }
+.marketing-panel .ghost-link { color: #f1d5a9; }
 .form-stack,
 .list-stack,
 .metric-grid,
@@ -920,35 +858,6 @@ button:active:not(:disabled),
     align-content: start;
   }
 
-  .marketing-shell::before {
-    background:
-      linear-gradient(180deg, rgba(2, 6, 23, 0.5), rgba(2, 6, 23, 0.92)),
-      radial-gradient(circle at 50% 16%, rgba(255, 223, 148, 0.18), transparent 28%),
-      url("/world/login.png") center top / cover no-repeat;
-  }
-
-  .marketing-shell--register::before {
-    background:
-      linear-gradient(180deg, rgba(2, 6, 23, 0.42), rgba(2, 6, 23, 0.92)),
-      radial-gradient(circle at 50% 16%, rgba(255, 223, 148, 0.18), transparent 28%),
-      url("/world/registro.png") center top / cover no-repeat;
-  }
-
-  .marketing-shell--profile::before {
-    background:
-      linear-gradient(180deg, rgba(2, 6, 23, 0.5), rgba(2, 6, 23, 0.92)),
-      radial-gradient(circle at 50% 24%, rgba(255, 223, 148, 0.16), transparent 30%),
-      url("/world/perfil.png") center top / cover no-repeat;
-  }
-
-  .marketing-shell--lobby::before {
-    background:
-      linear-gradient(180deg, rgba(2, 6, 23, 0.38), rgba(2, 6, 23, 0.92)),
-      radial-gradient(circle at 50% 15%, rgba(255, 223, 148, 0.18), transparent 28%),
-      url("/world/lobby2.png") center top / cover no-repeat;
-  }
-
-  .marketing-hero h1,
   .kw-lobby-hero h1 {
     font-size: clamp(2.25rem, 13vw, 4.4rem);
   }
@@ -1871,21 +1780,44 @@ button:active:not(:disabled),
 
 /* Acabamento compartilhado para ações principais. */
 :root {
-  --kw-action-gold: linear-gradient(180deg,#fff2bf 0%,#edce7c 12%,#dab152 48%,#cf9f40 52%,#e5bd62 85%,#f4d894 100%);
-  --kw-action-ink: #211707;
-  --kw-action-secondary: linear-gradient(180deg,#344147,#202b30);
-  --kw-action-secondary-ink: #f6ecd5;
-  --kw-action-disabled: #34383d;
-  --kw-action-disabled-ink: #c5c9ce;
-  --kw-action-border: #f4d387;
-  --kw-action-shadow: inset 0 1px 0 #fff8d8, inset 0 -1px 0 #8c651f, 0 2px 0 #51300e, 0 3px 8px #0006;
+  --kw-surface: #29211e;
+  --kw-surface-deep: #1c1716;
+  --kw-surface-raised: #382c26;
+  --kw-line: #d9b58a43;
+  --kw-ink: #fbf0dc;
+  --kw-muted: #d1bdab;
+  --kw-focus: #f1d08b;
+  --kw-heading: Georgia, serif;
+  --kw-panel-art: url("/images/cozy-interface/couro-brasao.webp") center / 100% 100% no-repeat;
+  --kw-action-fill: radial-gradient(ellipse at 35% -85%, #fff2cdba, transparent 75%),
+    linear-gradient(180deg, #f3d491 0%, #d5a04e 32%, #c38a3b 53%, #dcb068 81%, #bd853a 100%);
+  --kw-action-hover: radial-gradient(ellipse at 35% -85%, #fff6d5ca, transparent 75%),
+    linear-gradient(180deg, #f8dfa4 0%, #e0ac57 32%, #cf9643 53%, #e8bb73 81%, #c99246 100%);
+  --kw-action-ink: #241707;
+  --kw-action-secondary: #48352a;
+  --kw-action-secondary-ink: var(--kw-ink);
+  --kw-action-disabled: #303a35;
+  --kw-action-disabled-ink: #b5beb5;
+  --kw-action-border: #deb978;
+  --kw-action-shadow: inset 0 1px 0 #fff2d4e6, inset 0 -2px 0 #80501a8f,
+    0 2px 1px #311c13a6, 0 6px 13px #1b100b69;
 }
 .primary-button:not(:disabled) {
-  background: var(--kw-action-gold);
+  background: var(--kw-action-fill);
   border-color: var(--kw-action-border);
-  color: #241405;
+  color: var(--kw-action-ink);
+  border-radius: 10px;
   box-shadow: var(--kw-action-shadow);
 }
+.primary-button:not(:disabled):hover {
+  background: var(--kw-action-hover);
+}
+:is(.primary-button, .secondary-button):focus-visible {
+  outline: 2px solid var(--kw-focus);
+  outline-offset: 3px;
+}
+:is(.primary-button,.secondary-button)::before,
+:is(.primary-button,.secondary-button)::after { opacity: 0; }
 
 @media(max-width:700px){.lobby-world-grid--new .lobby-card--create{order:-5}.lobby-world-grid--new .lobby-card--entry{order:-3}}
 
@@ -1920,3 +1852,256 @@ button:disabled :is(span, small, strong, b, svg) {
 
 .primary-button:disabled::before, .secondary-button:disabled::before,
 .primary-button[aria-disabled="true"]::before, .secondary-button[aria-disabled="true"]::before {opacity:0;}
+
+:root {
+  --kw-scene-surface: #211914f2;
+  --kw-glass: linear-gradient(145deg, #fffaf01b, #fff6ec04 38%, #fff6ec00 66%, #fff4c110), #17151b30;
+  --kw-glass-edge: #fff4de9c;
+  --kw-glass-divider: #fff4de45;
+  --kw-glass-filter: blur(5px) saturate(1.1);
+  --kw-glass-shadow: inset 0 1px #fffeed60, 0 8px 24px #17121052;
+  --kw-glass-type-shadow: 0 1px 2px #141015f2, 0 1px 6px #141015b3;
+  --kw-glass-reading: #211b1899;
+  --kw-glass-ink: #fff8ec;
+  --kw-glass-muted: #f4e7d8;
+}
+.kw-scenic-page {
+  position: relative;
+  isolation: isolate;
+}
+.kw-scenic-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--kw-page-art, none) var(--kw-page-position, center) / cover no-repeat;
+}
+.kw-scenic-page[data-kw-scene="royalProfile"] {
+  --kw-page-art: url("/images/cozy-interface/paisagens/rua-da-capital.webp");
+  --kw-page-position: 50% 46%;
+}
+.kw-scenic-page[data-kw-scene="lobby"] {
+  --kw-page-art: url("/images/cozy-interface/paisagens/portao-da-cidade.webp");
+  --kw-page-position: 58% center;
+}
+.kw-scenic-page[data-kw-scene="lobby"]:has(button[data-world-directory-view="create"][aria-pressed="true"]),
+.kw-scenic-page[data-kw-scene="court"] {
+  --kw-page-art: url("/images/cenas-cozy/conselho.jpg");
+  --kw-page-position: 46% center;
+}
+.kw-scenic-page[data-kw-scene="city"] {
+  --kw-page-art: url("/images/cozy-interface/paisagens/rua-da-capital.webp");
+  --kw-page-position: 52% center;
+}
+.kw-scenic-page:is([data-kw-scene="cities"], [data-kw-scene="infrastructure"]) {
+  --kw-page-art: url("/images/cozy-interface/paisagens/oficinas-da-capital.webp");
+  --kw-page-position: 51% center;
+}
+.kw-scenic-page[data-kw-scene="orders"] {
+  --kw-page-art: url("/images/cenas-cozy/obra.jpg");
+  --kw-page-position: 58% center;
+}
+.kw-scenic-page:is([data-kw-scene="military"], [data-kw-scene="defense"]) {
+  --kw-page-art: url("/images/cenas-cozy/defesa.jpg");
+  --kw-page-position: 58% center;
+}
+.kw-scenic-page[data-kw-scene="government"] {
+  --kw-page-art: url("/images/cenas-cozy/pesquisa.jpg");
+  --kw-page-position: 46% center;
+}
+.kw-scenic-page[data-kw-scene="council"] {
+  --kw-page-art: url("/images/cenas-cozy/conselho.jpg");
+  --kw-page-position: 57% center;
+}
+.kw-scenic-page[data-kw-scene="council"][data-first-audience] {
+  --kw-page-art: url("/images/cenas-cozy/feira.jpg");
+}
+.kw-scenic-page[data-kw-scene="alliance"] {
+  --kw-page-art: url("/images/cenas-cozy/alianca.jpg");
+  --kw-page-position: 56% center;
+}
+.kw-scenic-page:is([data-kw-scene="achievements"], [data-kw-scene="influence"]) {
+  --kw-page-art: url("/images/cenas-cozy/livro-legado.jpg");
+}
+.kw-scenic-page:is([data-kw-scene="reports"], [data-kw-scene="resources"]) {
+  --kw-page-art: url("/images/cenas-cozy/caravana.jpg");
+  --kw-page-position: 57% center;
+}
+.kw-scenic-page:is([data-kw-scene="menu"], [data-kw-scene="founding"]) {
+  --kw-page-art: url("/images/cenas-cozy/fundacao.jpg");
+  --kw-page-position: 54% center;
+}
+.kw-scenic-page[data-kw-scene="sovereign"] {
+  --kw-page-art: url("/images/cozy-interface/panorama-capital.webp");
+  --kw-page-position: 38% center;
+}
+.kw-scenic-page[data-kw-scene="map"] {
+  --kw-page-art: url("/images/cenas-cozy/expedicao.jpg");
+}
+.kw-scenic-page[data-kw-scene="advice"] {
+  --kw-page-art: url("/images/cenas-cozy/conselho.jpg");
+  --kw-page-position: 57% center;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .kw-scenic-page:is([data-kw-scene="royalProfile"], [data-kw-scene="city"], [data-kw-scene="cities"], [data-kw-scene="infrastructure"]) {
+    --kw-page-art: url("/images/cozy-interface/paisagens/vista-da-capital.webp");
+    --kw-page-position: center;
+  }
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .kw-scenic-page[data-kw-scene="lobby"] {
+    --kw-page-art: url("/images/cenas-cozy/chegada.jpg");
+    --kw-page-position: center;
+  }
+}
+
+/* Keep close controls in the dialog corner without adding a row. */
+:root {
+  --kw-reading-surface: #211c1b url("/images/cozy-interface/menu-dark-grain.png") repeat;
+}
+dialog.kw-floating-modal.kw-floating-modal {
+  position: fixed;
+  inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  width: min(calc(100% - 32px), 500px);
+  height: fit-content;
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  animation: none;
+  color: var(--kw-ink);
+}
+dialog.kw-floating-modal[open] { display: flex; flex-direction: column; }
+.kw-modal-pane {
+  color: var(--kw-glass-ink);
+  --ink: var(--kw-glass-ink);
+  --muted: var(--kw-glass-muted);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #a9906e69;
+  border-radius: 19px;
+  background: var(--kw-reading-surface);
+  box-shadow: 0 12px 28px #0006;
+}
+.kw-modal-back {
+  position: absolute;
+  z-index: 6;
+  inset: 5px 5px auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #a9906e59;
+  border-radius: 50%;
+  background: #332a25;
+  color: #fff6e3;
+  box-shadow: 0 2px 6px #0b080844;
+}
+.kw-modal-back:focus-visible { outline: 2px solid #fff6e3; outline-offset: 2px; }
+.kw-modal-back:hover { background: #48392f; }
+
+dialog.kw-floating-modal::backdrop { background: #16100e80; backdrop-filter: none; }
+
+.kw-picker-body { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+
+.kw-modal-pane > header {
+  min-height: 53px;
+  padding-inline-end: 56px;
+  background: #2a2320;
+  border-bottom-color: var(--kw-glass-divider);
+  color: var(--kw-glass-ink);
+}
+.kw-scenic-page[data-kw-scene="account-profile"] {
+  --kw-page-art: url("/images/cozy-interface/paisagens/rua-da-capital.webp");
+}
+.kw-scenic-page[data-kw-scene="account-inventory"] {
+  --kw-page-art: url("/images/cenas-cozy/oficina.jpg");
+  --kw-page-position: 56% center;
+}
+.kw-scenic-page[data-kw-scene="account-shop"] {
+  --kw-page-art: url("/images/cenas-cozy/feira.jpg");
+  --kw-page-position: 60% center;
+}
+.kw-scenic-page[data-kw-scene="account-legacy"] {
+  --kw-page-art: url("/images/cenas-cozy/livro-legado.jpg");
+}
+
+.kw-picker-body { padding: 12px; }
+.kw-picker-body > header {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: var(--kw-glass-reading);
+  color: var(--kw-glass-ink);
+  min-height: 44px;
+  padding-inline-end: 46px;
+}
+.kw-floating-modal:has(dialog:modal) > .kw-modal-back { visibility: hidden; }
+
+:root {
+  --kw-copper: linear-gradient(162deg, #f6c68b40, transparent 45%), linear-gradient(#ac7347, #70412e 65%, #543126);
+  --kw-copper-shine: linear-gradient(162deg, #ffe2a366, transparent 48%), linear-gradient(#b97c4d, #784432 65%, #593528);
+  --kw-copper-edge: #e0a773;
+  --kw-copper-depth: inset 0 1px #ffe3bd90, inset 0 0 0 3px #452b206b, 0 3px 7px #0a0d15b3;
+  --kw-steel: linear-gradient(160deg, #91b3d52b, transparent 55%), linear-gradient(#30475e, #1b2f43);
+  --kw-steel-edge: #a9c6df69;
+  --kw-steel-depth: inset 0 1px #c3ddf349, inset 0 0 0 3px #0c172c40, 0 3px 7px #0a0d1580;
+  --kw-forged-disabled: linear-gradient(#455669, #293747);
+  --kw-forged-disabled-ink: #cbd3de;
+  --kw-scenic-ledger:
+    linear-gradient(90deg, transparent 4%, rgb(var(--ledger-light, 196 218 236) / .74) 28%, rgb(var(--ledger-light, 196 218 236) / .22) 69%, transparent 96%) top / 100% 1px no-repeat,
+    radial-gradient(ellipse 94% 84px at 23% 0%, rgb(var(--ledger-light, 196 218 236) / .15), transparent),
+    linear-gradient(180deg, rgb(var(--ledger-shadow, 21 31 42) / .61), rgb(var(--ledger-shadow, 21 31 42) / .74) 37%, rgb(var(--ledger-shadow, 21 31 42) / .89) 260px);
+}
+:is(.kw-scenic-page, .kw-game-theme) {
+  --kw-action-fill: var(--kw-copper);
+  --kw-action-hover: var(--kw-copper-shine);
+  --kw-action-ink: #fff2dc;
+  --kw-action-secondary: var(--kw-steel);
+  --kw-action-secondary-ink: #f8e9ce;
+  --kw-action-border: var(--kw-copper-edge);
+  --kw-action-shadow: var(--kw-copper-depth);
+  --kw-action-disabled: var(--kw-forged-disabled);
+  --kw-action-disabled-ink: var(--kw-forged-disabled-ink);
+  --kw-reading-surface: #14202c;
+  --kw-surface-deep: #13202c;
+  --kw-surface: #1a2937;
+  --kw-surface-raised: #223549;
+  --kw-scene-surface: #172737ee;
+  --kw-line: #a8c2dc45;
+  --kw-glass-reading: #162637e8;
+  --kw-glass-edge: #bed6ee65;
+  --kw-glass-divider: #a9c7e13d;
+  --kw-glass-type-shadow: 0 1px 3px #07121e;
+  --kw-glass-filter: blur(1.5px) saturate(1.12);
+}
+:is(.kw-scenic-page, .kw-game-theme) .kw-modal-pane { border-color: var(--kw-steel-edge); }
+:is(.kw-scenic-page, .kw-game-theme) .kw-modal-pane > header { background: #182b3d; }
+:is(.kw-scenic-page, .kw-game-theme) .kw-modal-back { background: #172c40; border-color: var(--kw-steel-edge); }
+:is(.kw-scenic-page, .kw-game-theme) .kw-modal-back:hover { background: #2a435a; }
+:is(.kw-scenic-page, .kw-game-theme) .secondary-button:not(:disabled):not([aria-disabled="true"]) {
+  border-color: var(--kw-steel-edge);
+  box-shadow: var(--kw-steel-depth);
+}
+
+.kw-scenic-page[data-kw-scene="resources"]:has([data-treasury-workspace][data-resource="materials"]) {
+  --kw-page-art: url("/images/cenas-cozy/oficina.jpg");
+}
+.kw-scenic-page[data-kw-scene="resources"]:has([data-treasury-workspace][data-resource="supplies"]) {
+  --kw-page-art: url("/images/cenas-cozy/colheita.jpg");
+}
+.kw-scenic-page[data-kw-scene="city"]:has([role="tabpanel"] [data-scene]:is([data-scene="workshops"], [data-scene="factory-order"])) {
+  --kw-page-art: url("/images/cozy-interface/paisagens/oficinas-da-capital.webp");
+}
+.kw-scenic-page[data-kw-scene="city"]:has([role="tabpanel"] [data-scene]:is([data-scene="market"], [data-scene="barter"], [data-scene="harvest-feast"])) {
+  --kw-page-art: url("/images/cenas-cozy/feira.jpg");
+}

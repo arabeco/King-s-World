@@ -58,7 +58,8 @@ export default function RegisterPage() {
       <form className="form-stack" onSubmit={handleSubmit}>
         <input
           type="text"
-          placeholder="Username"
+          placeholder="Nick"
+          aria-label="Nick"
           autoComplete="nickname"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
@@ -66,6 +67,7 @@ export default function RegisterPage() {
         <input
           type="email"
           placeholder="E-mail"
+          aria-label="E-mail"
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -74,6 +76,7 @@ export default function RegisterPage() {
         <input
           type="password"
           placeholder="Senha"
+          aria-label="Senha"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
@@ -83,7 +86,7 @@ export default function RegisterPage() {
         <button className="primary-button" type="submit" disabled={loading}>
           {loading ? "Criando..." : "Criar conta"}
         </button>
-        {message ? <p>{message}</p> : null}
+        {message ? <p role="status">{message}</p> : null}
         {error ? <p role="alert">{error}</p> : null}
         <Link className="ghost-link" href="/login">
           Já tenho conta

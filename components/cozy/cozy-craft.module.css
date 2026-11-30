@@ -1,0 +1,173 @@
+.workshop.workshop {
+  padding: 0 0 max(16px, env(safe-area-inset-bottom));
+  background: rgb(var(--ledger-shadow, 21 31 42));
+}
+.workshop > :global(.kw-modal-back) {
+  inset: max(10px, env(safe-area-inset-top)) auto auto 8px;
+  z-index: 3;
+  background: #152435dd;
+}
+.workshop > :not(.scene, :global(.kw-modal-back)) { margin-inline: 14px; }
+.scene {
+  position: relative;
+  isolation: isolate;
+  background: #182636 var(--workshop-art, url('/images/cozy-interface/paisagens/patio-da-forja.webp')) center 64% / cover;
+}
+.workshop[data-sector="recruitment"] { --workshop-art: url('/images/cenas-cozy/defesa.jpg'); --ledger-shadow: 25 26 28; --ledger-light: 190 201 210; }
+.workshop[data-sector="administration"] { --workshop-art: url('/images/cozy-interface/paisagens/rua-da-capital.webp'); --ledger-shadow: 32 26 37; --ledger-light: 192 174 200; }
+.workshop[data-sector="society"] { --workshop-art: url('/images/cenas-cozy/praca.jpg'); --ledger-shadow: 34 26 23; --ledger-light: 226 181 150; }
+.workshop[data-sector="defense"] { --workshop-art: url('/images/cozy-interface/paisagens/portao-da-cidade.webp'); --ledger-shadow: 26 30 27; --ledger-light: 183 195 174; }
+.workshop .hero {
+  position: relative;
+  display: block;
+  min-height: clamp(255px, 39dvh, 380px);
+  padding: max(12px, env(safe-area-inset-top)) 13px 14px 55px;
+  background: linear-gradient(180deg, #08121ee0, #0c18213d 29%, transparent 49%);
+  text-align: start;
+}
+.workshop .art {
+  position: absolute;
+  display: block;
+  inset: 17% 4% 0;
+  width: auto;
+  height: auto;
+  background: none;
+}
+.workshop .art img {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 10px 12px #070d1680);
+}
+.workshop .identity {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  justify-items: stretch;
+  gap: 10px;
+  text-shadow: 0 2px 6px #060c13;
+}
+.title { min-width: 0; overflow-wrap: anywhere; }
+.title > span { color: #eed3ab; }
+.level {
+  min-width: 66px;
+  max-width: 128px;
+  padding: 7px 8px;
+  border: 1px solid #dcc79c55;
+  border-radius: 4px 4px 9px 9px;
+  background: linear-gradient(142deg, #3b516acc, #111c28f5);
+  box-shadow: inset 0 1px #d2e5ff39, 0 3px 8px #0810198a;
+  text-align: center;
+}
+.level strong { order: -1; font: 700 1.8rem/1 var(--kw-heading), Georgia, serif; color: #ffe0ac; }
+.workStatus { margin: 0 0 8px; color: #fbebce; font-size: .78rem; }
+.ledger {
+  position: relative;
+  margin-top: -8px;
+  padding: 13px clamp(12px, 4vw, 24px) 4px;
+}
+.glass {
+  border-block: 1px solid rgb(var(--ledger-light, 196 218 236) / .32);
+  background: var(--kw-scenic-ledger);
+  backdrop-filter: blur(1.5px) saturate(1.12);
+  box-shadow: inset 0 2px 0 #07090930;
+  text-shadow: 0 1px 3px #06121d, 0 1px 1px #06121d;
+}
+.workshop .metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-bottom: 6px;
+}
+.workshop .metrics > div { min-width: 0; gap: 7px; padding-block: 5px; }
+.workshop .metrics > div:nth-child(even) { border-inline-start: 1px solid #ccdffa34; padding-inline-start: 10px; }
+.workshop .metrics strong { font: 700 clamp(1.2rem, 5.5vw, 1.55rem)/1.1 var(--kw-heading), Georgia, serif; }
+.action.action {
+  width: 100%;
+  background: var(--kw-copper);
+  border: 1px solid var(--kw-copper-edge);
+  border-radius: 5px;
+  color: #fff1d6;
+  font-family: var(--kw-heading), Georgia, serif;
+  box-shadow: var(--kw-copper-depth);
+  text-shadow: 0 1px 2px #30110b;
+}
+.secondaryAction.secondaryAction {
+  color: #f8e9ce;
+  border-color: var(--kw-steel-edge);
+  background: var(--kw-steel);
+  box-shadow: var(--kw-steel-depth);
+  text-shadow: 0 1px 2px #121c26;
+}
+.action.upgradeAction {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 12px;
+  text-align: start;
+}
+.quote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 3px;
+  margin-inline-start: auto;
+  font: 600 .83rem/1.2 var(--font-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.quote > span { display: inline-flex; align-items: center; gap: 4px; }
+.efficiency { margin: 8px 2px 0; color: #e1d6c6; font-size: .79rem; }
+.efficiency strong { margin-inline-start: 4px; color: #fff0d7; }
+.workshop .indicators { color: #e9ddc8; }
+.indicators meter::-webkit-meter-bar { background: #1f3346; border-color: #446077; }
+.indicators meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #728ba0, #b9d8ee); }
+.indicators meter::-moz-meter-bar { background: linear-gradient(90deg, #728ba0, #b9d8ee); }
+.action:active:not(:disabled) { transform: translateY(1px); filter: brightness(.87); }
+.action:focus-visible { outline: 2px solid #ffe3aa; outline-offset: 3px; }
+.action.action:disabled {
+  opacity: 1;
+  background: var(--kw-forged-disabled);
+  color: var(--kw-forged-disabled-ink);
+  border-color: #98a6b477;
+  box-shadow: inset 0 1px #dae3ed40;
+}
+@media (min-width: 600px) {
+  .workshop .hero { padding-inline-end: 22px; }
+  .workshop .art { inset-inline: 12%; }
+}
+
+.workStatus { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; }
+.workStatus > span:last-of-type { font-variant-numeric: tabular-nums; }
+.workProgress {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #0e161dc9;
+}
+.workProgress > span { display: block; height: 100%; background: #d5ad6d; }
+.hero[data-sector="economy"] .art::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: auto 20% 0;
+  height: 45%;
+  opacity: .24;
+  background: radial-gradient(ellipse at 45% 66%, #ffa45762, transparent 66%);
+  mix-blend-mode: screen;
+}
+.hero[data-working="true"] .art::after { opacity: .74; }
+@media (prefers-reduced-motion: no-preference) {
+  .workProgress > span { transition: width 850ms linear; }
+  .hero[data-sector="economy"] .art::after { animation: hearth 4s ease-in-out infinite alternate; }
+  .hero[data-working="true"] .art::after { animation-duration: 2.4s; }
+}
+@keyframes hearth {
+  from { transform: scale(.91); }
+  to { transform: scale(1.08) translateY(-3px); }
+}

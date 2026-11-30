@@ -678,12 +678,12 @@ try {
       for(let i=0;i<2;i++){
         if(i)await page.reload({waitUntil:'networkidle'});
         const hud=page.getByRole('button',{name:'Influência: 0 de 2500',exact:true});await hud.waitFor();
-        await hud.click();if(!i)await page.getByRole('dialog',{name:'Como acompanhar sua influência',exact:true}).getByRole('button',{name:'Fechar ajuda',exact:true}).click();const dialog=page.getByRole('dialog');await dialog.waitFor();
+        await hud.click();if(!i)await page.getByRole('dialog',{name:'Como acompanhar sua influência',exact:true}).getByRole('button',{name:'Fechar ajuda',exact:true}).click();const dialog=page.getByRole('region',{name:'Influência',exact:true});await dialog.waitFor();
         for(const label of ['Infraestrutura','Governo','Militar','Conselho','Conquistas'])await dialog.getByText(label,{exact:true}).waitFor();
         assert.equal(await dialog.getByText('0 / 500',{exact:true}).count(),5);
         assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
         if(!i)await page.screenshot({path:path.join(reports,'mobile-zero-influence-360.png')});
-        await page.getByRole('button',{name:'Fechar painel',exact:true}).click();
+        await page.getByRole('button',{name:'Voltar',exact:true}).click();
       }
       const started=(await command(created.data.world.slug,{type:'start_world'})).data;
       await page.reload({waitUntil:'networkidle'});
@@ -1544,7 +1544,7 @@ try {
           const cityPayload=(await req(`/api/worlds/${slug}/cozy`)).data;
           const citySnapshot=cityPayload.state.cities.find(city=>city.id===extraCities[0].id);
           const cityInfrastructure=cityPayload.computed.influenceDetails.cities[extraCities[0].id];
-          await riverView.getByLabel(`Influência desta cidade: ${cityInfrastructure} pontos`,{exact:true}).waitFor();
+          await riverView.getByLabel(`Influência desta cidade: ${new Intl.NumberFormat("pt-BR", {maximumFractionDigits:1}).format(cityInfrastructure)} pontos`,{exact:true}).waitFor();
           const cityLandCount=1+Object.entries(cityPayload.shared.territories??{}).filter(([cell,owner])=>owner===cityPayload.state.playerId&&!cityPayload.shared.claims[cell]&&cityPayload.shared.territoryCities?.[cell]?.cityId===citySnapshot.id).length;
           await riverView.getByLabel(`Território desta cidade: ${cityLandCount} hexágonos`,{exact:true}).waitFor();
 
@@ -2079,9 +2079,8 @@ try {
               name: "Relatos do reino",
               exact: true,
             });
-            await reportsRegion.getByText('Em dia',{exact:true}).waitFor();
             const beforeRead=(await req(`/api/worlds/${slug}/cozy`)).data;
-            assert.equal(beforeRead.computed.unreadReports,0,'Opening reports automatically acknowledges the visible history');
+            assert(beforeRead.computed.unreadReports>0,'Opening the archive preserves unread messages');
             assert.equal(
               await reportsRegion.locator("details").count(),
               beforeRead.state.reports.length,
@@ -2110,6 +2109,7 @@ try {
             await reportsRegion.getByRole('button',{name:'Ver todos os relatos',exact:true}).click();
             assert.equal(await search.inputValue(),'');
             assert.equal(await reportsRegion.locator('details').count(),beforeRead.state.reports.length);
+            await reportsRegion.getByRole('button',{name:'Marcar todos como lidos',exact:true}).click();
             await reportsRegion.getByRole('button',{name:/^Não lidos/}).click();
             await reportsRegion.getByRole('heading',{name:'Tudo em dia',exact:true}).waitFor();assert.equal(await reportsRegion.locator('details').count(),0);
             await reportsRegion.getByRole('button',{name:'Ver todos os relatos',exact:true}).click();
@@ -3025,10 +3025,10 @@ try {
       let drop=true;const endpoint=`**/api/worlds/${slug}/cozy`;
       await page.route(endpoint,route=>drop&&route.request().method()==='GET'?route.abort('internetdisconnected'):route.continue());
       await page.getByRole('button',{name:'Menu do reino',exact:true}).click();await page.getByRole('button',{name:'Sincronizar reino',exact:true}).click();
-      const warning=page.getByRole('dialog',{name:'Seu mundo',exact:true}).getByRole('alert');await warning.waitFor();assert.match(await warning.innerText(),/Verifique a conexão/);assert.equal(await page.locator('nav[aria-label="Áreas do reino"]').count(),1);
+      const warning=page.getByRole('region',{name:'Seu mundo',exact:true}).getByRole('alert');await warning.waitFor();assert.match(await warning.innerText(),/Verifique a conexão/);assert.equal(await page.locator('nav[aria-label="Áreas do reino"]').count(),1);
       const retry=page.getByRole('button',{name:'Tentar sincronizar',exact:true});await retry.waitFor();const bounds=await retry.boundingBox();assert(bounds.height>=44);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
       await page.screenshot({path:path.join(reports,'mobile-network-retry-360.png')});
-      drop=false;await retry.click();await warning.waitFor({state:'hidden'});await page.unroute(endpoint);await page.getByRole('button',{name:'Fechar painel',exact:true}).click();await page.getByRole('navigation',{name:'Áreas do reino'}).waitFor();
+      drop=false;await retry.click();await warning.waitFor({state:'hidden'});await page.unroute(endpoint);await page.getByRole('button',{name:'Voltar',exact:true}).click();await page.getByRole('navigation',{name:'Áreas do reino'}).waitFor();
     }finally{await browser.close();browser=null;}
   });
   await check('Competitive HTTP combat: immutable mode, shared arrival, capital transfer, recipient threat and definitive capital selection',async()=>{
@@ -3131,7 +3131,7 @@ try {
       assert(result.data.tiles.find(t=>t.id===`${target.q},${target.r}`)?.revealed);assert.equal(result.data.state.explored.filter(id=>!payload.state.explored.includes(id)).length,1);
     }finally{if(payload){await db.query('delete from world_players where world_id=$1',[payload.world.id]);await db.query('delete from worlds where id=$1',[payload.world.id]);}}
   });
-  await check('Closing MVP: automatic report retry stays silent and a slow acknowledgement never blocks mobile recruitment',async()=>{
+  await check('Closing MVP: explicit report retry and a slow acknowledgement never block mobile recruitment',async()=>{
     const who='report-reader',made=await req('/api/worlds/create',{name:'Reports recovery mobile',mode:'express'},who);assert.equal(made.status,200,JSON.stringify(made.data));const slug=made.data.world.slug;let payload;
     try{
       assert.equal((await command(slug,{type:'start_world'},crypto.randomUUID(),who)).status,200);assert.equal((await command(slug,{type:'king_choose',profileId:'builder',nickname:'Reader'},crypto.randomUUID(),who)).status,200);
@@ -3149,9 +3149,12 @@ try {
         });
         await page.goto(base+`/world/${slug}/intelligence`,{waitUntil:'networkidle'});
         const recovered=page.waitForResponse(r=>r.url().endsWith('/cozy')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action?.type==='read_reports'&&r.status()===200);
-        await page.getByRole('button',{name:'Relatos',exact:true}).tap();const acknowledged=await recovered;assert.equal(acknowledgementCount,2);const marked=await acknowledged.json();assert(marked.state.readAt>=Math.max(...marked.state.reports.map(r=>r.at)));assert.deepEqual((await page.getByRole('alert').allTextContents()).map(t=>t.trim()).filter(Boolean),[]);
+        await page.getByRole('button',{name:'Relatos',exact:true}).tap();
+        const markAll=page.getByRole('button',{name:'Marcar todos como lidos',exact:true});
+        await markAll.tap();await page.getByText('Não foi possível marcar os relatos. Tente novamente.',{exact:true}).waitFor();await markAll.tap();
+        const acknowledged=await recovered;assert.equal(acknowledgementCount,2);const marked=await acknowledged.json();assert(marked.state.readAt>=Math.max(...marked.state.reports.map(r=>r.at)));assert.deepEqual((await page.getByRole('alert').allTextContents()).map(t=>t.trim()).filter(Boolean),[]);
         await page.getByRole('button',{name:'Coroa',exact:true}).tap();marked.state.readAt=0;await db.query('update kw_cozy_player_states set state_json=$1::jsonb,revision=revision+1 where world_player_id=$2',[JSON.stringify(marked.state),marked.state.playerId]);delay=true;
-        await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'Relatos',exact:true}).tap();await arrival;
+        await page.reload({waitUntil:'networkidle'});await page.getByRole('button',{name:'Relatos',exact:true}).tap();await markAll.tap();await arrival;
         await page.getByRole('button',{name:'Coroa',exact:true}).tap();await page.getByRole('button',{name:'Militar',exact:true}).tap();
         const reply=page.waitForResponse(r=>r.url().endsWith('/cozy')&&r.request().method()==='POST'&&r.request().postDataJSON()?.action?.type==='recruit');const recruit=page.getByRole('button',{name:'Recrutar 1 Milícia',exact:true});assert.equal(await recruit.isEnabled(),true);await recruit.tap();assert.equal((await reply).status(),200);release();
         await page.getByRole('status',{name:'Ação confirmada',exact:true}).waitFor();assert.deepEqual((await page.getByRole('alert').allTextContents()).map(t=>t.trim()).filter(Boolean),[]);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(reports,'report-ack-recruitment-390.png')});

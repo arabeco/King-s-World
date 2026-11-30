@@ -1,0 +1,82 @@
+[
+  {
+    "id": "crests-free-a",
+    "grid": 3,
+    "names": [
+      "empire-crest-04",
+      "empire-crest-05",
+      "empire-crest-06",
+      "empire-crest-07",
+      "empire-crest-08",
+      "empire-crest-09",
+      "empire-crest-10",
+      "empire-crest-11",
+      "empire-crest-12"
+    ],
+    "subjects": "Row1: golden eagle on graphite; ivory bear on wine-red; iron boar on ochre. Row2: ivory horse head on teal; silver raven on purple; golden falcon on sky blue. Row3: cream fox on rust; golden tower on dark green; silver key on burgundy.",
+    "prompt": "Production sprite sheet for King's World, EXACTLY 3 columns × 3 rows, equal square cells on a square canvas, transparent background and generous fully transparent gutters. STRICT reading order, one asset per cell. Hand-painted premium medieval fantasy mobile game assets, tangible metal enamel leather, restrained warm highlights, soft upper-left light. No scenery, pedestal, UI, glow or text. Each object fits wholly inside its own cell occupying at most 70% of cell width and height. All assets are front-facing heater-shaped heraldic shields with consistent silhouette and aged metal rim. Bold central emblem readable at 32px; shield field colored as specified; no banner or crown outside shield. Row1: golden eagle on graphite; ivory bear on wine-red; iron boar on ochre. Row2: ivory horse head on teal; silver raven on purple; golden falcon on sky blue. Row3: cream fox on rust; golden tower on dark green; silver key on burgundy. Absolutely no grid lines, no text, no labels, no numbers, no watermark. Empty cells stay truly transparent.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-b22d61ba-5b63-487b-9c4f-c321f6f99b8c.png"
+  },
+  {
+    "id": "crests-free-b",
+    "grid": 3,
+    "names": [
+      "empire-crest-13",
+      "empire-crest-14",
+      "empire-crest-15",
+      "empire-crest-16",
+      "empire-crest-17",
+      "empire-crest-18",
+      "empire-crest-19",
+      "empire-crest-20"
+    ],
+    "subjects": "Row1: ivory oak tree on moss-green; golden sun on indigo; silver crescent moon on midnight blue. Row2: steel crossed swords on red; copper hammer on charcoal; golden rose on wine-red. Row3: silver medieval sailing ship on turquoise; ivory mountain on slate; LAST CELL ENTIRELY EMPTY TRANSPARENT.",
+    "prompt": "Production sprite sheet for King's World, EXACTLY 3 columns × 3 rows, equal square cells on a square canvas, transparent background and generous fully transparent gutters. STRICT reading order, one asset per cell. Hand-painted premium medieval fantasy mobile game assets, tangible metal enamel leather, restrained warm highlights, soft upper-left light. No scenery, pedestal, UI, glow or text. Each object fits wholly inside its own cell occupying at most 70% of cell width and height. All assets are front-facing heater-shaped heraldic shields with consistent silhouette and aged metal rim. Bold central emblem readable at 32px; shield field colored as specified; no banner or crown outside shield. Row1: ivory oak tree on moss-green; golden sun on indigo; silver crescent moon on midnight blue. Row2: steel crossed swords on red; copper hammer on charcoal; golden rose on wine-red. Row3: silver medieval sailing ship on turquoise; ivory mountain on slate; LAST CELL ENTIRELY EMPTY TRANSPARENT. Absolutely no grid lines, no text, no labels, no numbers, no watermark. Empty cells stay truly transparent.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-4f862861-2e97-48a7-9597-43e7cff8dcc9.png"
+  },
+  {
+    "id": "crests-extra",
+    "grid": 3,
+    "names": [
+      "premium-griffin",
+      "extra-dragon",
+      "premium-phoenix",
+      "extra-hippocampus",
+      "extra-crowned-serpent",
+      "extra-winged-lion"
+    ],
+    "subjects": "Row1: golden griffin on emerald; silver dragon on ruby; golden phoenix on indigo. Row2: silver heraldic hippocampus sea-horse on deep teal; bronze crowned serpent on dark purple; ivory winged lion on burgundy. Row3: ALL THREE CELLS ENTIRELY EMPTY TRANSPARENT.",
+    "prompt": "Production sprite sheet for King's World, EXACTLY 3 columns × 3 rows, equal square cells on a square canvas, transparent background and generous fully transparent gutters. STRICT reading order, one asset per cell. Hand-painted premium medieval fantasy mobile game assets, tangible metal enamel leather, restrained warm highlights, soft upper-left light. No scenery, pedestal, UI, glow or text. Each object fits wholly inside its own cell occupying at most 70% of cell width and height. All assets are front-facing heater-shaped heraldic shields with consistent silhouette and aged metal rim. Bold central emblem readable at 32px; shield field colored as specified; no banner or crown outside shield. Row1: golden griffin on emerald; silver dragon on ruby; golden phoenix on indigo. Row2: silver heraldic hippocampus sea-horse on deep teal; bronze crowned serpent on dark purple; ivory winged lion on burgundy. Row3: ALL THREE CELLS ENTIRELY EMPTY TRANSPARENT. Absolutely no grid lines, no text, no labels, no numbers, no watermark. Empty cells stay truly transparent.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-510caf58-f6f7-4ce0-992a-880fe7581034.png"
+  },
+  {
+    "id": "avatars",
+    "grid": 3,
+    "names": [
+      "avatar-free-01",
+      "avatar-free-02",
+      "avatar-free-03",
+      "avatar-free-04",
+      "avatar-premium-veteran",
+      "avatar-premium-strategist",
+      "avatar-premium-scholar",
+      "avatar-premium-warden"
+    ],
+    "subjects": "Row1: young brown-skinned male monarch with short curls, restrained linen and bronze circlet; middle-aged East Asian queen with dark braid and dark green medieval dress; elderly white male king with gray beard and burgundy robe. Row2: dark-skinned young queen with natural tightly curled hair and navy medieval clothing; PREMIUM older veteran male sovereign with weathered olive skin, scar and dark beard, aged golden circlet; PREMIUM middle-aged dark-skinned female strategist with braided hair and burgundy velvet. Row3: PREMIUM older scholarly female regent with light brown skin, gray hair and teal robe; PREMIUM frontier guardian male monarch with East Asian features, charcoal hair and forest green cloak; LAST CELL ENTIRELY EMPTY TRANSPARENT.",
+    "prompt": "Production sprite sheet for King's World, EXACTLY 3 columns × 3 rows, equal square cells on a square canvas, transparent background and generous fully transparent gutters. STRICT reading order, one asset per cell. Eight DISTINCT medieval monarch bust portraits, hand-painted warm sophisticated fantasy game art. Every portrait includes head and upper shoulders, face at same height and scale, expression dignified and approachable. No face repeated. Realistic adult anatomy. Each person's head and shoulders entirely inside its own cell with generous transparent margin; no portrait frame, card, badge or backdrop. No cropped hair or crowns.  Row1: young brown-skinned male monarch with short curls, restrained linen and bronze circlet; middle-aged East Asian queen with dark braid and dark green medieval dress; elderly white male king with gray beard and burgundy robe. Row2: dark-skinned young queen with natural tightly curled hair and navy medieval clothing; PREMIUM older veteran male sovereign with weathered olive skin, scar and dark beard, aged golden circlet; PREMIUM middle-aged dark-skinned female strategist with braided hair and burgundy velvet. Row3: PREMIUM older scholarly female regent with light brown skin, gray hair and teal robe; PREMIUM frontier guardian male monarch with East Asian features, charcoal hair and forest green cloak; LAST CELL ENTIRELY EMPTY TRANSPARENT. Absolutely no grid lines, no text, no labels, no numbers, no watermark. Empty cells stay truly transparent.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-550d3968-0f82-456c-b406-47c31351d4a9.png"
+  },
+  {
+    "id": "last-equipment-frame",
+    "grid": 2,
+    "names": [
+      "item-guard-crest",
+      "item-travel-compass",
+      "item-journey-crown",
+      "premium-avatar-frame"
+    ],
+    "subjects": "Row1 left: small utilitarian battered iron guard shield with plain central boss and leather strap, no heraldic animal. Row1 right: small medieval brass travel compass with clear compass rose and leather loop, three-quarter view, no lettering. Row2 left: ancient bronze crown with tiny winding-road engraving, restrained gold and green stone, three-quarter view. Row2 right: EMPTY ornate circular golden avatar frame with restrained medieval leaf and crown details; the entire center MUST BE TRANSPARENT, no portrait or backing, front facing.",
+    "prompt": "Production sprite sheet for King's World, EXACTLY 2 columns × 2 rows, equal square cells on a square canvas, transparent background and generous fully transparent gutters. STRICT reading order, one asset per cell. Hand-painted premium medieval fantasy mobile game assets, tangible metal enamel leather, restrained warm highlights, soft upper-left light. No scenery, pedestal, UI, glow or text. Each object fits wholly inside its own cell occupying at most 70% of cell width and height.  Row1 left: small utilitarian battered iron guard shield with plain central boss and leather strap, no heraldic animal. Row1 right: small medieval brass travel compass with clear compass rose and leather loop, three-quarter view, no lettering. Row2 left: ancient bronze crown with tiny winding-road engraving, restrained gold and green stone, three-quarter view. Row2 right: EMPTY ornate circular golden avatar frame with restrained medieval leaf and crown details; the entire center MUST BE TRANSPARENT, no portrait or backing, front facing. Absolutely no grid lines, no text, no labels, no numbers, no watermark. Empty cells stay truly transparent.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-6b5b877d-08f5-4418-a5bc-6656d62e9b1f.png"
+  }
+]

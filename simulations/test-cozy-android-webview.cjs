@@ -74,7 +74,7 @@ const shell=(...args)=>execFileSync(adb,['-s',device,...args],{encoding:'utf8',w
   const endpoint=`**/api/worlds/${metadata.slug}/cozy`;
   await context.route(endpoint,route=>dropReads&&route.request().method()==='GET'?route.abort('internetdisconnected'):route.continue());
   await tap(page.getByRole('button',{name:'Menu do reino',exact:true}));await tap(page.getByRole('button',{name:'Sincronizar reino',exact:true}));
-  const warning=page.getByRole('dialog',{name:'Seu mundo',exact:true}).getByRole('alert');await warning.waitFor();assert.match(await warning.innerText(),/Verifique a conexão/);await page.screenshot({path:path.join(reports,'android-connection-retry.png')});
+  const warning=page.getByRole('region',{name:'Seu mundo',exact:true}).getByRole('alert');await warning.waitFor();assert.match(await warning.innerText(),/Verifique a conexão/);await page.screenshot({path:path.join(reports,'android-connection-retry.png')});
   dropReads=false;await tap(page.getByRole('button',{name:'Tentar sincronizar',exact:true}));await warning.waitFor({state:'hidden'});await context.unroute(endpoint);console.log('STEP native network failure and explicit recovery passed');
   assert.deepEqual(errors,[]);const metrics=await dimensions();
   await browser.close();

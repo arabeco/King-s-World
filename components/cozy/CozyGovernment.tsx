@@ -1,25 +1,28 @@
 "use client";
 
 import {orderQueued,orderStartsAt,researchQueueQuote} from '@/lib/cozy/order-presentation';
+import CozyModalBack from "./CozyModalBack";
+import CozyPresentValue from "./CozyPresentValue";
 import {TRADE_ROUTE_TRIPS} from '@/lib/cozy/frontier-renewal';
 import {realmCareCity} from "@/lib/cozy/council-context";
 
 
 
+import CozyTimedOrder from "./CozyTimedOrder";
 import CozySymbol from "./CozySymbol";
-import CozyScene from "./CozyScene";
 import CozyPlans from './CozyPlans';
 
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { ArrowRight, BookOpen, Check, Users, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, UserPlus, Users } from "lucide-react";
 import type { CozyHeroRole, CozyResearch } from "@/lib/cozy/types";
-import { HERO_ROLES, RESEARCHES, getCozyResearchDurationMs } from "@/lib/cozy/catalog";
+import { HERO_ROLES, HERO_CITY_SPECIALTIES, RESEARCHES, RESEARCH_GRID, requiredBarracks, researchCost, researchRequirement, getCozyResearchDurationMs } from "@/lib/cozy/catalog";
 import {usesMobileReviewRules} from "@/lib/cozy/progression";
 import CozyArt from "./CozyArt";
 import {heroPortraits} from "./cozy-portraits";
 import {
   CrownButton,
+  CrownActionQuote,
   CrownCost,
   CrownPanel,
   CrownProgress,
@@ -27,6 +30,7 @@ import {
   type CrownPanelProps,
 } from "./CozyCrownUI";
 import styles from "./cozy-government.module.css";
+import craft from "./cozy-craft.module.css";
 
 const roleEffect: Record<CozyHeroRole, string> = {
   general: "+8% de poder · até 40% no reino",
@@ -60,10 +64,11 @@ function GovernmentDetail({title,onClose,children}:{title:string;onClose:()=>voi
     dialog.showModal();
     return ()=>{dialog.close();if(trigger instanceof HTMLElement&&trigger.isConnected)trigger.focus({preventScroll:true});};
   },[]);
-  return <dialog ref={ref} className={styles.detailDialog} aria-label={title} onCancel={e=>{e.preventDefault();onClose();}}>
-    <header><h2>{title}</h2><button type="button" aria-label="Fechar detalhes do governo" onClick={onClose}><X size={21}/></button></header>
+  return <dialog ref={ref} className={`${styles.detailDialog} kw-floating-modal`} aria-label={title} onCancel={e=>{e.preventDefault();onClose();}}>
+    <CozyModalBack label="Fechar detalhes do governo" onClick={onClose} />
+    <div className="kw-modal-pane"><header><h2>{title}</h2></header>
     <div className={styles.detailBody}>{children}</div>
-  </dialog>;
+  </div></dialog>;
 }
 
 export default function CozyGovernment({
@@ -77,12 +82,24 @@ export default function CozyGovernment({
 }: CrownPanelProps & { initialTab?: "heroes" | "research"; initialResearch?: CozyResearch; onCity: (id:string)=>void;onResources:()=>void }) {
   const [tab, setTab] = useState<"heroes" | "research">(initialTab);
   const [picker,setPicker]=useState(false);
+  const pickerSection = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (picker && tab === "heroes") pickerSection.current?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [picker, tab]);
   const [member,setMember]=useState<string|null>(null);
   const [tradeTrips,setTradeTrips]=useState<(typeof TRADE_ROUTE_TRIPS)[number]>(1);
   const [confirmTradeCancel,setConfirmTradeCancel]=useState<string|null>(null);
   const heroTab = useRef<HTMLButtonElement>(null);
   const researchTab = useRef<HTMLButtonElement>(null);
   const [detail,setDetail]=useState<{kind:"hero";id:CozyHeroRole}|{kind:"research";id:CozyResearch}|null>({kind:"research",id:initialResearch??"economy"});
+  const [researchLevel,setResearchLevel]=useState<{id:CozyResearch;level:number}|null>(null);
+  const researchDetails=useRef<HTMLElement>(null);
+  const researchId=useId();
+  useEffect(()=>{
+    if (!researchLevel || tab !== "research") return;
+    researchDetails.current?.scrollIntoView({block:"nearest",behavior:"instant"});
+    researchDetails.current?.querySelector("h3")?.focus({preventScroll:true});
+  },[researchLevel,tab]);
   useEffect(()=>{if(initialTab==="research"&&initialResearch){setTab("research");setDetail({kind:"research",id:initialResearch});}},[initialTab,initialResearch]);
   function moveTab(event: KeyboardEvent<HTMLButtonElement>) {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -124,8 +141,8 @@ export default function CozyGovernment({
         <summary>Caravana comercial</summary>
         {nextTrade ? <div className={styles.tradePlan}>
           <span><CrownCost kind="gold" amount={tradeOrders.reduce((sum,order)=>sum+(order.cargo?.gold??0),0)}/> a caminho</span>
-          <small>{orderQueued(nextTrade) ? `Parte em ${crownRemaining(orderStartsAt(nextTrade),now)}` :
-            `Volta em ${crownRemaining(nextTrade.arrivesAt,now)}`}{queuedTrades.length>0 && ` · ${queuedTrades.length} na fila`}</small>
+          <CozyTimedOrder order={nextTrade} data={data} now={now} />
+          {queuedTrades.length > 0 && <small>{queuedTrades.length} {queuedTrades.length === 1 ? "viagem reservada" : "viagens reservadas"}</small>}
           {cancelTrade && (confirmTradeCancel===cancelTrade.id ? <div className={styles.tradePlan} role="group" aria-label="Cancelar caravanas">
             <small>Retornam {queuedTrades.length*trade.supplies} suprimentos das viagens que ainda não partiram.</small>
             <CrownButton disabled={locked} onClick={async()=>{
@@ -189,19 +206,45 @@ export default function CozyGovernment({
           id="government-heroes"
           aria-labelledby="government-heroes-tab"
         >
-          <div className={styles.courtBanner}><h2>Sua corte</h2><span>{state.heroes.length}/10 heróis</span></div>
-          {!full&&<div className={styles.courtInvite}>
-            <button type="button" className={styles.courtSeal} onClick={()=>setPicker(true)} aria-label="Recrutar herói"><Users size={42}/><span>+</span></button>
-            <CrownButton onClick={()=>setPicker(true)}><Users size={20}/>Recrutar herói</CrownButton>
-          </div>}
-          <p className={styles.vacancies}>{10-state.heroes.length} vagas disponíveis</p>
-          <section className={styles.courtGrid} aria-label="Dez vagas da corte">
-            {Array.from({length:10},(_,i)=>{
-              const hero=state.heroes[i];
-              return <button type="button" key={i} data-court-slot={i+1} aria-label={hero?`Gerenciar ${hero.name}`:`Escolher herói para vaga ${i+1}`} onClick={()=>hero?setMember(hero.id):setPicker(true)}>
-                {hero?<><Image src={heroPortraits[hero.role]} alt="" fill sizes="110px"/><b>{hero.name}</b></>:<span aria-hidden="true">+</span>}
-              </button>;
-            })}
+          <section aria-label="Heróis da corte">
+            <h2 className={styles.courtTitle}>Sua corte</h2>
+            <div className={styles.courtMembers}>
+              {state.heroes.map((hero, index) => {
+                const role = HERO_ROLES.find(entry => entry.id === hero.role)?.name;
+                const city = state.cities.find(entry => entry.id === hero.cityId);
+                const onMission = state.orders.some(order => order.heroId === hero.id);
+                return (
+                  <button
+                    type="button"
+                    className={styles.courtCard}
+                    key={hero.id}
+                    data-court-slot={index + 1}
+                    aria-label={`Gerenciar ${hero.name}`}
+                    onClick={() => setMember(hero.id)}
+                  >
+                    <span className={styles.courtPortrait}>
+                      <Image src={heroPortraits[hero.role]} alt="" fill sizes="(max-width: 350px) 44vw, (max-width: 520px) 30vw, 150px" />
+                    </span>
+                    <span className={styles.courtIdentity}>
+                      <strong>{hero.name}</strong>
+                      <small>{role}</small>
+                      <small className={styles.courtPosting}>{onMission ? "Em missão" : city?.name ?? "Na reserva"}</small>
+                    </span>
+                  </button>
+                );
+              })}
+              {!full && (
+                <button
+                  type="button"
+                  className={`${styles.courtCard} ${styles.courtVacancy}`}
+                  aria-expanded={picker}
+                  onClick={() => setPicker(true)}
+                >
+                  <span className={styles.courtVacancyMark}><UserPlus size={27} aria-hidden="true" /></span>
+                  <strong>Contratar herói</strong>
+                </button>
+              )}
+            </div>
           </section>
           {member&&<GovernmentDetail title="Herói da corte" onClose={()=>setMember(null)}>
               {state.heroes.filter(hero=>hero.id===member).map((hero) => {
@@ -267,7 +310,8 @@ export default function CozyGovernment({
                 );
               })}
             </GovernmentDetail>}
-          {picker&&<GovernmentDetail title="Escolher herói" onClose={()=>setPicker(false)}>
+          {picker&&<section ref={pickerSection} className={styles.inlinePicker} aria-label="Escolher herói">
+            <header><h2>Escolher herói</h2><CozyModalBack label="Voltar à corte" back inline onClick={()=>setPicker(false)} /></header>
             {(full || poor) && (
               <div className={styles.fundingNotice}><p id="hire-blocked" className={styles.notice}>
                 {full
@@ -278,7 +322,7 @@ export default function CozyGovernment({
             <div className={styles.hireGrid}>
               {HERO_ROLES.map((role) => (
                 <article className={styles.specialist} key={role.id}>
-                  <button type="button" className={styles.specialistArt} aria-label={`Detalhes de ${role.name}`} onClick={()=>{setPicker(false);setDetail({kind:"hero",id:role.id});}}>
+                  <button type="button" className={styles.specialistArt} aria-label={`Detalhes de ${role.name}`} onClick={()=>setDetail({kind:"hero",id:role.id})}>
                     <Image
                       src={heroPortraits[role.id]}
                       alt=""
@@ -296,7 +340,7 @@ export default function CozyGovernment({
                       aria-describedby={
                         full || poor ? "hire-blocked" : undefined
                       }
-                      onClick={async()=>{if(await act({type:"hire",role:role.id}))setPicker(false);}}
+                      onClick={()=>{setPicker(false);void act({type:"hire",role:role.id});}}
                     >
                       
                       <CrownCost amount={computed.heroCost} kind="gold" />{heroPoints>0&&<small>+{heroPoints} influência</small>}
@@ -306,7 +350,7 @@ export default function CozyGovernment({
               ))}
             </div>
 
-          </GovernmentDetail>}
+          </section>}
         </div>
       ) : (
         <div
@@ -315,10 +359,8 @@ export default function CozyGovernment({
           aria-labelledby="government-research-tab"
         >
           <div className={styles.researchTreasury}>
-            <CozyScene src="/images/cenas-cozy/pesquisa.jpg" position="center 46%" />
             <CozyArt src="/icons/building-government.png" size={34}/>
             <strong>Biblioteca</strong>
-            <CrownCost amount={Math.floor(state.resources.gold)} kind="gold"/>
           </div>
           {order && (
             <div className={styles.activeResearch} role="status">
@@ -340,10 +382,60 @@ export default function CozyGovernment({
               <b>{crownRemaining(order.arrivesAt, now)}</b>
             </div>
           )}
-          <div className={styles.discoveryGrid}>
+          {data.world.cityBuildings ? <>
+            <div className={styles.researchMatrix} aria-label="Nove níveis de pesquisa" role="group">
+              {RESEARCH_GRID.map(id=>[1,2,3].map(level=>{
+                const completed=state.research[id]>=level;
+                const reserved=!completed&&level<=state.research[id]+researchOrders.filter(entry=>entry.research===id).length;
+                const label=id==="military"?"Militar":id==="economy"?"Economia":"Exploração";
+                return <button type="button" key={`${id}-${level}`} className={styles.researchCell}
+                  data-completed={completed||undefined}
+                  aria-pressed={researchLevel?.id===id&&researchLevel.level===level}
+                  aria-label={`${label} nível ${level}`} aria-description={completed?"Pesquisada":reserved?"Programada":"Disponível para consultar"}
+                  onClick={()=>setResearchLevel({id,level})}>
+                  <CozyArt src={researchArt[id]} size={42}/>
+                  <strong>{label} {level}</strong>
+                  {completed?<Check size={14} aria-hidden="true"/>:reserved?<CozySymbol name="time" size={15}/>:null}
+                </button>;
+              }))}
+            </div>
+            {researchLevel&&(()=>{
+              const {id,level}=researchLevel;
+              const research=RESEARCHES.find(entry=>entry.id===id)!;
+              const quote=researchQueueQuote(state,id,computed.dayMs,now);
+              const barracks=requiredBarracks(data.world,id,level);
+              const completed=state.research[id]>=level;
+              const reserved=!completed&&level<=quote.level;
+              const duration=getCozyResearchDurationMs(state,id,computed.dayMs,level-1);
+              const cost=researchCost(state,level-1);
+              const reason=level>quote.level+1 ? `Pesquise ou programe o nível ${level-1} primeiro.`
+                : researchRequirement(state,data.world,id,level)
+                  ?? (quote.full?"Fila de pesquisas cheia.":computed.endsAt!==null&&quote.arrivesAt>computed.endsAt
+                    ?"Não termina antes do fim da temporada.":state.resources.gold<cost?"Ouro insuficiente.":null);
+              const append=researchOrders.length>0;
+              return <section ref={researchDetails} className={styles.researchSelection} aria-label={`${research.name} · nível ${level}`}>
+                <header className={styles.researchIdentity}>
+                  <h3 tabIndex={-1}>{research.name}</h3>
+                  <CozyPresentValue label="Nível" current={state.research[id]}/>
+                </header>
+                <p>{research.description}</p>
+                {barracks>0&&<p className={styles.detailHint}>Requisito: Quartel nível {barracks} em uma cidade.</p>}
+                {completed||reserved ? <p role="status">{completed?"Pesquisa concluída.":"Pesquisa em andamento ou na fila."}</p> : <>
+                  {reason&&<p className={styles.detailHint} id={`${researchId}-reason`}>{reason}</p>}
+                  <CrownButton className={`${craft.action} ${craft.upgradeAction}`} disabled={locked||Boolean(reason)}
+                    aria-label={`${append?"Adicionar à fila":"Pesquisar"} - ${level}`}
+                    aria-describedby={`${researchId}-quote${reason ? ` ${researchId}-reason` : ""}`}
+                    onClick={()=>void act({type:append?"plan_research":"research",research:id,expectedLevel:level-1})}>
+                    <span>{append?"Adicionar à fila":"Pesquisar"} - {level}</span>
+                    <CrownActionQuote id={`${researchId}-quote`} amount={cost} kind="gold"
+                      duration={crownRemaining((append ? quote.startsAt : now)+duration,now)} />
+                  </CrownButton>
+                </>}
+              </section>;
+            })()}
+          </> : <><div className={styles.discoveryGrid}>
             {researchChoices.map(research=>{
               const level=state.research[research.id],complete=level>=research.maxLevel,active=order?.research===research.id;
-              const duration=getCozyResearchDurationMs(state,research.id,computed.dayMs);
               const reserved=researchOrders.filter(entry=>orderQueued(entry)&&entry.research===research.id).length;
               return <button type="button" className={styles.researchTile} data-active={active||undefined} aria-pressed={detailResearch?.id===research.id} key={research.id} aria-label={`Ver pesquisa ${research.name}`} onClick={()=>setDetail({kind:"research",id:research.id})}>
                 <span className={styles.researchTileLevel}><b>{level}</b><small>/{research.maxLevel}</small></span>
@@ -351,7 +443,7 @@ export default function CozyGovernment({
                 <strong className={styles.researchName}>{research.name}</strong>
                 <span className={styles.researchBoon}><b>{level===0?"0%":`${researchBadge[research.id].perLevel>0?"+":"−"}${Math.abs(researchBadge[research.id].perLevel)*level}%`}</b> {researchBadge[research.id].label}</span>
                 <span className={styles.levelSteps} role="img" aria-label={`Nível ${level} de ${research.maxLevel}`}>{Array.from({length:research.maxLevel},(_,i)=><i key={i} data-filled={i<level||undefined}/>)}</span>
-                <span className={styles.tileQuote}>{complete?<><Check size={18}/>Máximo</>:active?<><CozySymbol name="time" size={18}/>{crownRemaining(order!.arrivesAt,now)}</>:reserved?<span><CozySymbol name="time" size={18}/>{reserved} na fila</span>:<><CrownCost amount={computed.researchCosts[research.id]} kind="gold"/><span><CozySymbol name="time" size={18}/>{crownRemaining(now+duration,now)}</span></>}</span>
+                {(complete||active||reserved>0)&&<span className={styles.tileQuote}>{complete?<><Check size={18}/>Máximo</>:active?<><CozySymbol name="time" size={18}/>{crownRemaining(order!.arrivesAt,now)}</>:<span><CozySymbol name="time" size={18}/>{reserved} na fila</span>}</span>}
               </button>;
             })}
           </div>
@@ -370,19 +462,24 @@ export default function CozyGovernment({
           :append&&quote.full?"Fila de pesquisas cheia.":noTime?"Não termina antes do fim da temporada."
           :needsGold?`Faltam ${Math.ceil(cost-state.resources.gold).toLocaleString("pt-BR")} de ouro.`:null;
         return <section className={styles.researchSelection} aria-label={`Pesquisa selecionada: ${research.name}`}>
-          <strong>{complete?"Pesquisa concluída":allReserved?"Níveis programados":`Nível ${nextLevel}`} · {research.name}</strong>
+          <header className={styles.researchIdentity}>
+            <h3>{research.name}</h3>
+            <CozyPresentValue label="Nível" current={level}/>
+          </header>
           <details className={styles.researchExplanation}><summary>ⓘ Efeito por nível</summary><p>{research.description}</p></details>
-          {!complete&&!allReserved&&<><div className={styles.detailQuote}><CrownCost amount={cost} kind="gold"/><span><CozySymbol name="time" size={24}/><time dateTime={`PT${duration/1000}S`}>{crownRemaining(now+duration,now)}</time></span></div>
-          {append&&!reason&&<p className={styles.detailHint}>Conclui em {crownRemaining(quote.arrivesAt,now)}</p>}
-          <CrownButton disabled={locked||Boolean(reason)} aria-label={append?`Adicionar ${research.name} à fila`:`Pesquisar ${research.name}`} aria-describedby={reason?"government-research-reason":undefined}
-            onClick={async()=>{if(await act({type:append?"plan_research":"research",research:research.id})&&!showDirectQueue)setDetail(null);}}>
-            <BookOpen size={20}/>{append?"Adicionar à fila":`Pesquisar nível ${nextLevel}`}
-          </CrownButton></>}
+          {!complete&&!allReserved&&<CrownButton className={`${craft.action} ${craft.upgradeAction}`}
+            disabled={locked||Boolean(reason)} aria-label={append?`Adicionar ${research.name} à fila`:`Pesquisar ${research.name}`}
+            aria-describedby={`${researchId}-quote${reason ? ` ${researchId}-reason` : ""}`}
+            onClick={()=>void act({type:append?"plan_research":"research",research:research.id})}>
+            <span>{append?"Adicionar à fila":"Pesquisar"} - {nextLevel}</span>
+            <CrownActionQuote id={`${researchId}-quote`} level={nextLevel} amount={cost} kind="gold"
+              duration={crownRemaining(append?quote.arrivesAt:now+duration,now)}/>
+          </CrownButton>}
           {complete&&<span className={styles.completed}><Check size={20}/>Nível máximo</span>}
-          {reason&&!complete&&<p id="government-research-reason" className={styles.detailHint}>{reason}</p>}
+          {reason&&!complete&&<p id={`${researchId}-reason`} className={styles.detailHint}>{reason}</p>}
           {needsGold&&!complete&&!order&&!noTime&&<button type="button" className={styles.cityLink} onClick={()=>{setDetail(null);onResources();}}>Ver tesouro <ArrowRight size={16}/></button>}
         </section>;
-      })()}
+      })()}</>}
           {canPlanResearch&&<details className={styles.queueDrawer}><summary><CozySymbol name="time" size={24}/>Fila de pesquisas <b>{queuedResearch}</b></summary><CozyPlans key={detailResearch?.id??initialResearch??"economy"} data={data} act={act} locked={locked} now={now} initialResearch={detailResearch?.id??initialResearch}/></details>}
 
         </div>
@@ -390,8 +487,13 @@ export default function CozyGovernment({
       {detailHero&&<GovernmentDetail title={detailHero.name} onClose={()=>setDetail(null)}>
         <div className={styles.heroDetailArt}><Image src={heroPortraits[detailHero.id]} alt="" fill sizes="240px"/></div>
         <div className={styles.detailEffect}><CozyArt src={heroBadge[detailHero.id].icon} size={44}/><p>{roleEffect[detailHero.id]}</p></div>
+        {data.world.cityBuildings&&<p>{HERO_CITY_SPECIALTIES[detailHero.id]}</p>}
         <p className={styles.detailHint}>O bônus entra em vigor ao designar o herói para uma cidade.</p>
-        <CrownButton disabled={locked||full||poor} aria-label={`Contratar ${detailHero.name}`} onClick={async()=>{if(await act({type:"hire",role:detailHero.id}))setDetail(null);}}>Contratar <CrownCost amount={computed.heroCost} kind="gold"/></CrownButton>
+        <CrownButton className={`${craft.action} ${craft.upgradeAction}`} disabled={locked||full||poor}
+          aria-label={`Contratar ${detailHero.name}`} aria-describedby={`${researchId}-hero-cost`}
+          onClick={()=>{setDetail(null);setPicker(false);void act({type:"hire",role:detailHero.id});}}>
+          <span>Contratar</span><CrownActionQuote id={`${researchId}-hero-cost`} amount={computed.heroCost} kind="gold"/>
+        </CrownButton>
         {(full||poor)&&<p className={styles.detailHint}>{full?"Corte completa · 10/10":`Faltam ${Math.ceil(computed.heroCost-state.resources.gold).toLocaleString("pt-BR")} de ouro.`}</p>}
       </GovernmentDetail>}
 

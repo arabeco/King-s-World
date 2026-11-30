@@ -1,46 +1,57 @@
 import {decisionReceipt} from './decision-receipt';
 import {modernCouncilDecision} from './council-decisions';
 import {CITY_FOUNDATION_COST,CITY_FOUNDATION_DAYS,foundationSite} from './city-foundation';
+import {FOUNDING_SECTORS,type FoundingSector} from './founding-sectors';
 import {npcOccupation} from './npc-occupation';
 import {armyPower,cityWallLevels,wallPower,defensePower} from './military-power';
-import {expeditionCost,expeditionTravelMs,explorationPath,explorationCorridor,explorationQueue,EXPLORATION_QUEUE_LIMIT} from './exploration-route';
+import {expeditionCost,expeditionTravelMs,explorationPath,explorationCorridor,explorationQueue,EXPLORATION_QUEUE_LIMIT,resourceCollectionAmount} from './exploration-route';
 import {cityWorkQuote,cityWorksLane} from './city-works';
 import {ASCENSION_MINIMUM,ascensionRewardAmounts,ascensionStanding,type CozyAscensionConfirmation} from './ascension-preview';
 import {ASCENSION_PROOFS_REQUIRED,RITE,completedAscensionProofs,riteAvailable,riteCouncilCities} from './ascension-rite';
-import {empireArmy,committedTroops,retargetArmyReturns,restoreAbstractArmy} from './expedition-army';
+import {empireArmy,freeArmySlots,retargetArmyReturns,restoreAbstractArmy} from './expedition-army';
 import {playerCampaign} from './player-campaign';
 import {damageCityBuildings} from './city-damage';
 import {bindCityTerritories,nearestTerritoryCity,restoreCityTerritory} from './city-territory';
 import {economicExpress,seasonDays,waveDays,clockSpeed} from './rhythm';
 import { FRONTIER_RENEWAL_DAYS, renewFrontier, TRADE_ROUTE, TRADE_ROUTE_TRIPS } from "./frontier-renewal";
 import {WAVE_POWER} from "./hordes";
-import {miniMissionOffer} from './mini-missions';
+import {activeHordeMission,miniMissionOffer,missionChance,usesOptionalHordes} from './mini-missions';
 import {resolveSanctuaryRaids,sanctuaryThreats,syncSanctuaryRaidReports} from "./sanctuary-raids";
 import {councilTopic} from "./council-context";
 import {applySanctuaryPactAction,pactFunded,canUsePact,activateSanctuaryPact,SanctuaryPactError,syncSanctuaryPacts,sanctuaryBonus,realmSupportBonus,cancelOrphanedPacts,cancelUnfinishedPacts} from "./sanctuary-pacts";
 import {applyAllianceAction,AllianceRuleError,allianceBonus,syncAllianceProjects} from './alliances';
 import {equipmentBonus} from "./equipment";
 import {ROYAL_PROFILES,royalBonus} from "./royal-profiles";
-import {createProgression,hasZeroProgression,zeroInfluence,progressionBreakdown,localTrustDelta,decreeCareRecognized,councilCredit,recordCityCare,recordStableAdministration,recognizeSupport,usesMobileReviewRules,PROGRESSION} from './progression';
-import {citySocialStatus,SOCIAL_RUPTURE_DAYS,releaseCity} from "./city-crisis";
-import {cityEfficiency,cityDecision,type CityOutcome} from "./city-life";
+import {createProgression,hasZeroProgression,zeroInfluence,progressionBreakdown,localTrustDelta,decreeCareRecognized,councilCredit,recordCityCare,recordStableAdministration,recognizeSupport,usesFullAreaScoring,usesMobileReviewRules,PROGRESSION} from './progression';
+import {cityLoyalty,citySocialStatus,SOCIAL_RUPTURE_DAYS,releaseCity} from "./city-crisis";
+import {cityEfficiency,cityDecision,cityLoyaltyDelta,type CityOutcome} from "./city-life";
+import {cityEventView} from "./city-decisions";
+import {cityRoyalEvents,royalOrderQuotes} from "./royal-orders";
+import {BOOK_CHAPTER_REWARDS,kingdomBookProgress,recordKingdomBook} from "./kingdom-book";
+import {counselorRelationship,suggestedCouncilOption} from "./council-relationship";
+import {isPortalRitePath,portalRiteChoices,portalRiteStartStep,PORTAL_RITES,usesPortalRites} from "./portal-rites";
 import {prepareFrontierProgress,recordFrontierVictory} from "./frontier-progress";
 import {ALLIANCE_GIFT_PACKS,ALLIANCE_GIFT_RECEIVE_LIMIT,ALLIANCE_GIFT_RESOURCES,allianceGiftUsage,canReceiveAllianceGift} from "./alliance-gifts";
+import {ALLIANCE_TRADE_WINDOW,requestedTradeResource} from "./alliance-trades";
 import {activeNoticeIds,isUnreadReport} from "./notices";
 import {combatAssessment} from "./combat";
 import {knownMapCells, visibleTerrainCells} from "./map-visibility";
 import {sanctuaryAt, ALL_SANCTUARIES} from "./landmarks";
 import {migrateResourceAreas, resourceArea, resourceAreaId, areaCells, discoverResourceArea, areaAllied, canUseArea, syncAreaDeposits} from "./areas";
 import {
-  CITY_TYPES,COZY_LIMITS,researchCost,upgradeCost,planningCapacity,
+  CITY_TYPES,COZY_LIMITS,researchCost,cityUpgradeCost,planningCapacity,
   COUNSELORS,
   HERO_ROLES,
   QUESTS,
   questsForRealm,
   RESEARCHES,
+  researchLevelLimit, researchRequirement,
   SECTORS,
   TROOPS,
   canRecruitTroop,
+  fullRecruitmentGroups, recruitmentGroupSize,
+  assignedCityHero, cityDefenseLevel, cityHeroStrength, cityMaterialsBase, citySuppliesBase,
+  cityReadyForMonument, cityStructureLimit, cityStructures,
   getCityDevelopment,
   getCityInfrastructure,
   getCozyUpgradeDurationMs,
@@ -157,12 +168,6 @@ function heroesOf(state: CozyState, role: CozyHeroRole) {
     (hero) => hero.role === role && hero.cityId !== null,
   ).length;
 }
-function cityHasHero(state: CozyState, city: CozyCity, role: CozyHeroRole) {
-  return state.heroes.some(
-    (hero) =>
-      hero.id === city.heroId && hero.cityId === city.id && hero.role === role,
-  );
-}
 function cityById(state: CozyState, id: unknown) {
   const city = state.cities.find((item) => item.id === id);
   rule(city, "Cidade não encontrada no seu reino.");
@@ -194,12 +199,13 @@ function production(state: CozyState, at=state.settledAt, cities=state.cities): 
   const technology = (1 + state.research.economy * 0.08)*(1+royalBonus(state,"administration"));
   return cities.reduce(
     (total, city) => {
+      const role = assignedCityHero(state, city)?.role;
       const multiplier =
-        technology * (cityHasHero(state, city, "administrator") ? 1.15 : 1) * cityEfficiency(city,at)/100;
+        technology * (role === "administrator" ? 1 + 0.15 * cityHeroStrength(city) : 1) * cityEfficiency(city,at)/100;
       total.materials +=
-        (120 + city.sectors.economy * 85 + city.sectors.administration * 15) *
+        cityMaterialsBase(city, role) *
         multiplier * materialsRate * (!city.capital&&city.cityClass==="metropole"?1.05:1)*(1+equipmentBonus(state,"materials"));
-      total.supplies += (70 + city.sectors.economy * 50) * multiplier * suppliesRate * (!city.capital&&city.cityClass==="celeiro"?1.05:1) * (1+realmSupportBonus(state,"provisions",at))*(1+equipmentBonus(state,"supplies"));
+      total.supplies += citySuppliesBase(city) * multiplier * suppliesRate * (!city.capital&&city.cityClass==="celeiro"?1.05:1) * (1+realmSupportBonus(state,"provisions",at))*(1+equipmentBonus(state,"supplies"));
       return total;
     },
     { gold: 0, materials: 0, supplies: 0 },
@@ -327,13 +333,17 @@ function getDecree(
   if (world.persistent && state.decisionInbox?.councilResolvedCycle === decreeDay) return null;
   if (state.decreesSigned.includes(decreeDay)) return null;
   const seat = Math.floor((decreeDay - 1) / 3) % 2;
-  const counselorId = state.counselors[seat];
+  const counselorId = state.counselors[seat] || state.counselors[1-seat];
+  if(!counselorId)return null;
   const counselor = COUNSELORS.find((person) => person.id === counselorId)!;
   const upcomingWave = world.persistent ? null : nextHorde(state,shared,world,now)?.day ?? null;
   const {careLabel,investLabel,careDescription,investDescription,...topic}=councilTopic(state,decreeDay,day,upcomingWave);
   const generous = counselorId === "helena" || counselorId === "ines";
   const effects=(materials:number,requested:number)=>capture ? {materials,satisfaction:requested} : councilTrustEffects(state,materials,requested);
-  if(state.progression?.balance?.unifiedRules)return modernCouncilDecision(state,decreeDay,day,upcomingWave,counselorId,effects,now);
+  if(state.progression?.balance?.unifiedRules){
+    const draft=modernCouncilDecision(state,decreeDay,day,upcomingWave,counselorId,effects,now);
+    return world.cityBuildings?{...draft,suggestedOptionId:suggestedCouncilOption(draft)}:draft;
+  }
   return {
     id: `${decreeDay}:${counselorId}`,
     day: decreeDay,
@@ -376,6 +386,19 @@ function councilTrustEffects(state: CozyState, materials: number, requested: num
   }));
   return {materials,satisfaction,localSatisfaction};
 }
+function hordeTarget(state: CozyState) {
+  const colonies = state.cities.filter(city => !city.capital);
+  return [...(colonies.length ? colonies : state.cities)].sort((a,b) =>
+    (a.integrity??100)-(b.integrity??100)||b.sectors.economy-a.sectors.economy||a.id.localeCompare(b.id),
+  )[0];
+}
+
+function cityThreats(state: CozyState, horde: ReturnType<typeof nextHorde>, day: number, now: number) {
+  const scheduled = horde && horde.day-day<=3 ? hordeTarget(state)?.id : undefined;
+  const mission = activeHordeMission(state,now)?.miniMission?.cityId;
+  return new Set([scheduled,mission]);
+}
+
 function syncDecisionInbox(state: CozyState, shared: CozyShared, world: CozyWorld, now: number) {
   if (!world.persistent || state.founding || state.defeat || state.finalizedAt !== null) return;
   const day = getCozyDay(world,now);
@@ -383,18 +406,18 @@ function syncDecisionInbox(state: CozyState, shared: CozyShared, world: CozyWorl
   if (!state.firstAudience && !inbox.council) {
     const draft = getDecree(state,shared,world,now,true);
     if (draft) {
-      const prefersCare = draft.counselorId === "helena" || draft.counselorId === "ines";
-      const suggested = draft.options.find(option => option.id === (prefersCare ? "care" : "invest"));
-      inbox.council = {...draft,suggestedOptionId:suggested?.id};
+      inbox.council = {...draft,suggestedOptionId:suggestedCouncilOption(draft)};
     }
   }
   const owned = new Set(state.cities.map(city => city.id));
+  const threatened = world.cityBuildings ? cityThreats(state,nextHorde(state,shared,world,now),day,now) : null;
   for (const id of Object.keys(inbox.cities)) if (!owned.has(id)) delete inbox.cities[id];
   for (const city of state.cities) {
     if (inbox.cities[city.id]) continue;
-    const hero = state.heroes.find(candidate => candidate.id === city.heroId && candidate.cityId === city.id);
-    const context = state.progression?.balance?.unifiedRules
-      ? {resources:state.resources,now,hordeSoon:false,heroRole:hero?.role} : undefined;
+    const hero = assignedCityHero(state, city);
+    const context = city.cityBuildings || state.progression?.balance?.unifiedRules
+      ? {resources:state.resources,now,hordeSoon:threatened?.has(city.id)??false,heroRole:hero?.role,
+        ...(city.cityBuildings?{royalEvents:cityRoyalEvents(city,now,dayMs(world)).map(event=>event.id)}:{})} : undefined;
     const draft = cityDecision(city,day,context);
     if (draft) inbox.cities[city.id] = {...draft,day,...(hero ? {author:{name:hero.name,role:hero.role}} : {})};
   }
@@ -406,7 +429,7 @@ export function nextHorde(
   now: number,
 ) {
   if (
-    state.founding || world.startsAt === null ||
+    usesOptionalHordes(world) || state.founding || world.startsAt === null ||
     world.status === "open" ||
     state.finalizedAt !== null || Boolean(state.defeat)
   )
@@ -455,9 +478,11 @@ export function getCozyComputed(
     0.35,
     sumSectors(state, "recruitment") * 0.004,
   );
-  const portalOpen = started && !readOnly && !world.persistent;
+  const portalOpen = started && !readOnly && !world.persistent &&
+    (!world.cityBuildings || day >= COZY_LIMITS.exodusDay);
   const supportOffer=Math.max(20,Math.floor(defensePower(state,now)*0.2));
   const horde = state.founding ? null : nextHorde(state,shared,world,now);
+  const threatened = started && !readOnly && world.cityBuildings ? cityThreats(state,horde,day,now) : null;
   return {
     day,
     durationDays: seasonDays(world),
@@ -474,7 +499,7 @@ export function getCozyComputed(
             ? "Expansão"
             : day <= 90*seasonDays(world)/120
               ? "Fortificação"
-              : "Apogeu",
+              : world.cityBuildings && portalOpen ? "Êxodo" : "Apogeu",
     started,
     readOnly,
     influence: score,
@@ -493,38 +518,55 @@ export function getCozyComputed(
     recruitmentDiscount,
     armyCapacity: 200 + state.cities.filter(c=>!c.capital&&c.cityClass==="posto_avancado").length*10 + sumSectors(state, "recruitment") * 30,
     productionPerDay: production(state,now),
+    ...(world.cityBuildings ? {kingdomBook:kingdomBookProgress(state,score.total,state.finalizedAt??Math.min(now,endsAt??now),dayMs(world))} : {}),
     cityLife: Object.fromEntries(state.cities.map(city => {
       const rates = production(state,now,[city]);
       const trust = city.life?.contentment ?? state.satisfaction;
       const integrity = city.integrity ?? 100;
       const activeEffect = city.life?.productionEffect;
       const effect = activeEffect && activeEffect.endsAt > now ? activeEffect : null;
+      const royalEvents = city.cityBuildings ? cityRoyalEvents(city,now,dayMs(world)) : undefined;
+      const taxRelief = royalEvents?.some(event=>event.id==="tax_relief");
+      const hero = city.cityBuildings ? assignedCityHero(state, city) : undefined;
       const raw = !started || readOnly ? null : world.persistent
         ? state.decisionInbox?.cities[city.id] ?? null
-        : cityDecision(city,day,state.progression?.balance?.unifiedRules
-          ? {resources:state.resources,now,hordeSoon:Boolean(!world.persistent && horde && horde.day-day<=3)} : undefined);
+        : cityDecision(city,day,city.cityBuildings || state.progression?.balance?.unifiedRules
+          ? {resources:state.resources,now,hordeSoon:city.cityBuildings ? threatened?.has(city.id)??false : Boolean(horde && horde.day-day<=3),
+            heroRole:hero?.role,royalEvents:royalEvents?.map(event=>event.id)} : undefined);
       const normalize = <T extends CityOutcome>(outcome: T): T => {
         const delta = localTrustDelta(state,city,outcome.contentment);
-        if (!world.persistent) return {...outcome,contentment:delta};
+        const loyalty = cityLoyaltyDelta(city,outcome.loyalty??0,hero?.role);
+        if (!world.persistent) return {...outcome,contentment:delta,...(city.cityBuildings?{loyalty}:{})};
         return {
           ...outcome,
           contentment: clamp(trust+delta,0,100)-trust,
+          ...(city.cityBuildings?{loyalty}:{}),
           ...(outcome.integrityRestore ? {integrityRestore:Math.min(outcome.integrityRestore,100-integrity)} : {}),
           productionBonus: outcome.productionBonus >= (effect?.bonus ?? 0) ? outcome.productionBonus : 0,
         };
       };
-      const decision = raw ? {...raw,options:raw.options.map(option => ({
+      const decision = raw ? {...raw,
+        ...(!world.persistent && hero ? {author:{name:hero.name,role:hero.role}} : {}),
+        options:raw.options.filter(option=>!taxRelief||option.id!=="levy").map(option => ({
         ...normalize(option),
-        ...(option.chance ? {chance:{...option.chance,failure:normalize(option.chance.failure)}} : {}),
+        ...(option.chance ? {chance:{
+          ...option.chance,
+          successPercent:city.cityBuildings
+            ? clamp(option.chance.successPercent+Math.round((cityLoyalty(city)-70)/4),1,99)
+            : option.chance.successPercent,
+          failure:normalize(option.chance.failure),
+        }} : {}),
       }))} : null;
       return [city.id,{
         contentment:trust,status:citySocialStatus(city),unrestDays:city.life?.unrestDays??0,integrity,
-        daysToRupture:!world.persistent&&!city.capital&&state.cities.length>1&&trust<35
+        ...(city.cityBuildings ? {loyalty:cityLoyalty(city),...cityEventView(city,threatened?.has(city.id)??false,decision)} : {}),
+        ...(city.cityBuildings ? {royalEvents,royalOrders:royalOrderQuotes(city,state.satisfaction,now,dayMs(world))} : {}),
+        daysToRupture:!world.persistent&&!usesOptionalHordes(world)&&!city.capital&&state.cities.length>1&&trust<35
           ? Math.max(0,SOCIAL_RUPTURE_DAYS-(city.life?.unrestDays??0)) : null,
         efficiency:cityEfficiency(city,now),production:{materials:rates.materials,supplies:rates.supplies},
-        administrationMaterials:rates.materials*15/(120+city.sectors.economy*85+city.sectors.administration*15),
+        administrationMaterials:city.cityBuildings ? 0 : rates.materials*15/cityMaterialsBase(city),
         recruitmentCapacity:city.sectors.recruitment*30+(!city.capital&&city.cityClass==="posto_avancado"?10:0),
-        fortification:Math.floor(cityWallLevels(city)*18*(1+state.research.fortification*0.15)),
+        fortification:Math.floor(cityWallLevels(state,city)*18*(1+state.research.fortification*0.15)),
         effectEndsAt:effect?.endsAt??null,decision,
       }];
     })),
@@ -564,7 +606,7 @@ export function getCozyComputed(
         Object.fromEntries(
           SECTORS.map((sector) => [
             sector.id,
-            upgradeCost(state,city.sectors[sector.id]),
+            cityUpgradeCost(state,city,city.sectors[sector.id]),
           ]),
         ),
       ]),
@@ -576,7 +618,7 @@ export function getCozyComputed(
       visitedAt:state.sanctuaryVisits?.[tower.id]??null,
       supplyCost:exploreCost(state,tower),travelMs:travelMs(state,world,tower),guardianPower:sanctuaryGuardianPower(world,now),
       arrivesAt:state.orders.find(order=>order.sanctuaryId===tower.id)?.arrivesAt??null})),
-    questProgress: questProgress(state),
+    questProgress: world.cityBuildings ? [] : questProgress(state),
   };
 }
 function baseTile(
@@ -590,7 +632,7 @@ function baseTile(
   power: number;
 } {
   const independent=shared?.independentCities?.[key(coord)];
-  if(independent)return {kind:independent.reason==="horde"?"npc":"abandoned",name:independent.city.name,clue:independent.reason==="horde"?"A horda ocupa as estruturas desta antiga cidade do reino.":"Uma cidade independente guarda as marcas do antigo reino.",power:shared?.npcResistance?.[key(coord)]?.remaining??(25+independent.city.sectors.defense*18)};
+  if(independent)return {kind:independent.reason==="horde"?"npc":"abandoned",name:independent.city.name,clue:independent.reason==="horde"?"A horda ocupa as estruturas desta antiga cidade do reino.":"Uma cidade independente guarda as marcas do antigo reino.",power:shared?.npcResistance?.[key(coord)]?.remaining??(25+cityDefenseLevel(independent.city)*18)};
   if (coord.q === 0 && coord.r === 0)
     return {
       kind: "portal",
@@ -649,10 +691,9 @@ function tileDistance(state: CozyState, coord: CozyCoord) {
   );
 }
 
-function capitalSites(state: CozyState, shared: CozyShared, world: CozyWorld): CozyCoord[] {
-  const origin = state.founding!.origin;
+function capitalSitesNear(state: CozyState, shared: CozyShared, world: CozyWorld, origin: CozyCoord, maxRadius: number): CozyCoord[] {
   const sites: CozyCoord[] = [];
-  for (let radius = 0; radius <= 18 && sites.length < 12; radius++) {
+  for (let radius = 0; radius <= maxRadius && sites.length < 12; radius++) {
     for (let q = -radius; q <= radius && sites.length < 12; q++) {
       for (let r = -radius; r <= radius && sites.length < 12; r++) {
         const coord = { q: origin.q + q, r: origin.r + r };
@@ -666,6 +707,19 @@ function capitalSites(state: CozyState, shared: CozyShared, world: CozyWorld): C
     }
   }
   return sites;
+}
+function capitalSites(state: CozyState, shared: CozyShared, world: CozyWorld) {
+  const suggested = capitalSitesNear(state, shared, world, state.founding!.origin, 18);
+  const sites = new Map<string, CozyCoord & {foundingSuggested?:boolean; foundingSector?:FoundingSector}>();
+  for (const plot of suggested) sites.set(key(plot), {...plot,foundingSuggested:true});
+  if (world.persistent && world.cityBuildings && world.combatMode !== "competitive") {
+    for (const sector of FOUNDING_SECTORS) {
+      for (const plot of capitalSitesNear(state, shared, world, sector.center, 6)) {
+        sites.set(key(plot), {...sites.get(key(plot)), ...plot, foundingSector:sector.id});
+      }
+    }
+  }
+  return [...sites.values()];
 }
 function travelMs(state:CozyState,world:CozyWorld,coord:CozyCoord){return expeditionTravelMs(state,world,coord);}
 function exploreCost(state:CozyState,coord:CozyCoord){return expeditionCost(state,coord);}
@@ -742,8 +796,10 @@ export function getCozyTiles(
   if (state.founding) {
     const sites = capitalSites(state, shared, world);
     const visible = new Set(sites.map(key));
-    return sites.map(coord => ({
+    return sites.map(({foundingSector,foundingSuggested,...coord}) => ({
       ...mapTile(state, shared, world, coord, visible, visible),
+      ...(foundingSector?{foundingSector}:{}),
+      ...(foundingSuggested?{foundingSuggested}:{}),
       foundation: { canFound: true, reason: null, materials: 0, supplies: 0, durationMs: 0 },
     }));
   }
@@ -794,6 +850,7 @@ export function createCozyState(
     q,
     r,
     capital: true,
+    ...(world.cityBuildings ? {cityBuildings:true} : {}),
     sectors: {
       administration: startingLevel,
       economy: startingLevel,
@@ -850,7 +907,9 @@ export function createCozyState(
     now,
     "welcome",
     "Seu reino começa aqui",
-    "A Coroa reúne cinco caminhos. Evolua a cidade, explore uma pista e escolha como cuidar do seu povo. Seu exército defenderá o reino automaticamente.",
+    usesOptionalHordes(world)
+      ? "Evolua a cidade, explore uma pista e cuide do seu povo. O Conselho avisa quando há uma missão para o exército."
+      : "A Coroa reúne cinco caminhos. Evolua a cidade, explore uma pista e escolha como cuidar do seu povo. Seu exército defenderá o reino automaticamente.",
   );
   return state;
 }
@@ -870,8 +929,11 @@ function ensureCapitalClaim(state: CozyState, shared: CozyShared) {
           if (
             Math.abs(coord.q) <= 40 &&
             Math.abs(coord.r) <= 40 && Math.abs(coord.q+coord.r)<=40 &&
-            key(coord) !== "0,0" &&
-            !shared.claims[key(coord)]
+            !sanctuaryAt(coord) &&
+            !shared.claims[key(coord)] &&
+            !shared.independentCities?.[key(coord)] &&
+            !shared.deposits[key(coord)] &&
+            !shared.territories?.[key(coord)]
           ) {
             capital.q = coord.q;
             capital.r = coord.r;
@@ -933,10 +995,7 @@ function resolveHorde(
     state.satisfaction = clamp(state.satisfaction + 3, 0, 100);
     for(const city of state.cities)if(city.life)city.life.contentment=clamp(city.life.contentment+3,0,100);
   } else {
-    const city = [...(state.cities.some(c=>!c.capital)?state.cities.filter(c=>!c.capital):state.cities)].sort(
-      (a, b) =>
-        (a.integrity??100)-(b.integrity??100)||b.sectors.economy-a.sectors.economy||a.id.localeCompare(b.id),
-    )[0];
+    const city = hordeTarget(state);
     const structural=at>=(state.citySystemsAt??at);
     damagedCityId=city.id;
     damage={city:city.name,integrityLost:structural?Math.min(25,city.integrity??100):0,lost:false};
@@ -1025,6 +1084,7 @@ function establishCity(
     id: nextId(state, "city"),
     name: `Colônia ${state.cities.length}`,
     capital: false,
+    ...(world.cityBuildings ? {cityBuildings:true} : {}),
     life: {contentment: state.satisfaction, lastDecisionDay: null, lastSocialDay: getCozyDay(world, at), unrestDays: 0},
     sectors: {
       administration: level,
@@ -1067,6 +1127,23 @@ function returnNpcExpedition(state: CozyState, world: CozyWorld, order: CozyOrde
   state.orders.push(returning);
 }
 
+function resolvePortalRite(state: CozyState, world: CozyWorld, at: number) {
+  const rite=state.portalRite;
+  if(rite?.status!=="waiting"||rite.readyAt!==at||state.portalCrossedAt!==null)return;
+  const definition=PORTAL_RITES[rite.path];
+  const [title,,,,outcome]=definition.stages[rite.step];
+  const won=hash(`portal-rite:${world.id}:${state.playerId}:${rite.path}:${rite.attempt}:${rite.step}`)%100<rite.successPercent;
+  const step=rite.step+Number(won);
+  state.portalRite={path:rite.path,attempt:rite.attempt,step,
+    status:!won?"failed":step===definition.stages.length?"complete":"ready"};
+  const hero=state.heroes.find(entry=>entry.role===definition.narrator&&entry.cityId!==null)
+    ??state.heroes.find(entry=>entry.cityId!==null);
+  const receipt=report(state,at,"portal",`${title} · ${won?"etapa concluída":"tentativa encerrada"}`,
+    won?outcome:"A comitiva voltou em segurança. Você pode repetir a etapa, escolher outro rito ou ascender agora.",won,undefined,
+    hero?{kind:"hero",name:hero.name,role:hero.role}:{kind:"ruler",name:state.king?.nickname??state.playerName});
+  receipt.portalRite={path:rite.path,attempt:rite.attempt};
+}
+
 function resolveOrder(
   state: CozyState,
   shared: CozyShared,
@@ -1077,13 +1154,28 @@ function resolveOrder(
   if(order.miniMission){
     const mission=order.miniMission;
     const power=armyPower(state);
-    const won=combatAssessment(power,mission.enemyPower).attackWins;
+    let supportPower=0;
+    const alliance=shared.alliances.find(group=>group.id===state.allianceId&&group.members.includes(state.playerId));
+    if(mission.successPercent!==undefined&&alliance){
+      for(const support of shared.support){
+        if(support.missionId!==order.id||support.allianceId!==alliance.id||support.requesterId!==state.playerId||
+          !support.supporterId||!alliance.members.includes(support.supporterId)||support.acceptedAt===null||support.acceptedAt>=at)continue;
+        support.resolvedAt??=at;
+        supportPower+=support.power;
+      }
+    }
+    const won=mission.successPercent===undefined
+      ? combatAssessment(power,mission.enemyPower).attackWins
+      : power>0 && hash(`mission:${world.id}:${state.playerId}:${order.id}`)%100<missionChance(mission.successPercent,mission.enemyPower,supportPower);
     const losses=loseTroops(state,won?.06:.2);
     if(won)for(const resource of ['gold','materials','supplies'] as const)
       state.resources[resource]+=mission.reward[resource];
+    const influenceGain=won&&mission.successPercent!==undefined?recordFrontierVictory(state,order.id):0;
+    if(won&&mission.successPercent!==undefined)state.missionWins=(state.missionWins??0)+1;
     const reward=won?`Recompensa: ${mission.reward.gold} ouro, ${mission.reward.materials} materiais e ${mission.reward.supplies} suprimentos.`:'Sem recompensa desta vez.';
     const receipt=report(state,at,'combat',won?`${mission.title}: vitória`:`${mission.title}: retirada`,
-      `${power} de poder contra ${mission.enemyPower} de ${mission.enemy}. ${losses} tropas perdidas. ${reward} O exército voltou ao reino.`,won);
+      `${power} de poder contra ${mission.enemyPower} de ${mission.enemy}. ${losses} tropas perdidas. ${reward}${supportPower? ` +${supportPower} de apoio da aliança.` : ""}${influenceGain? ` +${influenceGain} de influência militar.` : ""} O exército voltou ao reino.`,
+      won,undefined,mission.counselorId?{kind:"counselor",id:mission.counselorId}:undefined);
     receipt.miniMission={title:mission.title,won};
     return;
   }
@@ -1109,14 +1201,15 @@ function resolveOrder(
   if (order.kind === "upgrade") {
     const city = state.cities.find((item) => item.id === order.cityId);
     if (city && order.sector) {
-      city.sectors[order.sector] = Math.min(10, city.sectors[order.sector] + 1);
+      city.sectors[order.sector] = Math.min(cityStructureLimit(city), city.sectors[order.sector] + 1);
+      if(city.cityBuildings&&order.sector==="economy")(state.kingdomBook??={}).factoryBuilt=true;
       if(order.sector==='society'&&state.progression)state.progression.council.careSince[`${city.q},${city.r}`]??=getCozyDay(world,at);
       const receipt = report(
         state,
         at,
         "progress",
-        "Setor concluído",
-        `${SECTORS.find((item) => item.id === order.sector)!.name} de ${city.name} chegou ao nível ${city.sectors[order.sector]}.`,
+        city.cityBuildings ? "Obra concluída" : "Setor concluído",
+        `${cityStructures(city).find((item) => item.id === order.sector)!.name} de ${city.name} chegou ao nível ${city.sectors[order.sector]}.`,
         true,
         world.persistent ? {q:city.q,r:city.r} : undefined,
       );
@@ -1188,6 +1281,10 @@ function resolveOrder(
     if(order.explorationPath)state.scoutedCells=[...new Set([...(state.scoutedCells??[]),...explorationCorridor(order.explorationPath,worldDiagonalLimit(state,shared))])].sort();
     const first = !state.explored.includes(id);
     if (first) state.explored.push(id);
+    if(world.cityBuildings){
+      const points=((state.kingdomBook??={}).exploredPoints??=[]);
+      if(points.length<5&&!points.includes(id))points.push(id);
+    }
     if(shared.claims[id]){report(state,at,"exploration","Cidade de outro reino reconhecida",`${shared.claims[id].name} foi localizada. Reconhecer não altera a posse e não concede reservas de NPC.`,true,coord);return;}
     let detail = base.clue;
     if (base.kind === "gold" || base.kind === "materials") {
@@ -1207,10 +1304,15 @@ function resolveOrder(
       detail = `Levantamento da área ${deposit.surveys}/3. ${deposit.surveys === 3 ? "O levantamento terminou. Anexar ocupa a área inteira; explorar não muda o dono." : "Mais uma exploração avança o levantamento; qualquer jogador pode ajudar."}`;
     } else if (first && (base.kind === "ruin" || base.kind === "abandoned")) {
       const gold = 80 + (hash(`${world.id}:discovery:${id}`) % 121);
-      state.resources.gold += gold;
-      detail = `${base.kind === "ruin" ? "Uma antiga reserva foi encontrada." : "Os moradores deixaram uma pequena reserva."} +${gold} de ouro.`;
+      if(world.cityBuildings && base.kind==="ruin"){
+        (state.councilRescues??=[]).push({id:order.id,title:base.name,location:coord,gold});
+        detail="Uma antiga reserva foi encontrada. Recolha o ouro no Conselho.";
+      } else {
+        state.resources.gold += gold;
+        detail = `${base.kind === "ruin" ? "Uma antiga reserva foi encontrada." : "Os moradores deixaram uma pequena reserva."} +${gold} de ouro.`;
+      }
     }
-    report(state, at, "exploration", `${base.name} revelado`, detail, true, coord);
+    report(state, at, "exploration", `Descoberta · ${base.name}`, detail, true, coord);
     return;
   }
   if (order.kind === "attack") {
@@ -1314,10 +1416,12 @@ function resolveOrder(
 }
 /** Keep the persisted timestamp key compatible with historical saves and rankings. */
 function recordInfluenceVictory(state: CozyState, world: CozyWorld, at: number) {
+  if(world.cityBuildings)recordKingdomBook(state,influence(state).total,at,dayMs(world));
   if (world.persistent) {
-    state.peakInfluence = Math.max(state.peakInfluence ?? 0, influence(state).total);
+    state.peakInfluence = Math.max(Math.round(state.peakInfluence ?? 0), influence(state).total);
     return;
   }
+  if (world.cityBuildings) return;
   if (state.portalCrossedAt !== null || influence(state).total < 1500) return;
   state.portalCrossedAt = at;
   report(state, at, "portal", "Selo de Vitória conquistado",
@@ -1352,7 +1456,7 @@ export function settleCozyState(
   ensureCapitalClaim(state, shared);
   retargetArmyReturns(state);
   migrateResourceAreas(shared);
-  if (world.persistent) prepareFrontierProgress(state,shared);
+  if (world.persistent || usesOptionalHordes(world)) prepareFrontierProgress(state,shared);
   for(const city of state.cities){city.life??={contentment:state.satisfaction,lastDecisionDay:null};city.life.lastSocialDay??=getCozyDay(world,Math.min(now,endAt(world)??now));city.life.unrestDays??=0;}
   if (state.finalizedAt !== null) return { state, shared };
   bindCityTerritories(state,shared);
@@ -1368,7 +1472,7 @@ export function settleCozyState(
   if (endsAt !== null && until >= endsAt) cancelUnfinishedPacts(shared, endsAt);
   const events: {
     at: number;
-    kind: "order" | "planStart" | "tower" | "horde" | "social" | "alliance";
+    kind: "order" | "planStart" | "tower" | "horde" | "social" | "alliance" | "portalRite";
     order?: CozyOrder;
     day?: number;
   }[] = state.orders
@@ -1376,7 +1480,9 @@ export function settleCozyState(
     .map((order) => ({ at: order.arrivesAt, kind: "order", order }));
   for(const order of state.orders)if(order.planned&&!order.planned.started&&order.planned.startsAt<=until)
     events.push({at:order.planned.startsAt,kind:'planStart',order});
-  waveDays(world).forEach((day) => {
+  if(usesPortalRites(world)&&state.portalRite?.status==="waiting"&&state.portalRite.readyAt<=until)
+    events.push({at:state.portalRite.readyAt,kind:"portalRite"});
+  if(!usesOptionalHordes(world))waveDays(world).forEach((day) => {
     const at = arrivalForDay(world, day);
     if (
       !state.hordesResolved.includes(day) &&
@@ -1386,15 +1492,22 @@ export function settleCozyState(
       events.push({ at, kind: "horde", day });
   });
   const socialFrom=Math.max(1,Math.min(...state.cities.map(c=>c.life!.lastSocialDay??1)));
-  if (!world.persistent) {
-    for(let day=socialFrom+1;day<=Math.min(seasonDays(world),getCozyDay(world,until));day++){const at=arrivalForDay(world,day);if(at>=state.createdAt)events.push({at,kind:"social",day});}
+  const optionalHordes=usesOptionalHordes(world);
+  if (!world.persistent && (!optionalHordes || usesFullAreaScoring(state))) {
+    const firstDay=optionalHordes ? Math.max(socialFrom+1,getCozyDay(world,state.settledAt)) : socialFrom+1;
+    const lastDay=Math.min(seasonDays(world),getCozyDay(world,until));
+    for(let day=firstDay;day<=lastDay;day++){
+      const at=arrivalForDay(world,day);
+      if(at>=state.createdAt&&(!optionalHordes||at>=state.settledAt))events.push({at,kind:"social",day});
+    }
   }
   for(const project of shared.allianceProjects??[]){const at=project.completedAt??project.canceledAt;if(at!==undefined&&at!==null&&at>state.settledAt&&at<=until)events.push({at,kind:"alliance"});}
   for(const pact of shared.sanctuaryPacts??[]){const at=pact.completedAt??pact.canceledAt;if(at!==undefined&&at!==null&&at>state.settledAt&&at<=until)events.push({at,kind:"alliance"});}
   const towerBoundaries=new Set((shared.sanctuaryPacts??[]).flatMap(p=>(p.raids?.waves??[]).map(w=>w.arrivesAt)));
   for(const at of towerBoundaries)if(at>state.settledAt&&at<=until)events.push({at,kind:"tower"});
   if(options)for(let i=events.length-1;i>=0;i--)if(events[i].at===options.deferWorldEventsAt&&(events[i].kind==="horde"||events[i].kind==="social"))events.splice(i,1);
-  events.sort((a, b) => a.at - b.at || ({order:0,planStart:1,tower:2,alliance:3,horde:4,social:5}[a.kind]-{order:0,planStart:1,tower:2,alliance:3,horde:4,social:5}[b.kind]));
+  const eventPriority={order:0,planStart:1,tower:2,alliance:3,horde:4,social:5,portalRite:6};
+  events.sort((a, b) => a.at - b.at || eventPriority[a.kind]-eventPriority[b.kind]);
   let cursor = Math.max(state.settledAt, world.startsAt);
   const renewAt = (at: number) => {
     if (world.persistent) renewFrontier(shared, at, dayMs(world), id => baseTile(world, fromKey(id), shared).kind === "npc");
@@ -1404,7 +1517,8 @@ export function settleCozyState(
     renewAt(event.at);
     accrue(state, world, cursor, event.at);
     cursor = Math.max(cursor, event.at);
-    if(event.kind==='planStart'&&event.order){
+    if(event.kind==="portalRite")resolvePortalRite(state,world,event.at);
+    else if(event.kind==='planStart'&&event.order){
       const order=state.orders.find(o=>o.id===event.order!.id);
       if(order?.planned){
         const level=order.kind==='research'?state.research[order.research!]:state.cities.find(c=>c.id===order.cityId)?.sectors[order.sector!];
@@ -1428,6 +1542,7 @@ export function settleCozyState(
         if((city.life!.lastSocialDay??0)>=event.day!)continue;
         city.life!.lastSocialDay=event.day!;
         recordStableAdministration(state,city,event.day!);
+        if(optionalHordes)continue;
         if(city.life!.contentment>=35){if(city.life!.unrestDays)report(state,event.at,"council",`${city.name}: crise interrompida`,"A confiança voltou ao patamar necessário. A contagem de ruptura foi encerrada.");city.life!.unrestDays=0;continue;}
         city.life!.unrestDays=(city.life!.unrestDays??0)+1;
         const days=city.life!.unrestDays;
@@ -1475,6 +1590,7 @@ export function settleCozyState(
       `Seu reino continuou produzindo durante sua ausência. ${state.cities.length} cidades, ${influence(state).total} de Influência e ${state.orders.length} ações em andamento.`,
     );
   if (endsAt !== null && (now >= endsAt || world.status === "finalized") && options?.deferWorldEventsAt!==until) {
+    if(state.progression&&usesFullAreaScoring(state))state.progression.fullAreaScoring=true;
     if(state.progression)state.progression.mobileReviewRules=true;
     state.finalizedAt = Math.min(now, endsAt!);
     state.finalScore = influence(state).total;
@@ -1555,6 +1671,7 @@ export function archiveCozyReign(input:CozyState,sharedInput:CozyShared,world:Co
   state.orders=[];
   state.peakInfluence=standing.peak;
   state.finalScore=standing.current;
+  if(state.progression&&usesFullAreaScoring(state))state.progression.fullAreaScoring=true;
   if(state.progression)state.progression.mobileReviewRules=true;
   state.finalizedAt=now;
   state.ascension=structuredClone(confirmation);
@@ -1636,6 +1753,59 @@ export function transferAllianceGift(
   report(recipient,now,"alliance","Presente recebido",`${sender.playerName} enviou ${amount} de ${label} para seu tesouro.`)
     .allianceGift = {direction:"received",resource,amount,otherPlayerName:sender.playerName};
 }
+/** The server commits the offer or both balances with the same command receipt. */
+export function applyAllianceTrade(
+  actor:CozyState, other:CozyState, shared:CozyShared, world:CozyWorld,
+  action:Extract<CozyAction,{type:"alliance_trade_offer"|"alliance_trade_respond"}>, now:number,
+) {
+  rule(world.persistent && world.combatMode!=="competitive" && world.status==="running" &&
+    getCozyDay(world,now)>0,"Trocas estão disponíveis no Cozy perpétuo.");
+  rule(actor.playerId!==other.playerId&&canReceiveAllianceGift(actor)&&canReceiveAllianceGift(other),
+    "Escolha um reino ativo para a troca.");
+  const alliance=currentAlliance(actor,shared);
+  rule(other.allianceId===alliance.id&&alliance.members.includes(other.playerId),
+    "A troca exige que os dois reinos estejam na mesma aliança.");
+  if(action.type==="alliance_trade_offer"){
+    rule(action.allianceId===alliance.id&&action.recipientId===other.playerId,"Confira o aliado escolhido.");
+    rule(action.offer==="materials"||action.offer==="supplies","Escolha materiais ou suprimentos.");
+    rule(ALLIANCE_GIFT_PACKS.some(pack=>pack===action.offerAmount)&&
+      ALLIANCE_GIFT_PACKS.some(pack=>pack===action.requestAmount),"Escolha pacotes de 50 ou 100.");
+    rule(!shared.allianceTrades?.some(trade=>trade.senderId===actor.playerId&&trade.expiresAt>now),
+      "Você já tem uma proposta pendente.");
+    rule(actor.resources[action.offer]+EPSILON>=action.offerAmount,"Saldo insuficiente para propor a troca.");
+    const request=requestedTradeResource(action.offer);
+    (shared.allianceTrades??=[]).push({id:nextId(actor,"trade"),allianceId:alliance.id,
+      senderId:actor.playerId,recipientId:other.playerId,offer:action.offer,offerAmount:action.offerAmount,
+      requestAmount:action.requestAmount,expiresAt:now+ALLIANCE_TRADE_WINDOW});
+    report(other,now,"alliance","Proposta de troca",
+      `${actor.playerName} oferece ${action.offerAmount} de ${ALLIANCE_GIFT_RESOURCES[action.offer]} por ${action.requestAmount} de ${ALLIANCE_GIFT_RESOURCES[request]}. Responda na Aliança.`);
+    return;
+  }
+  const trade=shared.allianceTrades?.find(entry=>entry.id===action.tradeId);
+  rule(trade&&trade.expiresAt>now&&trade.allianceId===alliance.id,"Esta proposta já terminou.");
+  rule(typeof action.accept==="boolean","Escolha aceitar ou recusar a proposta.");
+  const receiving=trade.recipientId===actor.playerId&&trade.senderId===other.playerId;
+  const sending=trade.senderId===actor.playerId&&trade.recipientId===other.playerId;
+  rule(receiving||(sending&&!action.accept),"Só o destinatário pode aceitar esta oferta.");
+  if(action.accept){
+    const request=requestedTradeResource(trade.offer);
+    rule(actor.resources[request]+EPSILON>=trade.requestAmount&&other.resources[trade.offer]+EPSILON>=trade.offerAmount,
+      "Um dos reinos está sem saldo. A proposta continua aberta.");
+    resourceSpend(actor,{[request]:trade.requestAmount});
+    resourceSpend(other,{[trade.offer]:trade.offerAmount});
+    actor.resources[trade.offer]+=trade.offerAmount;
+    other.resources[request]+=trade.requestAmount;
+    const offered=`${trade.offerAmount} de ${ALLIANCE_GIFT_RESOURCES[trade.offer]}`;
+    const requested=`${trade.requestAmount} de ${ALLIANCE_GIFT_RESOURCES[request]}`;
+    report(actor,now,"alliance","Troca concluída",`Você recebeu ${offered} e entregou ${requested} a ${other.playerName}.`);
+    report(other,now,"alliance","Troca concluída",`Você recebeu ${requested} e entregou ${offered} a ${actor.playerName}.`);
+  }else{
+    report(other,now,"alliance",receiving?"Troca recusada":"Troca cancelada",
+      `${actor.playerName} ${receiving?"recusou":"cancelou"} a proposta de troca.`);
+  }
+  shared.allianceTrades=shared.allianceTrades?.filter(entry=>entry.id!==trade.id);
+}
+
 function addOrder(
   state: CozyState,
   world: CozyWorld,
@@ -1651,7 +1821,7 @@ function addOrder(
   return pending;
 }
 export function nextCityDayAt(state:CozyState,world:CozyWorld){
- if(world.persistent)return null;
+ if(world.persistent||usesOptionalHordes(world))return null;
  if(world.startsAt===null||world.status!=="running"||state.finalizedAt!==null||state.defeat)return null;
  const days=state.cities.flatMap(city=>city.life?.lastSocialDay!==undefined?[city.life.lastSocialDay]:[]);
  if(!days.length)return null;
@@ -1676,7 +1846,7 @@ export function applyCozyAction(
     return { state, shared };
   }
   if (action.type === "notice_seen") {
-    rule(world.persistent && typeof action.id === "string" && action.id.length <= 512, "Novidade inválida.");
+    rule(typeof action.id === "string" && action.id.length <= 512 && (world.persistent || action.id.startsWith("report:")), "Novidade inválida.");
     const active = new Set(activeNoticeIds(state,shared,computed,now));
     const seen = new Set((state.seenNotices ?? []).filter(id => active.has(id)));
     if (active.has(action.id)) seen.add(action.id);
@@ -1696,6 +1866,16 @@ export function applyCozyAction(
   if(action.type==="king_choose" || preparing || signingWelcome)rule(!computed.readOnly,"Esta temporada já terminou.");
   rule(!state.defeat,"Seu império foi derrotado. Você ainda pode acompanhar os relatos e o resultado.");
   switch (action.type) {
+    case "council_claim_rescue": {
+      const rescue=state.councilRescues?.find(entry=>entry.id===action.id);
+      rule(world.cityBuildings && rescue && (!rescue.reaction||rescue.reaction.availableAt<=now),
+        "Este resgate já foi recolhido ou não está disponível.");
+      state.councilRescues=state.councilRescues!.filter(entry=>entry.id!==rescue.id);
+      state.resources.gold+=rescue.gold;
+      report(state,now,"economy",rescue.reaction?"Presente dos mercadores recolhido":"Reserva da ruína recolhida",
+        `${rescue.gold} de ouro entraram no tesouro do reino.`,true,rescue.location);
+      break;
+    }
     case 'mini_mission': {
       const offer=miniMissionOffer(state,world,now);
       rule(offer && typeof action.id==='string' && action.id===offer.id && typeof action.accept==='boolean',
@@ -1705,7 +1885,12 @@ export function applyCozyAction(
         rule(computed.armyPower>0,'Recrute tropas antes de partir.');
         resourceSpend(state,{supplies:offer.suppliesCost});
         addOrder(state,world,now,{kind:'attack',miniMission:{title:offer.title,enemy:offer.enemy,
-          enemyPower:offer.enemyPower,reward:{...offer.reward}},arrivesAt:now+Math.round(computed.dayMs*.5)});
+          enemyPower:offer.enemyPower,reward:{...offer.reward},
+          ...(offer.horde?{successPercent:offer.horde.successPercent,counselorId:state.counselors[1],cityId:offer.horde.cityId}:{})},
+          arrivesAt:now+Math.round(computed.dayMs*.5)});
+      } else if(offer.horde) {
+        const city=state.cities.find(entry=>entry.id===offer.horde.cityId);
+        if(city?.life&&city.life.contentment>45)city.life.contentment=Math.max(45,city.life.contentment-2);
       }
       state.lastMiniMissionCycle=offer.cycle;
       break;
@@ -1764,18 +1949,19 @@ export function applyCozyAction(
     case "found_capital": {
       rule(world.foundingOnboarding && state.founding, "Sua capital já foi fundada.");
       rule(state.king?.alive && state.counselors.every(Boolean), "Escolha o soberano e os dois conselheiros.");
-      const hero = validateFreeHero(state, action.heroId);
+      const hero = world.cityBuildings ? undefined : validateFreeHero(state, action.heroId);
       const coord = validateCoord(action, state, shared);
       rule(capitalSites(state, shared, world).some(site => key(site) === key(coord)), "Este terreno mudou. Escolha outro local para a capital.");
       const name = typeof action.name === "string" ? action.name.trim() : "";
       rule(name.length >= 2 && name.length <= 32 && !/[\u0000-\u001f]/.test(name), "Use um nome de cidade entre 2 e 32 caracteres.");
       const day = Math.max(1, computed.day);
       const city: CozyCity = {
-        ...coord, id: `${state.playerId}:capital`, name, capital: true, heroId: hero.id, wonder: false,
+        ...coord, id: `${state.playerId}:capital`, name, capital: true, heroId: hero?.id??null, wonder: false,
+        ...(world.cityBuildings ? {cityBuildings:true} : {}),
         sectors: { administration: 0, economy: 0, society: 0, recruitment: 0, defense: 0 },
         life: { contentment: state.satisfaction, lastDecisionDay: null, lastSocialDay: day },
       };
-      hero.cityId = city.id;
+      if(hero)hero.cityId = city.id;
       state.cities.push(city);
       delete state.founding;
       state.createdAt = now;
@@ -1796,7 +1982,9 @@ export function applyCozyAction(
             cost: { supplies: 60 }, effects: { materials: 80, satisfaction: 0 } },
         ],
       };
-      report(state, now, "welcome", "Capital fundada", `${hero.name} assumiu a cidade de ${name}.`);
+      report(state, now, "welcome", "Capital fundada", hero
+        ? `${hero.name} assumiu a cidade de ${name}.`
+        : `${state.king?.nickname ?? state.playerName} fundou ${name} e governa a capital.`);
       break;
     }
     case "capital_choose": {
@@ -1816,7 +2004,9 @@ export function applyCozyAction(
       rule(action.conquest===undefined||typeof action.conquest==='boolean',"Modo de investida inválido.");
       rule(computed.armyPower>0,"Recrute tropas antes de atacar.");
       if(action.conquest){rule(state.cities.length<10,"Seu reino já tem dez cidades.");validateFreeHero(state,action.heroId);}
-      const campaign=playerCampaign(state,world,coord),travel=campaign.returnMs,arrivesAt=now+campaign.arrivalMs;rule(now+campaign.totalMs<=endAt(world)!,"Não há tempo para atacar e retornar antes do fim da temporada.");
+      const campaign=playerCampaign(state,world,coord),travel=campaign.returnMs,arrivesAt=now+campaign.arrivalMs;
+      const deadline=endAt(world);
+      rule(deadline===null||now+campaign.totalMs<=deadline,"Não há tempo para atacar e retornar antes do fim da temporada.");
       resourceSpend(state,{supplies:campaign.supplies});
       const expeditionOrigin=nearestTerritoryCity(state,coord)!;
       addOrder(state,world,now,{kind:'attack',...coord,targetPlayerId:claim.playerId,targetCityId:claim.cityId,conquest:action.conquest===true,heroId:action.conquest?action.heroId:undefined,abstractAttack:true,returnTravelMs:travel,expeditionOrigin:{q:expeditionOrigin.q,r:expeditionOrigin.r},arrivesAt});
@@ -1831,6 +2021,44 @@ export function applyCozyAction(
       report(state,now,"progress",`${state.king.nickname}, ${profile.name}`,`Começa o reinado ${state.king.generation}. A capital e o histórico do reino permanecem.`);
       break;
     }
+    case "city_royal_order": {
+      const city = cityById(state, action.cityId);
+      rule(world.cityBuildings && city.cityBuildings, "As ordens do rei estão disponíveis nos mundos com prédios.");
+      rule(state.king?.alive && state.king.profileId, "Escolha o soberano antes de dar ordens.");
+      const quote = royalOrderQuotes(city,state.satisfaction,now,computed.dayMs).find(entry=>entry.id===action.order);
+      rule(quote, "Ordem do rei inválida.");
+      rule(quote.readyAt===null, "A cidade ainda está no tempo de espera desta ordem.");
+      resourceSpend(state, quote.cost);
+      city.life??={contentment:state.satisfaction,lastDecisionDay:null};
+      (city.life.royalOrders??={})[quote.id]=now;
+      city.life.contentment+=quote.satisfaction;
+      city.life.loyalty=cityLoyalty(city)+quote.loyalty;
+      if(city.life.contentment>=35)city.life.unrestDays=0;
+      recordCityCare(state,city,computed.day,quote.satisfaction,false,false);
+      if (quote.id==="festival" || quote.id==="fair") {
+        const celebrations=state.cityCelebrations??={};
+        if(quote.id==="festival")celebrations.festivalDay=computed.day;
+        else celebrations.fairDay=computed.day;
+        if(celebrations.festivalDay===celebrations.fairDay)celebrations.sameDay=true;
+      }
+      if(quote.id==="festival"){
+        const availableAt=now+Math.round(computed.dayMs/2);
+        const pending=(state.councilRescues??=[]);
+        if((computed.endsAt===null||availableAt<computed.endsAt)&&
+          !pending.some(entry=>entry.reaction&&entry.location.q===city.q&&entry.location.r===city.r)){
+          pending.push({id:nextId(state,"council-reaction"),title:"Os mercadores agradeceram a festa",
+            location:{q:city.q,r:city.r},gold:80,reaction:{cityName:city.name,availableAt}});
+        }
+      }
+      const notes = [
+        decisionReceipt(quote.cost,{}),
+        quote.satisfaction ? `Satisfação +${quote.satisfaction}` : "",
+        quote.loyalty ? `Lealdade +${quote.loyalty}` : "",
+      ].filter(Boolean);
+      report(state,now,"council",`${city.name} · ${quote.event}`,notes.join(". "),true,{q:city.q,r:city.r},
+        {kind:"ruler",name:state.king.nickname});
+      break;
+    }
     case "city_decision": {
       const city=cityById(state,action.cityId),decision=computed.cityLife[city.id]?.decision;
       rule(decision&&decision.id===action.decisionId,"Esta decisão da cidade já foi resolvida ou mudou.");
@@ -1841,6 +2069,7 @@ export function applyCozyAction(
       city.life??={contentment:state.satisfaction,lastDecisionDay:null};
       const priorTrust=city.life.contentment,priorIntegrity=city.integrity??100,priorBonus=city.life.productionEffect&&city.life.productionEffect.endsAt>now?city.life.productionEffect.bonus:0;
       city.life.contentment=clamp(city.life.contentment+outcome.contentment,0,100);
+      if(city.cityBuildings && outcome.loyalty)city.life.loyalty=cityLoyalty(city)+outcome.loyalty;
       if(city.life.contentment>=35)city.life.unrestDays=0;
       city.life.lastDecisionDay=computed.day;
       if (state.decisionInbox) delete state.decisionInbox.cities[city.id];
@@ -1848,7 +2077,12 @@ export function applyCozyAction(
       for(const resource of ['gold','materials','supplies'] as const)state.resources[resource]+=outcome.rewards?.[resource]??0;
       if(outcome.integrityRestore)city.integrity=clamp((city.integrity??100)+outcome.integrityRestore,0,100);
       if(outcome.productionBonus)city.life.productionEffect={bonus:outcome.productionBonus,endsAt:now+2*dayMs(world)};
-      recordCityCare(state,city,computed.day,city.life.contentment-priorTrust,(city.integrity??100)>priorIntegrity||outcome.productionBonus>priorBonus);
+      const operationalCare=(city.integrity??100)>priorIntegrity||outcome.productionBonus>priorBonus||outcome.communityCare===true;
+      if(city.cityBuildings&&succeeded&&(city.life.contentment>priorTrust||operationalCare)){
+        const book=state.kingdomBook??={};
+        book.localRequests=Math.min(5,(book.localRequests??0)+1);
+      }
+      recordCityCare(state,city,computed.day,city.life.contentment-priorTrust,operationalCare);
       if (world.persistent && succeeded) recordStableAdministration(state,city,computed.day);
       const receipt=state.progression?.balance?.unifiedRules?decisionReceipt(option.cost,{...outcome.rewards,materials:(outcome.materialsReward??0)+(outcome.rewards?.materials??0)}):'';
       const title = `${city.name}: ${option.chance&&!succeeded?"o plano não deu certo":"decisão concluída"}`;
@@ -1859,11 +2093,14 @@ export function applyCozyAction(
         !state.progression?.balance?.unifiedRules && outcome.materialsReward ? `+${outcome.materialsReward} materiais` : "",
         outcome.integrityRestore ? `Integridade: ${city.integrity}%` : "",
         outcome.contentment ? `Satisfação local: ${city.life.contentment}%` : "",
+        outcome.loyalty ? `Lealdade: ${city.life.loyalty}%` : "",
         outcome.productionBonus ? `Eficiência de produção: +${outcome.productionBonus}% por dois dias de jogo` : "",
       ].filter(Boolean);
-      report(state,now,"council",title,`${notes.join(". ")}.`,succeeded&&outcome.contentment>=0,
+      const result=report(state,now,"council",title,`${notes.join(". ")}.`,succeeded&&outcome.contentment>=0,
         world.persistent ? {q:city.q,r:city.r} : undefined,
-        decision.author ? {kind:"hero",...decision.author} : undefined);
+        decision.author ? {kind:"hero",...decision.author} :
+          city.cityBuildings && city.capital && state.king?.alive ? {kind:"ruler",name:state.king.nickname} : undefined);
+      if(city.cityBuildings && option.chance)result.cityDecision={id:decision.id,optionId:option.id,succeeded};
       break;
     }
     case 'cancel_plan': {
@@ -1872,7 +2109,7 @@ export function applyCozyAction(
       cancelPlans(state,target!);report(state,now,'economy','Planejamento cancelado','Este plano e os seguintes foram retirados da fila. As reservas que não foram utilizadas voltaram ao tesouro.');break;
     }
     case 'plan_city_works': {
-      rule(world.persistent,'Este planejamento está disponível no Cozy persistente.');
+      rule(world.persistent||world.cityBuildings,'Este planejamento exige as regras de obras em lote.');
       const city=cityById(state,action.cityId);
       const lane=cityWorksLane(state,city.id,now);
       rule(Array.isArray(action.works)&&action.works.length>0&&action.works.length<=SECTORS.length,'Escolha entre uma e cinco obras.');
@@ -1881,7 +2118,7 @@ export function applyCozyAction(
       let startsAt=lane.startsAt;
       for(const work of action.works){
         rule(work&&SECTORS.some(sector=>sector.id===work.sector)&&!seen.has(work.sector),'Setor inválido ou repetido.');
-        rule(!lane.orders.some(order=>order.sector===work.sector)&&city.sectors[work.sector]===work.level&&work.level<10,
+        rule(!lane.orders.some(order=>order.sector===work.sector)&&city.sectors[work.sector]===work.level&&work.level<cityStructureLimit(city),
           'A fila mudou. Confira novamente os níveis e custos.');
         const quote=cityWorkQuote(state,city,work.sector,work.level,dayMs(world));
         const cost={materials:quote.materials};
@@ -1897,6 +2134,8 @@ export function applyCozyAction(
     case 'plan_upgrade':case 'plan_research': {
       rule(world.mode==='express'||world.economyVersion===3,'O planejamento exige as regras de filas desta temporada.');
       rule(action.steps===undefined||[1,2,3,4].includes(action.steps),'Quantidade de planos inválida.');
+      rule(!action.steps||action.steps===1||action.type!=="plan_research"||action.expectedLevel===undefined,
+        "Confira os níveis antes de planejar várias pesquisas.");
       if(action.steps&&action.steps>1){
         let next={state,shared};
         for(let i=0;i<action.steps;i++)next=applyCozyAction(next.state,next.shared,world,{...action,steps:undefined},now);
@@ -1909,9 +2148,13 @@ export function applyCozyAction(
       rule(lane.filter(o=>o.planned&&!o.planned.started).length<planningCapacity(state),`Você já tem ${planningCapacity(state)} planos aguardando nesta fila.`);
       const shadow=clone(state);
       const expected=research?state.research[action.research]+lane.filter(o=>o.research===action.research).length:city!.sectors[action.sector]+lane.filter(o=>o.sector===action.sector).length;
-      if (action.type === "plan_upgrade" && action.expectedLevel !== undefined)
+      if (action.expectedLevel !== undefined)
         rule(expected === action.expectedLevel, "A fila mudou. Confira novamente o nível e o custo.");
-      rule(expected<(research?5:10),'O plano ultrapassa o nível máximo.');
+      rule(expected<(research?researchLevelLimit(world,action.research):cityStructureLimit(city!)),'O plano ultrapassa o nível máximo.');
+      if(action.type==="plan_research"){
+        const requirement=researchRequirement(state,world,action.research,expected+1);
+        rule(!requirement,requirement??"");
+      }
       if(action.type==='plan_research')shadow.research[action.research]=expected;
       else shadow.cities.find(c=>c.id===city!.id)!.sectors[action.sector]=expected;
       const quote=getCozyComputed(shadow,shared,world,now);
@@ -1929,8 +2172,8 @@ export function applyCozyAction(
         "Setor inválido.",
       );
       rule(
-        city.sectors[action.sector] < 10,
-        "Este setor já chegou ao nível 10.",
+        city.sectors[action.sector] < cityStructureLimit(city),
+        `Esta obra já chegou ao nível ${cityStructureLimit(city)}.`,
       );
       if (action.expectedLevel !== undefined)
         rule(city.sectors[action.sector] === action.expectedLevel, "O setor mudou. Confira o novo nível e o custo.");
@@ -1967,31 +2210,61 @@ export function applyCozyAction(
         action.amount === "max" || (Number.isSafeInteger(action.amount) && Number(action.amount)>0),
         "Lote de recrutamento inválido.",
       );
-      const capacity = Math.max(
-        0,
-        computed.armyCapacity -committedTroops(state)-
-          Object.values(state.army).reduce((sum, amount) => sum + amount, 0),
-      );
+      const groupSize=recruitmentGroupSize(world);
+      rule(action.amount==="max"||action.amount%groupSize===0,
+        `Recrute em grupos de ${groupSize}.`);
+      const capacity=freeArmySlots(state,computed.armyCapacity);
       const affordable = Math.floor(
         (state.resources.materials + EPSILON) /
           computed.troopCosts[action.troop],
       );
       const amount =
         action.amount === "max"
-          ? Math.min(capacity, affordable)
+          ? fullRecruitmentGroups(world,Math.min(capacity,affordable))
           : action.amount;
       rule(
         amount > 0 && amount <= capacity,
-        "Evolua Recrutamento para aumentar a capacidade do exército.",
+        capacity<groupSize||amount>capacity
+          ? (world.cityBuildings?"Evolua um Quartel para aumentar a capacidade do exército.":"Evolua Recrutamento para aumentar a capacidade do exército.")
+          : "Materiais insuficientes para recrutar um grupo.",
       );
       resourceSpend(state, {
         materials: amount * computed.troopCosts[action.troop],
       });
       state.army[action.troop] += amount;
+      if(world.cityBuildings)(state.kingdomBook??={}).recruited=true;
       break;
     }
+    case "book_goal_reward": {
+      const goal=computed.kingdomBook?.flatMap(chapter=>chapter.goals).find(entry=>entry.id===action.goalId);
+      rule(goal?.complete&&!goal.claimed,"Conclua a meta para resgatar o prêmio. Cada meta pode ser resgatada uma vez.");
+      const book=state.kingdomBook??={};
+      (book.goalsClaimed??={})[goal.id]=true;
+      state.resources.materials+=goal.materials;
+      break;
+    }
+    case "book_chapter_reward": {
+      const chapterId=action.chapter;
+      rule(chapterId==="growth"||chapterId==="glory","Este capítulo possui outro prêmio.");
+      const chapter=computed.kingdomBook?.find(entry=>entry.id===chapterId);
+      rule(chapter?.goals.every(goal=>goal.complete)&&!state.kingdomBook?.chaptersClaimed?.[chapterId],
+        "Conclua o capítulo para resgatar o prêmio. Cada capítulo pode ser resgatado uma vez.");
+      const book=state.kingdomBook??={};
+      (book.chaptersClaimed??={})[chapterId]=true;
+      const points=influence(state).legacy-computed.influence.legacy;
+      report(state,now,"progress",`${chapter.name} concluído`,
+        `${chapterId==="growth"?"O Brasão da Colheita entrou na coleção.":"O título Guardião do Reino foi registrado."}${points>0?` +${points} de Legado.`:""}`);
+      break;
+    }
+    case "book_founder_reward":
     case "hire": {
+      if (action.type==="book_founder_reward") {
+        rule(world.cityBuildings && !state.kingdomBook?.founderRewardClaimed &&
+          computed.kingdomBook?.find(chapter=>chapter.id==="foundation")?.goals.every(goal=>goal.complete),
+          "Conclua a Fundação para receber o herói. O prêmio só pode ser resgatado uma vez.");
+      }
       if (state.founding) {
+        rule(!world.cityBuildings, "O soberano governa a capital. Contrate heróis depois da fundação.");
         rule(state.king?.alive && state.counselors.every(Boolean), "Escolha o soberano e os dois conselheiros.");
         rule(state.heroes.length === 0, "O primeiro herói já está na corte.");
       }
@@ -2000,7 +2273,7 @@ export function applyCozyAction(
         "Tipo de herói inválido.",
       );
       rule(state.heroes.length < 10, "A pool já tem dez heróis.");
-      resourceSpend(state, { gold: computed.heroCost });
+      if(action.type==="hire")resourceSpend(state, { gold: computed.heroCost });
       const definition = HERO_ROLES.find((item) => item.id === action.role)!;
       state.heroes.push({
         id: nextId(state, "hero"),
@@ -2008,6 +2281,10 @@ export function applyCozyAction(
         name: `${definition.name} ${state.heroes.length + 1}`,
         cityId: null,
       });
+      if(action.type==="book_founder_reward"){
+        (state.kingdomBook??={}).founderRewardClaimed=true;
+        report(state,now,"progress","Fundação concluída",`Um ${definition.name.toLowerCase()} se juntou à corte para ajudar a expandir o reino.`);
+      }
       break;
     }
     case "assign": {
@@ -2019,6 +2296,7 @@ export function applyCozyAction(
       );
       const city =
         action.cityId === null ? null : cityById(state, action.cityId);
+      rule(!(world.foundingOnboarding && city?.cityBuildings && city.capital), "A capital é governada pelo soberano.");
       const origin = state.cities.find(item => item.heroId === hero.id);
       if (world.persistent && origin && city?.id !== origin.id) {
         const outgoing = state.heroes.find(item => item.id === city?.heroId);
@@ -2049,13 +2327,17 @@ export function applyCozyAction(
         "Pesquisa inválida.",
       );
       rule(
-        state.research[action.research] < 5,
+        state.research[action.research] < researchLevelLimit(world,action.research),
         "Essa pesquisa já está completa.",
       );
+      if(action.expectedLevel!==undefined)rule(state.research[action.research]===action.expectedLevel,
+        "A pesquisa mudou. Confira novamente o nível e o custo.");
       rule(
         !state.orders.some((order) => order.kind === "research"),
         "Uma pesquisa já está em andamento.",
       );
+      const requirement=researchRequirement(state,world,action.research,state.research[action.research]+1);
+      rule(!requirement,requirement??"");
       resourceSpend(state, { gold: computed.researchCosts[action.research] });
       addOrder(state, world, now, {
         kind: "research",
@@ -2064,6 +2346,15 @@ export function applyCozyAction(
           now +
           getCozyResearchDurationMs(state,action.research,dayMs(world)),
       });
+      break;
+    }
+    case "counselor_reconcile": {
+      rule(world.cityBuildings&&state.counselors.includes(action.counselorId)&&
+        counselorRelationship(state,action.counselorId)==="Em tensão","Este conselheiro não precisa de uma conversa agora.");
+      state.decisionInbox!.affinity[action.counselorId]=[];
+      const person=COUNSELORS.find(entry=>entry.id===action.counselorId);
+      report(state,now,"council","Conversa no Conselho",`${person?.name??"O conselheiro"} aceitou continuar na corte.`,true,undefined,
+        {kind:"counselor",id:action.counselorId});
       break;
     }
     case "counselor": {
@@ -2078,7 +2369,12 @@ export function applyCozyAction(
           person.seat === (action.slot === 0 ? "political" : "internal"),
         "Escolha um representante dessa cadeira.",
       );
+      const previous=state.counselors[action.slot];
       state.counselors[action.slot] = person.id;
+      if(world.cityBuildings&&previous!==person.id&&state.decisionInbox){
+        delete state.decisionInbox.affinity[person.id];
+        if(state.decisionInbox.council?.counselorId===previous)delete state.decisionInbox.council;
+      }
       break;
     }
     case "decree": {
@@ -2100,9 +2396,24 @@ export function applyCozyAction(
       for(const city of state.cities)if(city.life){const before=city.life.contentment;city.life.contentment=clamp(city.life.contentment+(effects.localSatisfaction?.[city.id]??satisfaction),0,100);if(city.life.contentment>=35)city.life.unrestDays=0;if(effects.integrityRestore)city.integrity=clamp((city.integrity??100)+effects.integrityRestore,0,100);if(effects.productionBonus&&(!city.life.productionEffect||city.life.productionEffect.endsAt<=now||city.life.productionEffect.bonus<=effects.productionBonus))city.life.productionEffect={bonus:effects.productionBonus,endsAt:now+2*dayMs(world)};recordCityCare(state,city,computed.day,city.life.contentment-before,false,false);}
       if(meaningfulCare&&satisfaction>=0&&state.cities.every(city=>(city.life?.contentment??0)>=60&&!((state.progression?.council.selfHarm[`${city.q},${city.r}`]??0)>0)))councilCredit(state,`decree:${decree.day}`,PROGRESSION.decreeMerit);
       state.decreesSigned.push(decree.day);
+      if(world.cityBuildings&&!signingWelcome&&decree.suggestedOptionId&&state.counselors.includes(decree.counselorId)){
+        const {affinity}=(state.decisionInbox??={cities:{},affinity:{}});
+        const id=decree.counselorId;
+        const agreed=option.id===decree.suggestedOptionId;
+        const strained=counselorRelationship(state,id)==="Em tensão";
+        affinity[id]=[...(affinity[id]??[]),agreed].slice(-3);
+        const person=COUNSELORS.find(entry=>entry.id===id)!;
+        if(strained&&!agreed){
+          state.counselors[state.counselors[0]===id?0:1]="";
+          delete affinity[id];
+          report(state,now,"council",`${person.name} deixou o Conselho`,"A cadeira ficou vaga. Escolha outro representante em Sociedade.",false,undefined,{kind:"counselor",id});
+        } else if(!strained&&counselorRelationship(state,id)==="Em tensão"){
+          report(state,now,"council",`${person.name} pediu uma conversa`,"Converse no Conselho ou aceite a próxima sugestão para recuperar a relação.",false,undefined,{kind:"counselor",id});
+        }
+      }
       if (world.persistent && state.decisionInbox) {
         const {affinity} = state.decisionInbox;
-        if (decree.suggestedOptionId) {
+        if (!world.cityBuildings && decree.suggestedOptionId) {
           const recent = affinity[decree.counselorId] ?? [];
           affinity[decree.counselorId] = [...recent,option.id===decree.suggestedOptionId].slice(-3);
         }
@@ -2334,10 +2645,7 @@ export function applyCozyAction(
         !state.orders.some((order) => order.kind === "collect" && !order.tradeRoute),
         "Uma coleta já está em andamento.",
       );
-      const amount = Math.min(
-        deposit.remaining,
-        (deposit.resource === "gold" ? 350 : 1200)*(economicExpress(world)?4:1),
-      );
+      const amount = resourceCollectionAmount(state,world,coord,deposit.resource,deposit.remaining);
       // Reserve under the same shared CAS as the order. Offline arrival order cannot duplicate a deposit.
       deposit.remaining -= amount;
       if (world.persistent && area && deposit.remaining === 0) (shared.depletedAreas ??= {})[area.id] = now;
@@ -2355,8 +2663,9 @@ export function applyCozyAction(
       const previousConquests=influence(state).legacy;
       const city = cityById(state, action.cityId);
       rule(
-        getCityDevelopment(city) === 100 && !city.wonder,
-        "Uma maravilha exige desenvolvimento 100 e só pode ser construída uma vez na cidade.",
+        cityReadyForMonument(city),
+        city.cityBuildings ? "O Monumento exige os cinco prédios no nível 3 e só pode ser construído uma vez." :
+          "Uma maravilha exige desenvolvimento 100 e só pode ser construída uma vez na cidade.",
       );
       resourceSpend(state, { materials: COZY_LIMITS.wonderCost });
       city.wonder = true;
@@ -2365,8 +2674,8 @@ export function applyCozyAction(
         state,
         now,
         "progress",
-        "Uma maravilha para a história",
-        `${city.name} inaugurou sua maravilha. ${influence(state).legacy>previousConquests?`+${influence(state).legacy-previousConquests} de Conquistas.`:"Esta obra não soma Conquistas: o teto de reconhecimento foi atingido ou este local já foi reconhecido."}`,
+        city.cityBuildings ? "Um monumento para a história" : "Uma maravilha para a história",
+        `${city.name} inaugurou ${city.cityBuildings ? "seu monumento" : "sua maravilha"}. ${influence(state).legacy>previousConquests?`+${influence(state).legacy-previousConquests} de Conquistas.`:"Esta obra não soma Conquistas: o teto de reconhecimento foi atingido ou este local já foi reconhecido."}`,
       );
       break;
     }
@@ -2388,8 +2697,43 @@ export function applyCozyAction(
       );
       break;
     }
+    case "portal_rite_start": {
+      rule(usesPortalRites(world)&&computed.canEnterPortal,"O rito exige o Portal aberto e pelo menos 1.500 de Influência.");
+      rule(isPortalRitePath(action.path),"Escolha um rito válido.");
+      rule(!state.portalRite||state.portalRite.status==="failed","Seu reino já escolheu um rito.");
+      const step=portalRiteStartStep(state,action.path);
+      rule(portalRiteChoices(state,action.path,step,computed.armyPower,now,computed.dayMs,computed.endsAt).some(choice=>choice.fits),
+        "Já não há tempo para concluir o rito nesta temporada.");
+      state.portalRite={path:action.path,attempt:(state.portalRite?.attempt??0)+1,step,status:"ready"};
+      break;
+    }
+    case "portal_rite_choose": {
+      const rite=state.portalRite;
+      rule(usesPortalRites(world)&&computed.portalOpen&&state.portalCrossedAt===null&&
+        rite?.status==="ready"&&rite.attempt===action.attempt&&rite.step===action.step,
+        "Esta etapa do rito ainda não está disponível ou já foi escolhida.");
+      const choice=portalRiteChoices(state,rite.path,rite.step,computed.armyPower,now,computed.dayMs,computed.endsAt)
+        .find(entry=>entry.id===action.choice);
+      rule(choice?.fits,"Essa escolha não termina a tempo ou não está disponível.");
+      state.portalRite={...rite,status:"waiting",readyAt:choice.readyAt,successPercent:choice.successPercent};
+      break;
+    }
     case "portal": {
       rule(!world.persistent, "A Ascensão ainda está em preparação neste mundo.");
+      if (world.cityBuildings) {
+        rule(computed.portalOpen, "O Portal Central abre nos últimos 30 dias de jogo.");
+        rule(computed.canEnterPortal, "A travessia exige 1.500 de Influência e só pode ser feita uma vez.");
+        const path=action.rite?state.portalRite?.path:undefined;
+        if(action.rite)rule(path&&state.portalRite?.status==="complete","Conclua as três etapas do rito antes de atravessar.");
+        const before=computed.influence.legacy;
+        if(path)state.portalPath=path;
+        delete state.portalRite;
+        state.portalCrossedAt=now;
+        report(state,now,"portal","Selo de Vitória conquistado",
+          path?`Seu reino concluiu a travessia e recebeu o título ${PORTAL_RITES[path].title}. +${influence(state).legacy-before} de Legado.`:
+            "Seu reino atravessou o Portal Central. O selo está registrado e o ranking será fechado no fim da temporada.");
+        break;
+      }
       // Compatibility for older clients: no travel or positional requirement.
       rule(influence(state).total >= 1500, "Alcance 1.500 de Influência para conquistar o Selo de Vitória.");
       recordInfluenceVictory(state, world, now);
@@ -2407,15 +2751,17 @@ export function applyCozyAction(
     }
     case "support_request": {
       const alliance = currentAlliance(state, shared),
-        horde = computed.nextHorde;
+        horde = computed.nextHorde, mission = activeHordeMission(state,now);
+      const arrivesAt = mission?.arrivesAt ?? horde?.arrivesAt;
+      const waveDay = mission ? computed.day : horde?.day;
       rule(
-        horde && horde.arrivesAt > now,
-        "Não há uma horda futura para pedir apoio.",
+        arrivesAt !== undefined && arrivesAt > now && waveDay !== undefined,
+        "Não há uma horda futura ou missão ativa para pedir apoio.",
       );
       rule(
         !shared.support.some(
           (item) =>
-            item.requesterId === state.playerId && item.waveDay === horde.day,
+            item.requesterId === state.playerId && (mission ? item.missionId === mission.id : !item.missionId && item.waveDay === waveDay),
         ),
         "Já existe um pedido de apoio para essa horda.",
       );
@@ -2423,8 +2769,9 @@ export function applyCozyAction(
         id: nextId(state, "support"),
         allianceId: alliance.id,
         requesterId: state.playerId,
-        waveDay: horde.day,
-        arrivesAt: horde.arrivesAt,
+        waveDay,
+        arrivesAt,
+        ...(mission?{missionId:mission.id}:{}),
         requestedAt: now,
         supporterId: null,
         power: 0,
@@ -2464,7 +2811,7 @@ export function applyCozyAction(
         now,
         "alliance",
         "Apoio enviado",
-        `Seu aliado receberá +${request.power} de defesa na horda do dia ${request.waveDay}. Nenhuma tropa saiu do reino.`,
+        `Seu aliado receberá +${request.power} de apoio ${request.missionId?"na missão":`na horda do dia ${request.waveDay}`}. Nenhuma tropa saiu do reino.`,
       );
       break;
     }
@@ -2495,7 +2842,7 @@ export function applyCozyAction(
     default:
       throw new CozyRuleError("Ação desconhecida.");
   }
-  if (world.persistent) prepareFrontierProgress(state,shared);
+  if (world.persistent || usesOptionalHordes(world)) prepareFrontierProgress(state,shared);
   if(computed.started)recordInfluenceVictory(state, world, now);
   syncDecisionInbox(state,shared,world,now);
   return { state, shared };

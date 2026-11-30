@@ -10,11 +10,12 @@ export function conquerPlayerCity(input:{attacker:CozyState;defender:CozyState;s
  const {world,cityId,heroId,at}=input;
  if(world.combatMode!=='competitive'||world.status!=='running'||!Number.isFinite(at)||world.startsAt===null||at<world.startsAt)throw Error('CONQUEST_MODE_CLOSED');
  const duration=86400000/clockSpeed(world);
- if(at>=world.startsAt+seasonDays(world)*duration)throw Error('CONQUEST_SEASON_CLOSED');
+ if(!world.persistent&&at>=world.startsAt+seasonDays(world)*duration)throw Error('CONQUEST_SEASON_CLOSED');
  if(!Number.isFinite(input.attackPower)||!Number.isFinite(input.defensePower)||input.attackPower<=0||input.defensePower<0||!combatAssessment(input.attackPower,input.defensePower).occupationMargin)throw Error('CONQUEST_MARGIN_REQUIRED');
  if(at<input.attacker.settledAt||at<input.defender.settledAt)throw Error('CONQUEST_TIME_REWIND');
  if(input.attacker.cities.some(c=>c.id===cityId))throw Error('CONQUEST_TARGET_CHANGED');
  if(input.attacker.playerId===input.defender.playerId||input.attacker.defeat||input.defender.defeat||input.attacker.finalizedAt!==null||input.defender.finalizedAt!==null)throw Error('CONQUEST_ACTOR_INVALID');
+ if(world.persistent&&input.defender.cities.length===1)throw Error('CONQUEST_LAST_CITY_PROTECTED');
  if(input.shared.alliances.some(a=>a.members.includes(input.attacker.playerId)&&a.members.includes(input.defender.playerId)))throw Error('CONQUEST_ALLIED');
  const attacker=structuredClone(input.attacker),defender=structuredClone(input.defender),shared=structuredClone(input.shared);
  const city=defender.cities.find(c=>c.id===cityId),hero=attacker.heroes.find(h=>h.id===heroId&&h.cityId===null);
@@ -27,7 +28,8 @@ export function conquerPlayerCity(input:{attacker:CozyState;defender:CozyState;s
  for(const order of canceled)if(order.planned&&!order.planned.started)for(const resource of ['gold','materials','supplies'] as const)defender.resources[resource]+=order.planned.cost[resource]??0;
  defender.orders=defender.orders.filter(o=>o.cityId!==city.id);
  if(defender.progression)delete defender.progression.council.careSince[`${city.q},${city.r}`];
- const captured={...city,capital:false,heroId:hero.id,life:{contentment:35,lastDecisionDay:null,lastSocialDay:city.life?.lastSocialDay??1,unrestDays:0}};
+ const captured={...city,capital:false,heroId:hero.id,life:{contentment:35,
+  ...(world.persistent?{loyalty:40}:{}),lastDecisionDay:null,lastSocialDay:city.life?.lastSocialDay??1,unrestDays:0}};
  attacker.cities.push(captured);hero.cityId=captured.id;
  shared.claims[`${city.q},${city.r}`]={playerId:attacker.playerId,cityId:captured.id,name:captured.name};
  restoreCityTerritory(attacker,shared,captured,domain);

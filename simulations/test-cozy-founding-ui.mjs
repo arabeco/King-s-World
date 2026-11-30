@@ -312,18 +312,18 @@ try {
     await nav("Cidades").tap();
     await page.getByRole("tab",{name:"Setores",exact:true}).tap();
     const beforeBatch=await snapshot();
-    const planButton=page.getByRole("button",{name:/Planejar obras/});
-    const planning=page.getByRole("dialog",{name:"Planejar obras",exact:true});
-    await planButton.tap();
-    const rows=planning.getByRole("listitem");
-    const count=await rows.count();
-    assert(count>=2&&count<=5);
+    assert.equal(await page.getByRole("button",{name:/Planejar obras/}).count(),0);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
-    await planning.getByRole("button",{name:"Fechar setor",exact:true}).tap();
-    assert.deepEqual((await snapshot()).state.orders,beforeBatch.state.orders,"Reviewing and closing the preview reserves nothing");
-    await planButton.tap();
-    await planning.getByRole("button",{name:`Reservar ${count} obras`,exact:true}).tap();
-    await planning.waitFor({state:"hidden"});
+    const available = await page.getByRole("button",{name:/^Agendar /}).evaluateAll(buttons=>
+      buttons.filter(button=>!button.disabled).map(button=>button.getAttribute("aria-label")));
+    assert(available.length>=2);
+    const count=2;
+    for (const name of available.slice(0,count)) {
+      const request=page.waitForResponse(reply=>reply.request().method()==="POST" &&
+        reply.request().postDataJSON()?.action?.type==="plan_upgrade");
+      await page.getByRole("button",{name,exact:true}).tap();
+      assert.equal((await request).status(),200);
+    }
     const afterBatch=await snapshot();
     const newOrders=afterBatch.state.orders.filter(order=>!beforeBatch.state.orders.some(prior=>prior.id===order.id));
     assert.equal(newOrders.length,count);
@@ -335,8 +335,8 @@ try {
     const restored=await snapshot();
     const restoredQueue=restored.state.orders;
     assert(newOrders.every(order=>restoredQueue.some(restored=>restored.id===order.id)));
-    await page.getByText(`${restoredQueue.filter(order=>order.kind==="upgrade"&&!order.planned?.started&&order.planned).length}ª na fila`,{exact:true}).waitFor();
-    console.log("PASS mobile 320 px: lote de obras, prévia sem cobrança, confirmação e fila preservada após recarregar.");
+    await page.getByText(/^Na fila · /).first().waitFor();
+    console.log("PASS mobile 320 px: obras agendadas direto nos edifícios e fila preservada após recarregar.");
 
     // Compress only this city's construction schedule. The API still settles all receipts in order.
     let previousCompletion=restored.state.settledAt;
@@ -363,7 +363,8 @@ try {
     assert(read.state.seenNotices.includes(`report:${completed[0].id}`));
     assert(!read.state.seenNotices.includes(`report:${completed[1].id}`));
     await nav("Coroa").tap();
-    await tap(/Setor concluído/);
+    await page.getByRole("region", {name:"Acontecimentos do reino",exact:true})
+      .getByRole("button", {name:/Setor concluído|ordens concluídas/}).tap();
     await worksGroup.waitFor({state:"visible"});
     assert(await worksGroup.evaluate(element=>element.open));
     console.log("PASS Relatos: obras agrupadas por cidade, leitura individual e acesso direto pela Coroa.");
@@ -434,7 +435,8 @@ try {
     assert(await confirm.isDisabled());
     await gifts.getByLabel("Aliado",{exact:true}).selectOption(target.playerId);
     await gifts.getByRole("button",{name:"Suprimentos",exact:true}).tap();
-    await gifts.getByText("Seu saldo de suprimentos",{exact:true}).waitFor();
+    assert.match(await confirm.getAttribute("aria-describedby"), /gift-quote/);
+    await confirm.getByText("50",{exact:true}).waitFor();
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
     assert(!(await snapshot()).state.allianceGiftDay);
     await confirm.tap();

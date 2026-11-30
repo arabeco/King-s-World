@@ -5,6 +5,7 @@ import type {
   CozySector,
   CozyState,
   CozyTroop,
+  CozyWorld,
 } from "./types";
 
 /** Shared duration preview; the server still validates and commits every order. */
@@ -12,7 +13,8 @@ export const researchCost=(state:CozyState,level:number)=>Math.round(200*1.7**le
 export const upgradeCost=(state:CozyState,level:number)=>Math.round(150*(state.progression?.balance?.constructionGrowth??1.42)**level);
 export const planningCapacity=(state:CozyState)=>state.progression?.balance?.plannedCapacity??4;
 export function getCozyResearchDurationMs(state:CozyState,research:CozyResearch,dayMs:number,level=state.research[research]):number {
-  const sages=state.heroes.filter(hero=>hero.role==="sage"&&hero.cityId!==null).length;
+  const sages=state.heroes.filter(hero=>hero.role==="sage"&&hero.cityId!==null)
+    .reduce((sum, hero) => sum + assignedHeroStrength(state, hero.cityId), 0);
   return Math.round(dayMs*(0.25+level*0.1)*(1-Math.min(4,sages)*0.15));
 }
 
@@ -22,14 +24,9 @@ export function getCozyUpgradeDurationMs(
   sector: CozySector,
   dayMs: number,
 ): number {
-  const engineer = state.heroes.some(
-    (hero) =>
-      hero.id === city.heroId &&
-      hero.cityId === city.id &&
-      hero.role === "engineer",
-  );
+  const engineer = assignedCityHero(state, city)?.role === "engineer";
   return Math.round(
-    dayMs * (0.04 + city.sectors[sector] * 0.014) * (engineer ? 0.75 : 1),
+    dayMs * (0.04 + city.sectors[sector] * 0.014) * (engineer ? 1 - 0.25 * cityHeroStrength(city, "engineer") : 1),
   );
 }
 
@@ -65,6 +62,41 @@ export const SECTORS: { id: CozySector; name: string; description: string }[] =
       description: "As muralhas somam proteção à defesa global contra hordas.",
     },
   ];
+
+// Keep the stored construction keys so orders, battle reports and city ownership share one schema.
+const BUILDINGS: typeof SECTORS = [
+  { id: "economy", name: "Fábrica", description: "Aumenta a produção de materiais e a capacidade das coletas que partem desta cidade." },
+  { id: "recruitment", name: "Quartel", description: "Abre vagas no exército do reino e aumenta a defesa da cidade." },
+  { id: "administration", name: "Palácio", description: "Fortalece o trabalho do herói que governa a cidade." },
+  { id: "society", name: "Praça", description: "Amortece as quedas de satisfação da população." },
+  { id: "defense", name: "Templo", description: "Ajuda a manter a lealdade da cidade." },
+];
+
+export const cityStructures = (city: Pick<CozyCity, "cityBuildings">) => city.cityBuildings ? BUILDINGS : SECTORS;
+export const cityStructureLimit = (city: Pick<CozyCity, "cityBuildings">) => city.cityBuildings ? 3 : 10;
+export function cityUpgradeCost(state: CozyState, city: CozyCity, level: number) {
+  const costLevel = city.cityBuildings
+    ? Math.round(level * (COZY_LIMITS.sectorLevel - 1) / (cityStructureLimit(city) - 1))
+    : level;
+  return upgradeCost(state, costLevel);
+}
+export const cityDefenseLevel = (city: CozyCity) => city.sectors[city.cityBuildings ? "recruitment" : "defense"];
+export const cityMaterialsBase = (city: CozyCity, role?: CozyHeroRole) =>
+  120 + city.sectors.economy * 85 * (city.cityBuildings && role === "administrator" ? 1.2 : 1)
+    + (city.cityBuildings ? 0 : city.sectors.administration * 15);
+export const citySuppliesBase = (city: CozyCity) => 70 + (city.cityBuildings ? 0 : city.sectors.economy * 50);
+export const cityHeroStrength = (city: CozyCity, role?: CozyHeroRole) =>
+  city.cityBuildings ? 1 + city.sectors.administration / cityStructureLimit(city) * (role === "engineer" ? 1.2 : 1) : 1;
+export const assignedCityHero = (state: CozyState, city: CozyCity) =>
+  state.heroes.find(hero => hero.id === city.heroId && hero.cityId === city.id);
+export function assignedHeroStrength(state: CozyState, cityId: string | null) {
+  const city = state.cities.find(entry => entry.id === cityId);
+  return city ? cityHeroStrength(city) : 1;
+}
+export const cityBuiltLevels = (city: CozyCity) =>
+  cityStructures(city).reduce((sum, { id }) => sum + Math.max(0, Math.min(cityStructureLimit(city), city.sectors[id])), 0);
+export const cityReadyForMonument = (city: CozyCity) =>
+  !city.wonder && cityStructures(city).every(({ id }) => city.sectors[id] >= cityStructureLimit(city));
 export const TROOPS: {
   id: CozyTroop;
   name: string;
@@ -130,6 +162,13 @@ export const HERO_ROLES: {
       "Designado a uma cidade: pesquisas 15% mais rápidas (máximo 60%).",
   },
 ];
+export const HERO_CITY_SPECIALTIES: Record<CozyHeroRole, string> = {
+  general: "Quartel · +20% à defesa do Quartel. Traz decisões sobre a guarda.",
+  engineer: "Palácio · +20% ao bônus do Palácio para obras. Traz decisões sobre a construção.",
+  administrator: "Fábrica · +20% aos materiais gerados pelos níveis da Fábrica. Traz decisões sobre comércio.",
+  explorer: "Praça · +50% à proteção da Praça contra perdas de satisfação. Traz decisões sobre rotas.",
+  sage: "Templo · +50% à proteção do Templo contra perdas de lealdade. Traz decisões sobre a comunidade.",
+};
 export const RESEARCHES: {
   id: CozyResearch;
   name: string;
@@ -162,6 +201,21 @@ export const RESEARCHES: {
     maxLevel: 5,
   },
 ];
+export const RESEARCH_GRID = ["military","economy","exploration"] as const;
+
+export function researchLevelLimit(world:CozyWorld,research:CozyResearch) {
+  return world.cityBuildings ? (research==="fortification"?0:3) : 5;
+}
+
+export function requiredBarracks(world:CozyWorld,research:CozyResearch,level:number) {
+  return world.cityBuildings&&research==="military"&&level>1?level:0;
+}
+
+export function researchRequirement(state:CozyState,world:CozyWorld,research:CozyResearch,level:number) {
+  const barracks=requiredBarracks(world,research,level);
+  return barracks>0&&!state.cities.some(city=>city.sectors.recruitment>=barracks)
+    ? `Tenha um Quartel nível ${barracks} em uma cidade.` : null;
+}
 export const COUNSELORS = [
   {
     id: "helena",
@@ -262,11 +316,7 @@ export function getCityInfrastructure(city: CozyCity): number {
     : 0;
 }
 export function getCityDevelopment(city: CozyCity): number {
-  return SECTORS.reduce(
-    (sum, sector) =>
-      sum + Math.max(0, Math.min(10, city.sectors[sector.id])) * 2,
-    0,
-  );
+  return cityBuiltLevels(city) * 100 / (cityStructureLimit(city) * SECTORS.length);
 }
 /** Presentation only: completed sector levels drive the same city art on every screen. */
 export function getCityAppearance(city: CozyCity) {
@@ -281,6 +331,13 @@ export function canRecruitTroop(state: CozyState, troop: CozyTroop): boolean {
   return Boolean(
     definition && state.research.military >= definition.unlockResearch,
   );
+}
+
+export const recruitmentGroupSize = (world:CozyWorld) => world.cityBuildings ? 5 : 1;
+
+export function fullRecruitmentGroups(world:CozyWorld, units:number) {
+  const size=recruitmentGroupSize(world);
+  return Math.max(0,Math.floor(units/size)*size);
 }
 
 export const CITY_TYPES = {neutral:"Neutra",metropole:"Metrópole",posto_avancado:"Posto avançado",bastiao:"Bastião",celeiro:"Celeiro"} satisfies Record<import("../cities").CityClass,string>;

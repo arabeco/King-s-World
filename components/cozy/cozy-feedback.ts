@@ -35,6 +35,8 @@ export function commandFeedback(
       return `A cidade agora se chama ${action.name}.`;
     case "counselor":
       return "Conselheiro escolhido. Sua cadeira está pronta.";
+    case "counselor_reconcile":
+      return "A conversa aliviou a tensão no Conselho.";
     case "decree":
       return "Decisão assinada. O resultado está nos relatos.";
     case "sanctuary_pact_defend":return "Apoio à torre confirmado. A defesa será resolvida na chegada da horda, sem deslocar tropas.";
@@ -62,10 +64,22 @@ export function commandFeedback(
       return "Reinado iniciado com o rei preparado na sua coleção.";
     case "city_decision":
       return "Decisão aplicada nesta cidade. Confira seus indicadores.";
+    case "council_claim_rescue":
+      return "Reserva recolhida. O ouro já está no tesouro.";
+    case "city_royal_order":
+      return "Ordem do rei cumprida. Confira os acontecimentos da cidade.";
+    case "book_founder_reward":
+      return "Recompensa da Fundação recebida. O herói está disponível em Governo.";
+    case "book_goal_reward": return "Materiais recebidos no tesouro do reino.";
+    case "book_chapter_reward": return "Recompensa do capítulo registrada no Livro do Reino.";
     case "area_annex":
       return "Área anexada. O território permanece após o esgotamento.";
     case "portal":
       return "Selo de Vitória registrado. Seu reino alcançou 1.500 de influência.";
+    case "portal_rite_start":
+      return "Rito iniciado. A primeira etapa está no Conselho.";
+    case "portal_rite_choose":
+      return "Escolha confirmada. O Conselho trará o relato ao fim da etapa.";
     case "alliance_create":
       return "Aliança criada. Seu reino tem um novo ponto de encontro.";
     case "alliance_join":
@@ -78,6 +92,8 @@ export function commandFeedback(
     case "alliance_project_start":return "Projeto iniciado. Os aliados já podem contribuir.";
     case "alliance_project_contribute":return data.shared.allianceProjects?.find(p=>p.id===action.projectId)?.completedAt!=null?"Projeto concluído! O bônus coletivo está ativo e sua participação foi registrada.":"Contribuição registrada. Recursos reservados para este projeto.";
     case "alliance_gift":return "Presente entregue ao aliado.";
+    case "alliance_trade_offer":return "Proposta enviada ao aliado.";
+    case "alliance_trade_respond":return action.accept ? "Troca concluída. Confira o tesouro e os relatos." : "Proposta encerrada.";
     case "alliance_leave":
       return "Você saiu da aliança.";
     case "support_request":

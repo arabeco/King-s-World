@@ -66,6 +66,14 @@ for(const total of [16,33]){
 console.log('PASS Actual engine upgrade arrivals advance all three visual boundaries only on completion');
 
 const navigation=loadCozyEngine('map-navigation');
+const bentTrail=navigation.mapJourneyTrail({q:0,r:0},{q:1,r:1},[{q:1,r:0}],.25);
+assert.equal(bentTrail.marker.y,0,'The expedition follows the first hex segment instead of cutting across the bend');
+assert(bentTrail.marker.x>0 && bentTrail.marker.x<48);
+assert.equal(bentTrail.path.split(' L').length,3);
+const atEnd=navigation.mapJourneyTrail({q:0,r:0},{q:1,r:1},[{q:1,r:0}],1);
+assert.equal(atEnd.marker.x,72);
+assert(atEnd.marker.y>0);
+console.log('PASS travel marker follows the waypoints without changing expedition inputs');
 const mine={...tile('capital',0,0,'city'),ownerId:'me',cityId:'capital',name:'Vila Áurea',distance:0};
 const a={...tile('gold-a',1,0,'gold'),name:'Veio dourado',clue:'Reserva',distance:1,deposit:{remaining:500,resource:'gold'},area:{id:'gold-area',cells:['1,0','2,0'],owners:['me'],canCollect:true,canAnnex:false}};
 const b={...a,id:'gold-b',q:2,distance:2};

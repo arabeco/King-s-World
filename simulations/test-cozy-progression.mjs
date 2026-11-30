@@ -214,4 +214,115 @@ test('Mobile review finalization freezes the revised score while older completed
  assert.equal(view(old).questProgress.find(q=>q.id==='exploration').target,10);
 });
 
+test('New Cozy seasons use the same documented influence sources in both rhythms',()=>{
+ const {recordFrontierVictory}=loadCozyEngine('frontier-progress');
+ for(const mode of ['classic','express']){
+  const w={...world,mode,economyVersion:3,cityBuildings:true};
+  const saved=E.settleCozyState(E.createCozyState(w,'player','Player',START),E.createCozyShared(w),w,START);
+  const {state}=saved;
+  const [capital]=state.cities;
+  capital.sectors={administration:0,economy:0,society:3,recruitment:0,defense:0};
+  assert.equal(view(saved,START,w).influence.total,0);
+  capital.sectors.economy=1;
+  assert.equal(P.infrastructureContribution(state,capital),50/3);
+  assert.equal(view(saved,START,w).influence.infrastructure,17);
+  const second=structuredClone(capital);
+  second.id='second';
+  state.cities.push(second);
+  assert.equal(view(saved,START,w).influence.infrastructure,33);
+  state.cities.pop();
+  capital.sectors.economy=3;
+  assert.equal(view(saved,START,w).influence.infrastructure,50);
+
+  const baseline=state.progression.militaryBaseline;
+  for(const [extra,points] of [[4,0],[5,1],[50,10],[139,10],[140,11],[30000,300]])
+   assert.equal(P.progressionBreakdown(state,baseline+extra,0).military.readiness,points);
+  assert.deepEqual(Array.from({length:7},(_,i)=>recordFrontierVictory(state,`mission-${i}`)),[33,33,34,33,33,34,0]);
+
+  state.heroes=Array.from({length:10},(_,i)=>({id:`hero-${i}`,name:'Hero',role:'engineer',cityId:null}));
+  state.research={military:3,economy:3,exploration:3,fortification:0};
+  assert.equal(view(saved,START,w).influence.government,390);
+
+  const site=`${capital.q},${capital.r}`;
+  state.progression.council.careSince[site]=1;
+  const later=settle(saved,START+7*view(saved,START,w).dayMs,w);
+  assert.equal(later.state.progression.council.sources?.stable,4);
+  const distressed=structuredClone(saved);
+  const colony=addCity(distressed,'unhappy');
+  colony.life.contentment=20;
+  const afterDistress=settle(distressed,START+8*view(saved,START,w).dayMs,w);
+  assert.equal(afterDistress.state.cities.length,2);
+  assert.equal(afterDistress.state.cities[1].life.unrestDays,0);
+  P.councilCredit(state,'decree:1',8);
+  P.councilCredit(state,`local:${site}:0`,6);
+  assert.deepEqual(state.progression.council.sources,{decree:8,local:6,stable:0});
+  const expanded=structuredClone(saved);
+  for(let i=1;i<=9;i++)addCity(expanded,`colony-${i}`,capital.q+i);
+  assert.equal(view(expanded,START,w).influence.infrastructure,500);
+  P.councilCredit(expanded.state,`local:${site}:1`,6);
+  assert.equal(expanded.state.progression.council.sources.local,7);
+  for(let i=2;i<=35;i++){
+   P.councilCredit(state,`decree:${i}`,8);
+   P.councilCredit(state,`local:${site}:${i}`,6);
+  }
+  assert.equal(view(saved,START,w).influence.society,300);
+  capital.life.contentment=55;
+  assert.equal(view(saved,START,w).influence.society,171);
+
+  state.progression.feats.wonders=['one','two','three'];
+  state.progression.feats.surveys=['first'];
+  state.progression.feats.supports=['support'];
+  state.kingdomBook.chaptersClaimed={growth:true,glory:true};
+  assert.equal(view(saved,START,w).influence.legacy,450);
+  state.portalCrossedAt=START;
+  assert.equal(view(saved,START,w).influence.legacy,450);
+  state.portalPath='prosperous';
+  assert.equal(view(saved,START,w).influence.legacy,500);
+ }
+});
+
+test('Five sources reach 500 each at legal city, research and army limits in new seasons',()=>{
+ const {recordFrontierVictory}=loadCozyEngine('frontier-progress');
+ for(const mode of ['classic','express']){
+  const w={...world,mode,economyVersion:3,cityBuildings:true};
+  let saved=E.settleCozyState(E.createCozyState(w,'player','Player',START),E.createCozyShared(w),w,START);
+  const {state}=saved;
+  const [capital]=state.cities;
+  capital.sectors={administration:3,economy:3,society:3,recruitment:3,defense:3};
+  for(let i=1;i<10;i++)addCity(saved,`city-${i}`,capital.q+i).cityClass='posto_avancado';
+  state.heroes=state.cities.map(city=>{
+   city.heroId=`hero-${city.id}`;
+   return {id:city.heroId,name:'General',role:'general',cityId:city.id};
+  });
+  state.research={military:3,economy:3,exploration:3,fortification:0};
+  state.progression.feats.wonders=['two-built-monuments','second'];
+  state.kingdomBook.chaptersClaimed={growth:true,glory:true};
+  for(let i=0;i<6;i++)recordFrontierVictory(state,`mission-${i}`);
+  for(let i=0;i<140;i++){
+   P.councilCredit(state,`decree:${i}`,8);
+   P.councilCredit(state,`local:${i}`,6);
+  }
+  for(const city of state.cities)state.progression.council.careSince[`${city.q},${city.r}`]=1;
+  state.resources.materials=1e6;
+  const opened=view(saved,START,w);
+  assert.equal(opened.armyCapacity,1190);
+  const machinery=opened.armyCapacity-Object.values(state.army).reduce((sum,count)=>sum+count,0);
+  saved=act(saved,{type:'recruit',troop:'machinery',amount:machinery},START,w);
+  const time=START+30*opened.dayMs;
+  const settled=settle(saved,time,w);
+  assert.equal(settled.state.progression.council.sources.stable,200);
+  assert.deepEqual(view(settled,time,w).influence,{infrastructure:500,government:500,military:500,society:500,legacy:500,total:2500});
+  assert.deepEqual(settle(settled,time,w),settled);
+
+  const older=structuredClone(settled);
+  older.state.finalizedAt=time;
+  older.state.progression.mobileReviewRules=true;
+  assert.equal(view(older,time,w).influence.government,390);
+  assert.equal(view(older,time,w).influence.legacy,450);
+  const ended=settle(settled,START+120*opened.dayMs,w);
+  assert.equal(ended.state.finalScore,2500);
+  assert.equal(view(ended,START+120*opened.dayMs,w).influence.total,2500);
+ }
+});
+
 console.log(`PASS ${checks} zero-influence scenarios.`);

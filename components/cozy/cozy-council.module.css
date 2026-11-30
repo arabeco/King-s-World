@@ -342,7 +342,7 @@
 .recognitionSources progress::-webkit-progress-value { background: #c7a5d0; border-radius: 4px; }
 .recognitionSources progress::-moz-progress-bar { background: #c7a5d0; }
 
-.cityCare button:not(:disabled){background:var(--kw-action-gold);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
+.cityCare button:not(:disabled){background:var(--kw-action-fill);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
 
 /* Keep the council table as the focal point, with compact status and controls. */
 .scene[data-empty]{min-height:136px;padding-bottom:13px}
@@ -372,7 +372,7 @@
 .option[aria-pressed="true"] .choiceDot { background: radial-gradient(#f0c968 40%,#211b19 48%); }
 .effects { margin-top: 2px; }
 .choiceNote { margin: 8px 0; color: #d2c3b5; font-size: 12px; }
-.signDecree { display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 140px; min-height: 44px; margin: 12px auto 0; background: var(--kw-action-gold); border: 1px solid var(--kw-action-border); border-radius: 6px; color: #271707; font-weight: bold; }
+.signDecree { display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 140px; min-height: 44px; margin: 12px auto 0; background: var(--kw-action-fill); border: 1px solid var(--kw-action-border); border-radius: 10px; color: var(--kw-action-ink); font-weight: bold; }
 
 .seatRack,.seatPicker {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px;}
 .seatRack button,.seatPicker button {min-width:0;min-height:52px;border:1px solid #99839577;border-radius:6px;background:linear-gradient(140deg,#413642,#231f2a);color:#f4e6ca;text-align:left;cursor:pointer;}
@@ -384,6 +384,7 @@
 .seatPicker button {padding:9px;}
 .decision .scene[data-empty] {min-height:85px;height:85px;}
 .contentment {margin-left:auto;}
+.contentment strong { font-size: 1.25rem; color: #fff3db; font-variant-numeric: tabular-nums; }
 .seatRack{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:300px;margin:0 auto 16px}
 .seatRack button{min-height:88px;flex-direction:column;justify-content:center;text-align:center;position:relative;background:radial-gradient(ellipse at top,#51445a66,#191d21);border-color:#a08e6666}
 .seatRack button>svg:last-child{position:absolute;right:8px;top:8px}.seatRack strong{font-size:16px}.seatRack small{font-size:11px}
@@ -446,3 +447,84 @@
 .counselorProfile { grid-column: 1 / -1; }
 .counselorProfile p { margin: 8px 0 0; color: #e3d8de; font-size: 0.82rem; }
 .counselorProfile .signDecree { margin: 8px 0 0; }
+.rescues {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #b8975a66;
+  border-radius: 10px;
+  background: #24201c;
+  color: #eee0bc;
+}
+.rescues h3,
+.rescues p { margin: 0; }
+.rescues p,
+.rescue small { color: #cabc9f; font-size: 12px; }
+.rescue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #b8975a44;
+}
+.rescue > div { display: grid; gap: 3px; }
+.rescue button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #b8975a;
+  border-radius: 7px;
+  background: #473722;
+  color: #ffe6ad;
+  font: inherit;
+}
+.rescue button:disabled { opacity: .55; }
+
+.decision .scene[data-empty],
+.decision .scene:not([data-empty]) {
+  min-height: 0;
+  height: auto;
+  padding: 0 0 10px;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, #ebaeac78, transparent 95%) top / 100% 1px no-repeat,
+    linear-gradient(100deg, #452b38de, #231b23bd);
+}
+.decision .scene::after { content: none; }
+.decision .sceneTop { padding: 6px 12px 0; }
+.decision .sceneTitle { padding: 5px 12px 0; }
+.decision .sceneTitle h2 { font-family: var(--kw-heading); text-shadow: 0 2px 4px #140d14; }
+
+.decision .sceneTop { padding-top: 9px; }
+
+.optionFrame {
+  border-color: var(--kw-glass-divider);
+  background: var(--kw-glass-reading);
+}
+.optionFrame[data-selected="true"] {
+  border-color: #efcd85;
+  background: #443323c4;
+}
+.decision .decreeBody .story { color: var(--kw-glass-ink); }
+
+.seatRack button { background: linear-gradient(125deg,#7461744f,#20171db3); border-bottom-color: #d1b3bd63; }
+.signDecree:not(:disabled) { color: var(--kw-action-ink); text-shadow: 0 1px 2px #30110b; }
+.signDecree:disabled { background: var(--kw-action-disabled); color: var(--kw-action-disabled-ink); opacity: 1; }
+
+.decision .optionFrame { background: #2b2126de; border-color: #cdabb747; border-radius: 5px; }
+.decision .optionFrame[data-selected="true"] { background: #3d2a35eb; border-color: var(--kw-copper-edge); }
+.decision .effects > :is(span, button) { background: #1b171bb3; border-color: #d1b3bd36; }
+
+.receipt { display:flex; gap:10px; align-items:start; padding:12px; margin-block:0 10px; border:1px solid #bb9b5ca0; border-radius:6px; background:#283a2c; color:#fff1d4; }
+.receipt[data-setback] { background:#442d29; }
+.receipt strong { font:700 17px var(--kw-heading); }
+.receipt p { margin:4px 0 0; font-size:14px; line-height:1.45; }
+@media(prefers-reduced-motion:no-preference) { .receipt { animation: sealIn .2s ease-out; } }
+@keyframes sealIn { from { transform:translateY(4px); opacity:.7; } to { transform:none; opacity:1; } }
+
+.receipt label { display:grid; gap:4px; margin-top:7px; font-size:12px; color:#eee0be; }
+.receipt meter { width:100%; height:8px; }

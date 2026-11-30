@@ -1,4 +1,6 @@
 import type {CozyState, CozyWorld} from './types';
+import {armyPower} from './military-power';
+import {clockSpeed,seasonDays} from './rhythm';
 
 // Real-time windows prevent the accelerated clock from flooding a casual player.
 export const MISSION_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -16,15 +18,37 @@ const stories = [
 
 function playerOffset(id:string){let value=0;for(const char of id)value=(Math.imul(value,31)+char.charCodeAt(0))>>>0;return value%stories.length;}
 
+export const usesOptionalHordes = (world: CozyWorld) => Boolean(world.cityBuildings && world.combatMode !== "competitive");
+
+export function activeHordeMission(state: CozyState, now: number) {
+  return state.orders.find(order => order.miniMission?.successPercent !== undefined && order.arrivesAt > now);
+}
+
+export function missionChance(base: number, enemyPower: number, supportPower: number) {
+  return Math.min(99, base + Math.floor(20 * supportPower / (enemyPower + supportPower)));
+}
+
 export function miniMissionOffer(state:CozyState, world:CozyWorld, now:number) {
-  if (!world.persistent || world.status !== 'running' || world.startsAt === null ||
-      state.founding || state.defeat || state.ascension || !state.cities.length) return null;
+  const optionalHorde=usesOptionalHordes(world);
+  if ((!world.persistent && !optionalHorde) || world.status !== 'running' || world.startsAt === null ||
+      state.founding || (optionalHorde&&state.firstAudience) || state.defeat || state.ascension || !state.cities.length) return null;
+  const deadline=world.persistent?Infinity:world.startsAt+(seasonDays(world)-0.5)*MISSION_WINDOW_MS/clockSpeed(world);
+  if(optionalHorde&&now>deadline)return null;
   const origin = Math.max(state.createdAt,world.startsAt);
   if(now < origin) return null;
   const cycle = Math.floor((now-origin)/MISSION_WINDOW_MS);
   if (state.lastMiniMissionCycle === cycle) return null;
   const story = stories[(cycle+playerOffset(`${world.id}:${state.playerId}`)) % stories.length];
+  const expiresAt=Math.min(deadline,origin+(cycle+1)*MISSION_WINDOW_MS);
+  if(optionalHorde){
+    const offset=playerOffset(`${world.id}:${state.playerId}`);
+    const city=state.cities[(cycle+offset)%state.cities.length];
+    const risky=(cycle+offset)%3===2;
+    const power=armyPower(state);
+    return {id:`mission:${cycle}`,cycle,...story,enemyPower:Math.max(1,Math.round(power*(risky?1.1:0.8))),
+      suppliesCost:30,expiresAt,horde:{cityId:city.id,cityName:city.name,successPercent:risky?65:90}};
+  }
   const development = state.cities.reduce((sum,city)=>sum+Object.values(city.sectors).reduce((a,b)=>a+b,0),0);
   return {id:`mission:${cycle}`,cycle,...story,enemyPower:60+Math.min(900,Math.floor(development*3)),
-    suppliesCost:30,expiresAt:origin+(cycle+1)*MISSION_WINDOW_MS};
+    suppliesCost:30,expiresAt,horde:undefined};
 }

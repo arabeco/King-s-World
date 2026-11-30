@@ -3,13 +3,33 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {newerCozySnapshot} from "@/lib/cozy/snapshot-order";
 import {predictCozyPayload} from "@/lib/cozy/predict";
-import type { CozyAction, CozyPayload } from "@/lib/cozy/types";
+import {triggerHaptic} from "@/lib/ui-feedback";
+import type { CozyAction, CozyPayload, CozySector } from "@/lib/cozy/types";
 
 export type CozyCommand = CozyAction | { type: "start_world" };
 type PendingCommand = { action: CozyCommand; requestId: string; playerId?: string };
 /** A tap waiting for the server. Optimistic taps already show their predicted result. */
-type QueuedCommand = { command: PendingCommand; optimistic: boolean; at: number; resolve: (ok: boolean) => void };
+type Preview = { base: CozyPayload; value: CozyPayload | null };
+type QueuedCommand = {
+  command: PendingCommand;
+  optimistic: boolean;
+  at: number;
+  preview?: Preview;
+  resolve: (ok: boolean) => void;
+};
 type SendStatus = "ok" | "rejected" | "uncertain" | "stale";
+
+const startedActions = new Set<CozyCommand["type"]>([
+  "upgrade", "plan_upgrade", "plan_city_works", "research", "plan_research",
+  "recruit", "decree", "city_decision", "city_royal_order",
+]);
+const rewardActions = new Set<CozyCommand["type"]>([
+  "book_goal_reward", "council_claim_rescue",
+]);
+const milestones = new Set<CozyCommand["type"]>([
+  "quest", "book_founder_reward", "book_chapter_reward", "wonder", "ascend",
+]);
+const workReportTitles = new Set(["Obra concluída", "Setor concluído", "Pesquisa concluída"]);
 
 function pendingKey(worldId: string, playerId: string) {
   return `kw-cozy-pending:${encodeURIComponent(worldId)}:${encodeURIComponent(playerId)}`;
@@ -63,6 +83,7 @@ export function useCozyWorld(worldId: string) {
   const [lastAction, setLastAction] = useState<PendingCommand | null>(null);
   const alive = useRef(true);
   const inFlight = useRef(false);
+  const writeVersion = useRef(0);
   const serverOffset = useRef(0);
   const epoch=useRef(0),readingEpoch=useRef<number|null>(null),currentPayload=useRef<CozyPayload|null>(null);
   const receiptScope = useRef<string | null>(null);
@@ -77,6 +98,14 @@ export function useCozyWorld(worldId: string) {
       receiptScope.current = scope;
       setUncertain(restorePending(scope,next.world.persistent?next.state.playerId:undefined));
     }
+    const previous = currentPayload.current;
+    if (previous?.state.playerId === next.state.playerId && next.serverNow - previous.serverNow <= 60_000) {
+      const knownReports = new Set(previous.state.reports.map(report => report.id));
+      if (next.state.reports.some(report => report.at >= previous.serverNow &&
+          workReportTitles.has(report.title) && !knownReports.has(report.id))) {
+        triggerHaptic("success");
+      }
+    }
     currentPayload.current=next;serverOffset.current=next.serverNow-Date.now();setClock(next.serverNow);setPayload(next);setLastSyncedAt(Date.now());
   },[worldId,setUncertain]);
 
@@ -84,6 +113,9 @@ export function useCozyWorld(worldId: string) {
     const requestEpoch=epoch.current;
     if(inFlight.current||readingEpoch.current===requestEpoch)return;
     readingEpoch.current=requestEpoch;
+    const startedBeforeWrite = writeVersion.current;
+    const readIsCurrent = () => alive.current && requestEpoch === epoch.current &&
+      startedBeforeWrite === writeVersion.current && !inFlight.current;
     const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),20_000);
     setRefreshing(true);
     try {
@@ -93,10 +125,12 @@ export function useCozyWorld(worldId: string) {
         throw new Error(
           result.error || "O reino não respondeu. Tente novamente.",
         );
-      if(!inFlight.current)accept(result as CozyPayload,requestEpoch);
-      if (alive.current&&requestEpoch===epoch.current) setError(null);
+      if (readIsCurrent()) {
+        accept(result as CozyPayload, requestEpoch);
+        if (!uncertainRef.current) setError(null);
+      }
     } catch (reason) {
-      if (alive.current&&requestEpoch===epoch.current)
+      if (readIsCurrent() && !uncertainRef.current)
         setError(
           controller.signal.aborted
             ? "O reino demorou a responder. Tente sincronizar novamente."
@@ -130,7 +164,7 @@ export function useCozyWorld(worldId: string) {
       if (!document.hidden) void refresh();
     }, 30_000);
     const clockInterval = window.setInterval(
-      () => setClock(Date.now() + serverOffset.current),
+      () => { if (!document.hidden) setClock(Date.now() + serverOffset.current); },
       1000,
     );
     const onVisible = () => {
@@ -150,6 +184,7 @@ export function useCozyWorld(worldId: string) {
   useEffect(() => {
     if (!payload || pending) return;
     const arrivals = payload.state.orders.map((order) => order.arrivesAt);
+    if(payload.state.portalRite?.status==="waiting")arrivals.push(payload.state.portalRite.readyAt);
     for(const order of payload.state.orders)
       if(order.planned&&!order.planned.started&&order.planned.startsAt-payload.serverNow<=30_000)
         arrivals.push(order.planned.startsAt);
@@ -157,7 +192,13 @@ export function useCozyWorld(worldId: string) {
     for(const benefit of payload.state.sanctuaryBenefits??[])arrivals.push(benefit.until);
     for(const threat of payload.computed.sanctuaryThreats??[])arrivals.push(threat.arrivesAt);
     if(payload.computed.endsAt)arrivals.push(payload.computed.endsAt);
-    for(const city of Object.values(payload.computed.cityLife))if(city.effectEndsAt)arrivals.push(city.effectEndsAt);
+    for(const city of Object.values(payload.computed.cityLife)){
+      if(city.effectEndsAt)arrivals.push(city.effectEndsAt);
+      for(const event of city.royalEvents??[])arrivals.push(event.endsAt);
+    }
+    const book=payload.state.kingdomBook;
+    if(!payload.computed.readOnly&&book?.happySince!==undefined&&!book.completed?.["happy-day"])
+      arrivals.push(book.happySince+payload.computed.dayMs);
     if (payload.computed.nextHorde)
       arrivals.push(payload.computed.nextHorde.arrivesAt);
     if (payload.allianceGifts && payload.allianceGifts.resetsAt-payload.serverNow<=30_000)
@@ -208,13 +249,17 @@ export function useCozyWorld(worldId: string) {
           }
           // A definitive rejection contains no successful state change on the server.
           setError(`${result.error || "Não foi possível concluir esta ação."}${optimistic ? " A ação foi desfeita." : ""}`);
+          triggerHaptic("blocked");
           setUncertain(null);
           savePending(commandKey, null);
           return "rejected";
         }
         accept(result as CozyPayload,requestEpoch);
         setUncertain(null);
-        if(!optimistic)setLastAction(command.action.type==='read_reports'?null:command);
+        setError(null);
+        setLastAction(command);
+        if (milestones.has(command.action.type)) triggerHaptic("milestone");
+        else if (rewardActions.has(command.action.type)) triggerHaptic("success");
         savePending(commandKey, null);
         return "ok";
       } catch {
@@ -243,6 +288,7 @@ export function useCozyWorld(worldId: string) {
       const requestEpoch = epoch.current;
       const item = queue.current[0];
       inFlight.current = true;
+      writeVersion.current += 1;
       let status: SendStatus;
       try { status = await send(item.command, item.optimistic); }
       finally { if (requestEpoch === epoch.current) inFlight.current = false; }
@@ -259,9 +305,9 @@ export function useCozyWorld(worldId: string) {
     }
   }, [send, syncQueueState]);
 
-  const enqueue = useCallback((command: PendingCommand, optimistic: boolean) => {
+  const enqueue = useCallback((command: PendingCommand, optimistic: boolean, at = Date.now() + serverOffset.current, preview?: Preview) => {
     const promise = new Promise<boolean>(resolve => {
-      queue.current.push({ command, optimistic, at: Date.now() + serverOffset.current, resolve });
+      queue.current.push({ command, optimistic, at, preview, resolve });
     });
     syncQueueState();
     void pump();
@@ -274,8 +320,10 @@ export function useCozyWorld(worldId: string) {
     if (!view) return view;
     for (const item of queue.current) {
       if (!item.optimistic) continue;
-      const next = predictCozyPayload(view, item.command.action, Math.max(item.at, view.serverNow));
-      if (next) view = next;
+      if (item.preview?.base !== view) {
+        item.preview = { base: view, value: predictCozyPayload(view, item.command.action, Math.max(item.at, view.serverNow)) };
+      }
+      view = item.preview.value ?? view;
     }
     return view;
   // queueVersion marks changes to the queue, which lives in a ref.
@@ -307,7 +355,7 @@ export function useCozyWorld(worldId: string) {
 
   const acknowledgeNotice = useCallback((id: string) => {
     const requestEpoch = epoch.current;
-    if (!alive.current || !currentPayload.current?.world.persistent) return Promise.resolve(false);
+    if (!alive.current || !currentPayload.current || (!currentPayload.current.world.persistent && !id.startsWith("report:"))) return Promise.resolve(false);
     if (currentPayload.current.state.seenNotices?.includes(id)) return Promise.resolve(true);
     const key = `${requestEpoch}:${id}`;
     const pendingNotice = noticeRequests.current.get(key);
@@ -338,20 +386,29 @@ export function useCozyWorld(worldId: string) {
   const act = useCallback(
     (action: CozyCommand) => {
       if(action.type==='notice_seen')return acknowledgeNotice(action.id);
-      if (uncertainRef.current) return Promise.resolve(false);
+      if (uncertainRef.current) {
+        triggerHaptic("blocked");
+        return Promise.resolve(false);
+      }
       if(action.type==='read_reports')return acknowledgeReports();
       const view = displayedRef.current;
       if (!view?.state.playerId) return Promise.resolve(false);
       // A command that needs the server's answer first keeps the old one-at-a-time lock.
       if (queue.current.some(item => !item.optimistic)) return Promise.resolve(false);
+      const signature = JSON.stringify(action);
+      if (queue.current.some(item => JSON.stringify(item.command.action) === signature)) {
+        return Promise.resolve(false);
+      }
       const command = { action, requestId: crypto.randomUUID(),
         ...(view.world.persistent ? {playerId:view.state.playerId} : {}) };
-      const predicted = predictCozyPayload(view, action, Date.now() + serverOffset.current);
+      const at = Math.max(Date.now() + serverOffset.current, view.serverNow);
+      const predicted = predictCozyPayload(view, action, at);
+      setLastAction(null);
       if (predicted) {
         setError(null);
-        setLastAction(command);
-        void enqueue(command, true);
-        return Promise.resolve(true);
+        displayedRef.current = predicted;
+        if (startedActions.has(action.type)) triggerHaptic("medium");
+        return enqueue(command, true, at, { base: view, value: predicted });
       }
       return enqueue(command, false);
     },
@@ -360,6 +417,9 @@ export function useCozyWorld(worldId: string) {
 
   return {
     payload: displayed,
+    isWorkPending: (cityId: string, sector: CozySector) => queue.current.some(({ command: { action } }) =>
+      ((action.type === "upgrade" || action.type === "plan_upgrade") && action.cityId === cityId && action.sector === sector) ||
+      (action.type === "plan_city_works" && action.cityId === cityId && action.works.some(work => work.sector === sector))),
     recruitmentPending: queue.current.some(item => item.command.action.type === "recruit"),
     /** Taps already on screen that the server hasn't confirmed yet. */
     syncing: queue.current.length > 0,

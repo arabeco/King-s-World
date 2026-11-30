@@ -1,5 +1,6 @@
 "use client";
 import {Medal} from 'lucide-react';
+import CozyModalBack from "./CozyModalBack";
 import CozyRoyalAttributes, {type RoyalAttributesHandle} from './CozyRoyalAttributes';
 import {useEffect,useRef,useState,type KeyboardEvent,type ReactNode} from 'react';
 import {ROYAL_PROFILES} from '@/lib/cozy/royal-profiles';
@@ -71,11 +72,12 @@ export default function CozyRoyalProfile({data,act,locked,feedback}:{data:CozyPa
    <span><strong>{king&&!king.alive?'O reino aguarda um sucessor':active?king!.nickname:'Escolha seu perfil de rei'}</strong><small>{king&&!king.alive?'O rei morreu. A capital e sua jornada continuam.':active?`${king?.attributes?'Atributos do reinado':active.bonus} · Reinado ${king!.generation}`:data.state.playerName}</small></span><span aria-hidden="true">{open?'−':'+'}</span>
   </button>
   {king&&!king.alive&&!open&&<span className={styles.deathBanner}>O rei morreu · escolha o sucessor</span>}
-  {open&&<dialog ref={dialogRef} className={styles.body} aria-labelledby="royal-title" onKeyDown={keepProfileFocus} onCancel={e=>{e.preventDefault();setOpen(false);}} onClick={e=>{if(needsChoice || e.target!==e.currentTarget)return;const rect=e.currentTarget.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)setOpen(false);}}>
-   <header className={styles.header}><h3 id="royal-title">{king&&!king.alive?"Coroar um sucessor":king?.nickname??"Seu governante"}</h3><button type="button" className={styles.close} aria-label="Fechar perfil" onClick={()=>setOpen(false)} autoFocus>×</button></header>
+  {open&&<dialog ref={dialogRef} className={`${styles.body} kw-floating-modal`} aria-labelledby="royal-title" onKeyDown={keepProfileFocus} onCancel={e=>{e.preventDefault();setOpen(false);}} onClick={e=>{if(needsChoice || e.target!==e.currentTarget)return;const rect=e.currentTarget.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)setOpen(false);}}>
+   <CozyModalBack label="Fechar perfil" onClick={()=>setOpen(false)} />
+   <div className="kw-modal-pane"><header className={styles.header}><h3 id="royal-title">{king&&!king.alive?"Coroar um sucessor":king?.nickname??"Seu governante"}</h3></header>
    <div className={styles.content}>
    <div className={styles.feedback}>{feedback}</div>
-   {active&&king?.alive&&<p>{king.nickname} · {king.attributes?'Stats deste reinado':active.bonus}</p>}
+   {active&&king?.alive&&<p>{king.nickname} · {king.attributes?'Atributos do reinado':active.bonus}</p>}
    {needsChoice&&!data.computed.readOnly?<form onSubmit={async e=>{e.preventDefault();if(submitting)return;setSubmitting(true);try{if(await attributesRef.current?.save() && await act({type:'king_choose',profileId:'builder',nickname:data.state.playerName,equipment,crestId:crest,crestFinish,...attributesRef.current?.snapshot()}))setOpen(false);}finally{setSubmitting(false);}}}>
     <strong>{data.state.playerName}</strong>
     <div style={{display:"flex",alignItems:"center",gap:12,margin:"12px 0"}}><span style={{display:"block",width:64,height:64,flexShrink:0}}><AccountAppearance compact sovereignId={!needsChoice?king?.sovereignId:undefined}/></span><Link href="/profile">Preparar rei na coleção</Link></div>
@@ -84,7 +86,7 @@ export default function CozyRoyalProfile({data,act,locked,feedback}:{data:CozyPa
     <WorldEquipmentSlots value={equipment} onChange={setEquipment} disabled={locked||submitting}/>
     <button className={styles.confirm} disabled={locked||submitting||!attributesReady}>{submitting?'Salvando…':king&&!king.alive?'Coroar sucessor':'Iniciar meu reinado'}</button>
    </form>:<p>Reinado {king?.generation??1}</p>}
-   {!needsChoice&&king?.attributes&&<SovereignStats values={king.attributes} label="Stats fixados neste reinado"/>}
+   {!needsChoice&&king?.attributes&&<SovereignStats values={king.attributes} label="Atributos deste reinado"/>}
    <div className={styles.rewardRow}>
    <div className={`${styles.insignia} ${victoryInsignia ? styles.insigniaUnlocked : ''}`}>
     <Medal size={20} aria-hidden="true"/>
@@ -94,6 +96,6 @@ export default function CozyRoyalProfile({data,act,locked,feedback}:{data:CozyPa
    </div>
    {!!king?.history.length&&<details><summary>Reinados anteriores · {king.history.length}</summary>{king.history.map(h=><p key={h.generation}>{h.nickname} · Reinado {h.generation} · {new Date(h.diedAt).toLocaleDateString('pt-BR')} · {h.defense} de defesa contra {h.enemyPower} da horda</p>)}</details>}
    </div>
-  </dialog>}
+  </div></dialog>}
  </section>;
 }

@@ -18,7 +18,7 @@ try{
  browser=await chromium.launch();const context=await browser.newContext({viewport:{width:390,height:844},extraHTTPHeaders:{'x-kw-smoke':'1'}});await context.addCookies([{name:'kw_dev_auth',value:'collectionui',url:base}]);page=await context.newPage();
  await page.goto(base+'/profile',{waitUntil:'networkidle'});const collection=page.getByRole('region',{name:'Coleção de reis',exact:true});
  const collectionCheck=await page.request.get(base+'/api/me/collection');assert.equal(collectionCheck.status(),200,await collectionCheck.text());
- await collection.getByText('Nível 1',{exact:true}).waitFor();assert.equal(await collection.locator('article').count(),4);
+ await collection.getByRole('group',{name:'Nível 1',exact:true}).waitFor();assert.equal(await collection.locator('article').count(),4);
  const secondKing=collection.locator('article').nth(1);
  await secondKing.getByRole('button',{name:/^Destacar /}).click();
  await page.waitForFunction(()=>document.querySelectorAll('[data-king]')[1]?.getAttribute('data-focused')==='true');
@@ -42,7 +42,7 @@ try{
  console.log('PASS account-only nickname: 3–24 ASCII letters/numbers/underscore, invalid types, case-insensitive uniqueness, foreign-origin denial and mobile save');
 
  await db.query("update kw_player_inventory set xp=25 where user_id=$1 and product_id='sovereign-01'",[me.id]);
- await page.reload({waitUntil:'networkidle'});await collection.getByText('Nível 2',{exact:true}).waitFor();
+ await page.reload({waitUntil:'networkidle'});await collection.getByRole('group',{name:'Nível 2',exact:true}).waitFor();
  await collection.getByText('1 ponto disponível',{exact:true}).click();
  await collection.locator('div').filter({has:page.getByText('Administração · 5 base + 0',{exact:true})}).last().getByRole('button',{name:'+1',exact:true}).click();
  await page.keyboard.press('Escape');await page.getByRole('dialog',{name:'Confirmar ponto permanente'}).waitFor({state:'hidden'});await collection.getByText('1 ponto disponível',{exact:true}).waitFor();
@@ -65,7 +65,17 @@ try{
  await pointDialog.getByRole('button',{name:'Confirmar ponto',exact:true}).click();await pointDialog.getByText('Este rei mudou em outra aba. Atualize a coleção.',{exact:true}).waitFor();await pointDialog.getByRole('button',{name:'Conferir resultado',exact:true}).click();await pointDialog.waitFor({state:'hidden'});
  await collection.getByText('Comando · 5 base + 1',{exact:true}).waitFor();await collection.getByText('Exploração · 5 base + 0',{exact:true}).waitFor();await collection.getByText('0 pontos disponíveis',{exact:true}).waitFor();
  console.log('PASS permanent points: failed write, failed reconciliation, lost committed response and competing tab all recover without double spend or changing the chosen attribute');
+ await collection.getByText('0 pontos disponíveis',{exact:true}).click();
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  const attributes=collection.getByRole('region',{name:'Atributos do soberano',exact:true});
+  assert(await attributes.evaluate(element=>element.scrollWidth<=element.clientWidth+1));
+  assert.equal(await attributes.getByRole('meter').count(),3);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>window.scrollTo(0,0));
  await page.screenshot({path:path.join(root,'reports/cozy/collection-profile-390.png'),fullPage:true});
+ await page.screenshot({path:path.join(root,'reports/cozy/perfil-soberano-390.png')});
  const accountNav=page.getByRole('navigation',{name:'Atalhos da conta',exact:true});
  await accountNav.locator('[aria-current="page"]').filter({hasText:'Perfil'}).waitFor();
  await accountNav.getByRole('link',{name:'Inventário',exact:true}).click();
@@ -83,6 +93,9 @@ try{
  const shop=page.getByRole('region',{name:'Loja da Coroa'});await shop.getByRole('button',{name:'Faltam 50 Gemas',exact:true}).first().waitFor();
  await shop.getByRole('button',{name:'Premium',exact:true}).click();await page.getByRole('heading',{name:'Coroa Premium',exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Em preparação',exact:true}).count(),5);
+ const premiumPlan=page.locator('#premium-plan');
+ await premiumPlan.getByText(/^Mundos com senha/).waitFor();
+ await premiumPlan.getByText(/^Acabamento imperial/).waitFor();
  for(const width of [320,390,430]){await page.setViewportSize({width,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
  await page.screenshot({path:path.join(root,'reports/cozy/collection-store-390.png'),fullPage:true});
  await db.query('update kw_player_wallet set gems=100 where user_id=$1',[me.id]);await page.reload({waitUntil:'networkidle'});
@@ -116,7 +129,7 @@ try{
  }
  const staleKing=await page.request.post(endpoint,{data:{requestId:'stale-king-selection',action:{type:'king_choose',profileId:'builder',nickname:'Gear King',kingId:'sovereign-04',statRevision:0,equipment:[]}}});assert.equal(staleKing.status(),409);
  const staleStats=await page.request.post(endpoint,{data:{requestId:'stale-king-stats-01',action:{type:'king_choose',profileId:'builder',nickname:'Gear King',kingId:'sovereign-01',statRevision:999,equipment:[]}}});assert.equal(staleStats.status(),409);
- await royal.getByRole('button',{name:'Escolher brasão do reino',exact:true}).click();const crests=page.getByRole('dialog',{name:'Brasão do reino',exact:true});await crests.getByRole('button',{name:'Brasão 07',exact:true}).waitFor();assert.equal(await crests.locator('div').getByRole('button',{name:/^Brasão/}).count(),20);await crests.locator('img').evaluateAll(async images=>{await Promise.all(images.map(async img=>{img.loading='eager';await img.decode();}));});assert.equal(await crests.locator('img').evaluateAll(images=>images.filter(img=>!img.complete||img.naturalWidth===0).length),0);await page.screenshot({path:path.join(root,'reports/cozy/world-crest-picker-390.png')});await crests.getByRole('button',{name:'Brasão 07',exact:true}).click();
+ await royal.getByRole('button',{name:'Escolher brasão do reino',exact:true}).click();const crests=page.getByRole('dialog',{name:'Brasão do reino',exact:true});await crests.getByRole('button',{name:'Brasão 07',exact:true}).waitFor();assert.equal(await crests.getByRole('button',{name:/^Brasão \d{2}$/}).count(),20);await crests.locator('img').evaluateAll(async images=>{await Promise.all(images.map(async img=>{img.loading='eager';await img.decode();}));});assert.equal(await crests.locator('img').evaluateAll(images=>images.filter(img=>!img.complete||img.naturalWidth===0).length),0);await page.screenshot({path:path.join(root,'reports/cozy/world-crest-picker-390.png')});await crests.getByRole('button',{name:'Brasão 07',exact:true}).click();
  await royal.getByRole('button',{name:'Escolher equipamento do slot 1',exact:true}).click();const picker=page.getByRole('dialog',{name:'Escolher item do slot 1'});await picker.getByRole('button',{name:/Livro de Ofícios/}).waitFor();await page.screenshot({path:path.join(root,'reports/cozy/world-equipment-popup.png')});await picker.getByRole('button',{name:/Livro de Ofícios/}).click();
  await royal.getByRole('button',{name:'Escolher equipamento do slot 2',exact:true}).click();const second=page.getByRole('dialog',{name:'Escolher item do slot 2'});assert.ok(await second.getByRole('button',{name:/Livro de Ofícios/}).isDisabled());await second.getByRole('button',{name:'Deixar slot vazio',exact:true}).click();
 
@@ -138,7 +151,7 @@ try{
  await royal.waitFor({state:'hidden'});
  await page.getByRole('dialog',{name:'Como comandar seu reino',exact:true}).getByRole('button',{name:'Fechar ajuda',exact:true}).click();
  await page.getByRole('button',{name:'Perfil do reinado',exact:true}).click();
- const reignProfile=page.getByRole('dialog',{name:'Perfil do reinado',exact:true});
+ const reignProfile=page.getByRole('region',{name:'Perfil do reinado',exact:true});
  await reignProfile.getByRole('img',{name:'Livro de Ofícios',exact:true}).waitFor();
  assert.equal(await reignProfile.getByRole('link',{name:'Voltar ao lobby',exact:true}).getAttribute('href'),'/lobby');
  await page.screenshot({path:path.join(root,'reports/cozy/world-reign-profile-390.png')});
@@ -204,15 +217,15 @@ try{
  assert.equal((await page.request.patch(base+'/api/me/profile',{data:{username:'GlobalKing'}})).status(),200);
  console.log('PASS account nickname propagates to live worlds and king, forged world nickname is ignored, finalized history stays unchanged');
  const started=await page.request.post(imperialEndpoint,{data:{requestId:'start-local-name-test',action:{type:'start_world'}}});assert.equal(started.status(),200);
- await context.addInitScript(id=>{for(const screen of ['crown','cities','city','military'])localStorage.setItem(`kw-screen-help:v1:${screen}:${id}`,'seen');},imperialSave.state.playerId);
+ await context.addInitScript(id=>{for(const screen of ['crown','cities','city','infrastructure','military','council','alliance','reports'])localStorage.setItem(`kw-screen-help:v1:${screen}:${id}`,'seen');},imperialSave.state.playerId);
  await page.goto(base+imperialWorld.href,{waitUntil:'networkidle'});const navigation=page.getByRole('navigation',{name:'Áreas do reino',exact:true});
- await navigation.getByRole('button',{name:'Cidades',exact:true}).click();await page.getByRole('button',{name:'Ver cidade Capital',exact:true}).click();
+ await navigation.getByRole('button',{name:'Infra',exact:true}).click();await page.getByRole('button',{name:'Ver cidade Capital',exact:true}).click();
  await page.getByRole('tab',{name:'Decisões',exact:true}).click();await page.getByRole('button',{name:'Editar cidade',exact:true}).click();await page.getByRole('textbox',{name:'Nome da cidade',exact:true}).fill('Porto da Coroa');
  const renameReply=page.waitForResponse(r=>r.url()===imperialEndpoint&&r.request().method()==='POST');await page.getByRole('button',{name:'Salvar nome',exact:true}).click();assert.equal((await renameReply).status(),200);
  await page.getByRole('heading',{name:'Porto da Coroa',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Dar um nome à cidade',exact:true}).count(),0);
  const citySave=await (await page.request.get(imperialEndpoint)).json(),capital=citySave.state.cities[0];assert.equal(citySave.shared.claims[`${capital.q},${capital.r}`].name,'Porto da Coroa');
  assert.equal((await page.request.post(imperialEndpoint,{data:{requestId:'second-name-rejected',action:{type:'rename_city',cityId:capital.id,name:'Outro nome'}}})).status(),422);
- await page.reload({waitUntil:'networkidle'});await navigation.getByRole('button',{name:'Cidades',exact:true}).click();await page.getByRole('button',{name:'Ver cidade Porto da Coroa',exact:true}).waitFor();
+ await page.reload({waitUntil:'networkidle'});await navigation.getByRole('button',{name:'Infra',exact:true}).click();await page.getByRole('button',{name:'Ver cidade Porto da Coroa',exact:true}).waitFor();
  const clockRecord=(await db.query('select starts_at,status from worlds where slug=$1',[imperialWorld.slug])).rows[0];
  try{
   await db.query("update worlds set starts_at=now()-interval '25 hours',status='running' where slug=$1",[imperialWorld.slug]);
@@ -223,16 +236,18 @@ try{
  }finally{await db.query('update worlds set starts_at=$1,status=$2 where slug=$3',[clockRecord.starts_at,clockRecord.status,imperialWorld.slug]);}
  await page.goto(base+imperialWorld.href,{waitUntil:'networkidle'});
   console.log('PASS city rename through mobile UI: shared map name, once-per-owner lock, server rejection and persisted name after reload');
- await navigation.getByRole('button',{name:'Coroa',exact:true}).click();await page.getByRole('button',{name:'Militar',exact:true}).click();
+ await navigation.getByRole('button',{name:'Militar',exact:true}).click();
  const militia=page.getByRole('article',{name:'Milícia',exact:true});
  await militia.getByRole('button',{name:'Aumentar quantidade de Milícia',exact:true}).click();await militia.getByRole('button',{name:'Recrutar 2 Milícia',exact:true}).waitFor();
  await militia.getByRole('button',{name:'Aumentar quantidade de Milícia',exact:true}).click();await militia.getByRole('button',{name:'Recrutar 3 Milícia',exact:true}).waitFor();
  await militia.getByRole('button',{name:'Diminuir quantidade de Milícia',exact:true}).click();
  const armyBefore=await (await page.request.get(imperialEndpoint)).json();
  let releaseRecruit;
+ let recruitRequests = 0;
  const recruitGate=new Promise(resolve=>{releaseRecruit=resolve;});
  await page.route(imperialEndpoint,async route=>{
   if(route.request().method()!=='POST'||route.request().postDataJSON()?.action?.type!=='recruit')return route.continue();
+  recruitRequests++;
   await recruitGate;
   await route.continue();
  });
@@ -242,7 +257,10 @@ try{
   await recruitButton.click();
   await militia.getByLabel(`${armyBefore.state.army.militia+2} no exército`,{exact:true}).waitFor();
   await page.getByText('Confirmando recrutamento…',{exact:true}).waitFor();
-  assert(await recruitButton.isDisabled());
+  assert.equal(await page.getByRole('status',{name:'Ação confirmada'}).count(),0);
+  await recruitButton.click();
+  assert.equal(recruitRequests,1);
+  assert.equal(await militia.getByLabel(`${armyBefore.state.army.militia+4} no exército`,{exact:true}).count(),0);
   const stillSaved=await (await page.request.get(imperialEndpoint)).json();
   assert.equal(stillSaved.state.army.militia,armyBefore.state.army.militia);
  }finally{releaseRecruit();}
@@ -253,6 +271,8 @@ try{
  const armyAfter=await troops.json();
  assert.equal(armyAfter.state.army.militia-armyBefore.state.army.militia,2);
  assert(Math.abs(armyBefore.state.resources.materials-armyAfter.state.resources.materials-2*armyBefore.computed.troopCosts.militia)<1,'Exact cost allows only real time production during HTTP');
+ await page.getByRole('status',{name:'Ação confirmada'}).getByText(/Recrutamento concluído/).waitFor();
+ assert.equal(recruitRequests,1);
  await page.unroute(imperialEndpoint);
  await page.getByText('Confirmando recrutamento…',{exact:true}).waitFor({state:'hidden'});
 
@@ -268,9 +288,9 @@ try{
   await militia.getByLabel(`${armyAfter.state.army.militia+2} no exército`,{exact:true}).waitFor();
  }finally{rejectRecruit();}
  await militia.getByLabel(`${armyAfter.state.army.militia} no exército`,{exact:true}).waitFor();
- await page.getByText('O lote mudou. Confira as vagas.',{exact:true}).waitFor();
+ await page.getByText('O lote mudou. Confira as vagas. A ação foi desfeita.',{exact:true}).waitFor();
  await page.unroute(imperialEndpoint);
- await page.getByRole('dialog',{name:'Militar',exact:true}).getByRole('button',{name:'Fechar aviso'}).click();
+ await page.locator('[data-toast-overlay]').getByRole('button',{name:'Fechar aviso'}).click();
  console.log('PASS mobile recruitment: immediate estimate while network is held, one confirmed purchase, and rollback on rejection',troops.headers()['server-timing']);
  const prepare=militia.getByRole('button',{name:/^Para a horda: /});
  await prepare.waitFor();const recommended=Number((await prepare.innerText()).split(':')[1].trim().replaceAll('.',''));
@@ -283,7 +303,7 @@ try{
  console.log('PASS military guidance: exact purchasable horde lot, live defense/influence preview, selection does not purchase, and touch layout at 320/390/430');
  await page.getByRole('button',{name:'Ver preparação contra a horda',exact:true}).click();
  const warning=page.getByRole('region',{name:'Aviso de horda',exact:true});await warning.waitFor();
- const warningSurface=await warning.evaluate(el=>getComputedStyle(el.closest('dialog')).backgroundColor);assert.equal(warningSurface,'rgb(28, 27, 28)','Horde warning must retain the dark graphite surface');
+ assert.equal(await warning.evaluate(el=>el.closest('[data-auxiliary-page="defense"]') !== null && el.closest('dialog') === null),true);
  const warningData=await (await page.request.get(imperialEndpoint)).json(),horde=warningData.computed.nextHorde;
  const power=warningData.computed.defensePower+horde.supportPower,gap=Math.max(0,horde.power-power);
  await warning.getByText(String(horde.power),{exact:true}).waitFor();await warning.getByText(String(power),{exact:true}).waitFor();
@@ -342,12 +362,24 @@ try{
  await page.goto(base+imperialWorld.href,{waitUntil:'networkidle'});
  for (const [screen,name,scene] of [
   ['Aliança','Aliança do reino','alianca.jpg'],
-  ['Relatos','Relatos do reino','livro-legado.jpg'],
+  ['Relatos','Relatos do reino',null],
  ]) {
-  await navigation.getByRole('button',{name:screen,exact:true}).click();
+  if(screen==='Aliança'){
+   await navigation.getByRole('button',{name:'Sociedade',exact:true}).click();
+   await page.getByRole('group',{name:'Sociedade',exact:true}).getByRole('button',{name:'Aliança',exact:true}).click();
+  }else{
+   await navigation.getByRole('button',{name:'Reino',exact:true}).click();
+   await page.getByRole('group',{name:'Atalhos do Reino'}).getByRole('button',{name:'Relatos',exact:true}).click();
+  }
   const region=page.getByRole('region',{name,exact:true});
-  const art=region.locator(`header img[src*="${scene}"]`);
-  await art.evaluate(img=>img.decode());
+  if (scene) {
+   assert.equal(await region.locator(`header img[src*="${scene}"]`).count(),0);
+   assert((await region.evaluate(el=>getComputedStyle(el.closest('[data-kw-scene]')).backgroundImage)).includes(scene));
+  } else {
+   await region.getByRole('heading',{name:'Relatos',exact:true}).waitFor();
+   assert.equal(await region.locator('header img').count(),0);
+   await region.getByRole('button',{name:'Marcar todos como lidos',exact:true}).waitFor();
+  }
   const tutorial=page.getByRole('button',{name:'Pular',exact:true});
   if(await tutorial.isVisible())await tutorial.click();
   for(const width of [320,390,430]){
@@ -355,7 +387,7 @@ try{
    assert(await region.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
   await page.setViewportSize({width:390,height:844});
-  await page.screenshot({path:path.join(root,`reports/cozy/${scene.replace('.jpg','')}-screen-390.png`)});
+  await page.screenshot({path:path.join(root,`reports/cozy/${scene?.replace('.jpg','') ?? 'relatos'}-screen-390.png`)});
  }
 
 

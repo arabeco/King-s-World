@@ -144,7 +144,7 @@ export default function LoginPage() {
           type="button"
           disabled={busy}
           onClick={() => handleSocialLogin("google")}
-          className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/18 bg-white/8 px-4 py-3 text-sm font-bold text-slate-50 backdrop-blur-sm transition active:scale-95 disabled:opacity-50 hover:bg-white/12"
+          className="secondary-button auth-provider"
         >
           {socialLoading === "google" ? (
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
@@ -158,7 +158,7 @@ export default function LoginPage() {
           type="button"
           disabled
           title="Em breve — disponível na versão iOS"
-          className="flex w-full items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/4 px-4 py-3 text-sm font-bold text-slate-500 backdrop-blur-sm cursor-not-allowed"
+          className="secondary-button auth-provider"
         >
           <AppleLogo />
           <span>Continuar com Apple</span>
@@ -170,7 +170,7 @@ export default function LoginPage() {
         {/* Divider */}
         <div className="flex items-center gap-3 py-1">
           <div className="h-px flex-1 bg-white/12" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-200">
             ou continue com email
           </span>
           <div className="h-px flex-1 bg-white/12" />
@@ -181,6 +181,7 @@ export default function LoginPage() {
           <input
             type="email"
             placeholder="Email"
+            aria-label="E-mail"
             autoComplete="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -190,6 +191,7 @@ export default function LoginPage() {
           <input
             type="password"
             placeholder="Senha"
+            aria-label="Senha"
             autoComplete="current-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -228,7 +230,7 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-slate-500">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] text-stone-200">
           <a href={LEGAL_LINKS.privacy} target="_blank" rel="noopener noreferrer" className="hover:text-slate-300">
             Privacidade
           </a>

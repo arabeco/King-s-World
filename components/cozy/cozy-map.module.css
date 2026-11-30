@@ -500,7 +500,7 @@
   }
 }
 
-.actionQuote{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px;padding:4px 7px;border:1px solid #c5ad6c66;border-radius:8px;background:#16302633;font-size:11px}.actionQuote>span{display:inline-flex;align-items:center;gap:4px}.combatQuote{display:grid;gap:8px;background:#182e29;border:1px solid #c1a97144;border-radius:10px;padding:12px;font-size:12px}.combatQuote>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.combatQuote strong{color:#e4ce95}.combatQuote small{color:#bfcab5;line-height:1.5}
+.combatQuote{display:grid;gap:8px;background:#182e29;border:1px solid #c1a97144;border-radius:10px;padding:12px;font-size:12px}.combatQuote>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.combatQuote strong{color:#e4ce95}.combatQuote small{color:#bfcab5;line-height:1.5}
 
 /* Known destinations: compact dark panels and touch-sized controls. */
 .destinationSearch {margin: 0 18px 14px;}
@@ -576,13 +576,9 @@
 .toolbar { background: linear-gradient(110deg,#2b3028,#171a18); padding: 3px 9px; border-bottom-color: #b99c6260; }
 .toolbar > div { display:flex; align-items:center; gap:8px; }
 .toolbar > div > span { color:#efdab0; font: 600 16px Georgia,serif; text-transform: capitalize; }
+.toolbar > .mapSeason { flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
+.toolbar > .mapSeason > span { font-size:12px; letter-spacing:0; text-transform:none; }
 
-.mapActionBlock button[data-map-action="primary"]:not(:disabled) .actionQuote {
-  background: #fff1c466;
-  border-color: #69461066;
-  color: inherit;
-  text-shadow: none;
-}
 .blockedAction { opacity: .55; cursor: help; }
 
 .occupationSlots{display:flex;gap:8px;overflow-x:auto;padding:5px 0 10px}.occupationSlots button{flex:0 0 72px;min-height:88px;padding:4px;background:#202122;border:1px solid #756348;border-radius:6px;color:#ead7b5}.occupationSlots button[aria-pressed=true]{border-color:#f0cd77;background:linear-gradient(#5a492d,#252425)}.occupationSlots img{display:block;width:58px;height:58px;object-fit:cover;margin:auto;border-radius:4px}.occupationSlots small{display:block;font-size:11px;padding-top:4px}
@@ -592,3 +588,41 @@
 .compactSheet .sheetHeader{position:sticky;top:0;z-index:2;flex:none;background:#252b27}.compactSheet .sheetBody{flex:1 1 auto}.compactSheet .occupationSlots button{min-height:68px;flex-basis:64px}.compactSheet .occupationSlots img{height:44px;width:44px}.compactSheet .occupationSlots{padding-bottom:4px}.compactSheet .occupationControl{padding:6px 0}.compactSheet [hidden]{display:none!important}
 
 .mapSheetFooter{flex:none;padding:8px 14px 10px;border-top:1px solid #a38b5344;background:#1b211e}.mapSheetFooter>button{width:100%;min-height:46px}.compactSheet .mapActionBlock h4{margin:0 0 4px}
+
+.worldMap .toolbar { background: var(--kw-surface); border-color: var(--kw-line); }
+.worldMap .toolbar > div > span { font-family: var(--kw-heading); letter-spacing: 0; }
+.worldMap .toolbar button { background: transparent; }
+.worldMap .toolbar button:hover { background: var(--kw-surface-raised); }
+
+.compactSheet[open] {
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+.sheet > :global(.kw-modal-pane) { max-height: 100%; }
+.sheet .sheetHeader { background: #2a2320; padding-inline-end: 56px; }
+.compactSheet > :global(.kw-modal-pane) { min-height: 0; }
+.worldMap .toolbar { background: #15231fec; border-color: #b4c5a442; }
+.worldMap .toolbar button { border-color: #b4c5a442; }
+.worldMap .sheet > :global(.kw-modal-pane) {
+  background: #17241fef;
+  border-color: #b4c5a45e;
+}
+.worldMap .sheet .sheetHeader { background: #192822f5; border-color: #b4c5a442; }
+.worldMap .mapSheetFooter { background: #17241ff7; border-color: #b4c5a442; }
+.worldMap [data-map-action="secondary"]:not(:disabled) {
+  background: var(--kw-steel);
+  border: 1px solid var(--kw-steel-edge);
+  color: var(--kw-action-secondary-ink);
+  box-shadow: var(--kw-steel-depth);
+}
+.worldMap [data-map-action="primary"]:not([aria-disabled="true"]) {
+  background: var(--kw-copper);
+  border: 1px solid var(--kw-copper-edge);
+  color: var(--kw-action-ink);
+  box-shadow: var(--kw-copper-depth);
+}
+.worldMap .occupationSlots button[aria-pressed="true"] {
+  background: var(--kw-steel);
+  border-color: var(--kw-copper-edge);
+}

@@ -14,4 +14,161 @@
 .worlds :global(.lobby-selected-world){position:relative;min-height:190px;border:1px solid #c5a56388;border-radius:8px;overflow:hidden;background:linear-gradient(0deg,#0b1114f7 0%,#11191a55 65%,#15171a22),url('/images/capital.jpg') center/cover!important;box-shadow:inset 0 1px #e4c28144,0 9px 24px #0005}
 .worlds :global(.lobby-selected-world strong){color:#ffedc0;text-shadow:0 2px 5px #000}
 .worlds :global(.lobby-selected-world .list-meta){color:#ebddbe;text-shadow:0 1px 4px #000}
-.deleteWorld{min-height:44px;background:none;border:0;color:#c6ad96;font-size:12px;text-decoration:underline;text-underline-offset:4px}.deleteBackdrop{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:#05080bd9}.deleteDialog{width:min(100%,420px);padding:20px;border:1px solid #bd9d6577;border-radius:10px;background:linear-gradient(145deg,#302725,#161a1c);box-shadow:0 20px 60px #000b;color:#f2e0c3}.deleteDialog h2{font:700 23px Georgia;margin:0}.deleteDialog p{font:14px/1.5 system-ui;color:#d7c7b0}.deleteDialog>div{display:flex;gap:10px;margin-top:20px}.deleteDialog>div button{flex:1;min-height:46px}.confirmDelete{border:1px solid #d79586;border-radius:5px;background:linear-gradient(#894b40,#613029);color:#fff0dd;font-weight:700}
+.deleteWorld{min-height:44px;background:none;border:0;color:#c6ad96;font-size:12px;text-decoration:underline;text-underline-offset:4px}.confirmDelete{border:1px solid #d79586;border-radius:5px;background:linear-gradient(#894b40,#613029);color:#fff0dd;font-weight:700}
+
+.page {
+  background: radial-gradient(ellipse at 50% 0%, #52664e55, transparent 58%), var(--kw-surface-deep);
+  color: var(--kw-ink);
+}
+.brand { color: var(--kw-ink); text-shadow: none; }
+.tabs { border-color: var(--kw-line); }
+.tabs button { color: var(--kw-muted); font-family: inherit; }
+.tabs button[aria-pressed="true"] {
+  color: var(--kw-ink);
+  background: #bfce9c12;
+  box-shadow: inset 0 -2px #d5c38b;
+}
+.worlds :global(input), .worlds :global(select) {
+  background: var(--kw-surface-deep);
+  border-color: var(--kw-line);
+  border-radius: 9px;
+  color: var(--kw-ink);
+}
+.worlds :global(.secondary-button) {
+  background: var(--kw-action-secondary);
+  color: var(--kw-ink);
+  border-color: var(--kw-line);
+  border-radius: 9px;
+}
+.worlds :global(.section-card__header h2) {
+  font-family: var(--kw-heading);
+  color: var(--kw-ink);
+}
+.worlds .worldInvitation {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  min-height: 192px;
+  padding: 18px;
+  gap: 7px;
+  background: var(--kw-surface);
+  border: 1px solid var(--kw-line);
+  border-radius: 16px;
+}
+.worldInvitation > strong { font: 700 clamp(24px, 6vw, 36px)/1.06 var(--kw-heading); }
+.worldInvitation :global(.list-meta) { color: #fff0d2; }
+.worldInvitation :global(.primary-button) { margin-top: 6px; padding-inline: 16px; }
+
+.worlds :global(.lobby-card--create) {
+  position: relative;
+  isolation: isolate;
+}
+.worlds :global(.lobby-card--create .section-card__media) {
+  display: block;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 120px;
+  background-size: cover;
+  background-position: 50% 36%;
+  border-radius: 16px;
+  opacity: 1;
+}
+.worlds :global(.lobby-card--create .section-card__media)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(0deg, #141f1bf5, #10181425);
+}
+.worlds :global(.lobby-card--create .section-card__header) {
+  display: flex;
+  align-items: start;
+  justify-content: end;
+  min-height: 120px;
+  padding: 15px 16px;
+}
+.worlds :global(.lobby-card--create .section-card__body) { margin-top: 11px; }
+.worlds :global(.lobby-card--discover) { margin-bottom: 24px; }
+.worldInvitation :global(.primary-button) { gap: 10px; }
+
+.page {
+  background: radial-gradient(ellipse at 50% 0, #65423250, transparent 64%), var(--kw-surface-deep);
+}
+.tabs button[aria-pressed="true"] { background: var(--kw-surface); }
+.worlds .worldInvitation {
+  overflow: hidden;
+  min-height: 0;
+  padding: 0 0 13px;
+}
+.worldInvitation > :not([data-cozy-scene]) { margin-inline: 14px; }
+.worldInvitation > [data-cozy-scene] { flex: none; --kw-scene-ratio: 2.65; }
+.worldInvitation > strong { margin-top: 5px; }
+.worlds :global(.lobby-card--create .section-card__media) {
+  position: relative;
+  inset: auto;
+  height: auto;
+  aspect-ratio: 3.15;
+  filter: none;
+}
+.worlds :global(.lobby-card--create .section-card__media)::after { display: none; }
+.worlds :global(.lobby-card--create .section-card__header) { min-height: 0; padding: 12px 2px 0; }
+
+.worlds .selectedWorld:global(.lobby-selected-world) {
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--kw-line);
+  border-radius: 15px;
+  background: var(--kw-surface) !important;
+  box-shadow: none;
+}
+.worlds .selectedWorld :global(.card-row) { padding: 12px 14px; }
+.worlds .selectedWorld strong, .worlds .selectedWorld :global(.list-meta) { text-shadow: none; }
+
+.page[data-kw-scene] .stage > .brand {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 8px 15px;
+  border-radius: 8px;
+  background: var(--kw-scene-surface);
+}
+.page[data-kw-scene] .worlds {
+  margin-top: clamp(110px, 25dvh, 244px);
+  padding: 13px;
+  border: 1px solid var(--kw-line);
+  border-radius: 14px;
+  background: var(--kw-scene-surface);
+}
+.page[data-kw-scene] .footer {
+  width: fit-content;
+  margin-inline: auto;
+  border: 0;
+  border-radius: 8px;
+  background: var(--kw-scene-surface);
+}
+
+.page[data-kw-scene] .worlds .worldInvitation { padding: 13px 0; }
+.page[data-kw-scene] .stage > nav,
+.page[data-kw-scene] .stage > nav + a {
+  border: 1px solid var(--kw-line);
+  border-radius: 10px;
+  background: var(--kw-scene-surface);
+}
+
+.page:global(.kw-scenic-page) .worlds :global(.primary-button:not(:disabled)) {
+  background: var(--kw-copper);
+  color: #fff2dc;
+  border-color: var(--kw-copper-edge);
+  box-shadow: var(--kw-copper-depth);
+  text-shadow: 0 1px 2px #30110b;
+}
+.page:global(.kw-scenic-page) .worlds :global(.secondary-button:not(:disabled)) {
+  background: var(--kw-steel);
+  color: #f8e9ce;
+  border-color: var(--kw-steel-edge);
+  box-shadow: var(--kw-steel-depth);
+}

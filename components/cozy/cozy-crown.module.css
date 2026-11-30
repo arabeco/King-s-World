@@ -148,7 +148,7 @@
   }
 }
 
-.button:not(:disabled) {background:var(--kw-action-gold);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
+.button:not(:disabled) {background:var(--kw-action-fill);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
 .button:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 1px #fff5cc,0 1px 0 #51300e}
 
 /* Shared dimensions keep each area familiar while its tint identifies it. */
@@ -173,4 +173,6 @@
   border-color: #a79772;
 }
 
-.button:not(:disabled){background:var(--kw-action-gold);color:var(--kw-action-ink);border:1px solid var(--kw-action-border);box-shadow:var(--kw-action-shadow);text-shadow:none;min-height:44px;border-radius:6px;font-weight:700}
+.button:not(:disabled){background:var(--kw-action-fill);color:var(--kw-action-ink);border:1px solid var(--kw-action-border);box-shadow:var(--kw-action-shadow);text-shadow:0 1px 2px #30110b;min-height:44px;border-radius:5px;font-weight:700}
+.quietButton:not(:disabled){background:var(--kw-steel);color:var(--kw-action-secondary-ink);border-color:var(--kw-steel-edge);box-shadow:var(--kw-steel-depth);border-radius:5px}
+.button:focus-visible,.quietButton:focus-visible{outline:2px solid #ffe3aa;outline-offset:2px}

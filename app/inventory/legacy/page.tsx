@@ -25,7 +25,7 @@ export default async function LegacyPage({searchParams}:{searchParams:{before?:s
     p_before_id:before,
   }).catch(()=>null);
 
-  return <main className={page.page}><div className={page.stage}>
+  return <main className={`${page.page} kw-scenic-page`} data-kw-scene="account-legacy"><div className={page.stage}>
     <AccountNavigation active="inventory"/>
     <header className={styles.legacyCover}><h1 className={styles.title}>Legado</h1></header>
     {!history ? <div className={styles.empty} role="status">

@@ -79,7 +79,7 @@ export function LobbyScreen() {
   const { tick } = useLocation();
   const { data, error, retry } = useScreenData<LobbyData>("lobby", "/api/lobby", tick);
   if (!data) return <ScreenMessage onRetry={error ? retry : undefined}>{error ?? "Abrindo seus mundos…"}</ScreenMessage>;
-  return <main className={lobbyStyles.page}><div className={lobbyStyles.stage}>
+  return <main className={`${lobbyStyles.page} kw-scenic-page`} data-kw-scene="lobby"><div className={lobbyStyles.stage}>
     <h1 className={lobbyStyles.brand}>KING’S WORLD</h1>
     <AccountNavigation active="worlds" />
     <LobbyAccountBanner username={data.username} />
@@ -103,7 +103,7 @@ export function ProfileScreen() {
 export function InventoryScreen() {
   const { search } = useLocation();
   const season = new URLSearchParams(search).get("season") ?? undefined;
-  return <main className={pageStyles.page}><div className={pageStyles.stage}>
+  return <main className={`${pageStyles.page} kw-scenic-page`} data-kw-scene="account-inventory"><div className={pageStyles.stage}>
     <AccountNavigation active="inventory" />
     <h1>Inventário</h1>
     <CollectionHub mode="inventory" seasonId={season} />
@@ -111,7 +111,7 @@ export function InventoryScreen() {
 }
 
 export function PremiumScreen() {
-  return <main className={pageStyles.page}>
+  return <main className={`${pageStyles.page} kw-scenic-page`} data-kw-scene="account-shop">
     <AccountNavigation active="shop" />
     <CollectionHub mode="shop" />
     <PremiumPaywallCard />

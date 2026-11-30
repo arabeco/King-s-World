@@ -253,7 +253,8 @@
 .order[data-next] { border-color: #c8af7277; background: radial-gradient(ellipse at top right,#9d8a3620,transparent 80%),#20372d; }
 .nextOrder { display: inline-block; margin-bottom: 12px; font-size: 10px; font-weight: 600; color: #dfc48b; }
 .root .orderHeader h3 { font-size: 17px; }
-.resultLevel { display: flex; align-items: center; gap: 5px; margin: 5px 0; color: #d8cc9c; font-size: 11px; }
+.resultLevel { display: flex; align-items: baseline; gap: 7px; margin: 5px 0; color: #fff0d7; font-size: 13px; }
+.resultLevel small { color: #d9bf8c; font-size: .72rem; }
 .root .order .orderLink { border-top: 1px solid #a7ad762b; margin-top: 12px; padding-top: 10px; }
 .root .restArt { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 95px; margin-bottom: 12px; padding: 14px; }
 .root .restArt h3 { font-size: 16px; text-align: center; margin: 0; }
@@ -268,3 +269,58 @@
 .order[data-next] { background: radial-gradient(ellipse at top right,#aa87431b,transparent 80%),linear-gradient(125deg,#2c2d30,#191b1f); }
 .orderFilters { background: linear-gradient(120deg,#26282c,#15171a); }
 .orderFilters button[aria-pressed=true] { background: linear-gradient(#5e5139,#362d21); }
+
+.resourcePicker {
+  border: 0;
+  border-bottom: 1px solid var(--kw-line);
+  border-radius: 0;
+  padding: 0 0 6px;
+  background: transparent;
+}
+.resourcePicker button { min-height: 78px; }
+.resourcePicker button[aria-selected=true] {
+  background: var(--kw-surface-raised);
+  border-color: var(--kw-line);
+  color: var(--kw-ink);
+}
+.resource {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+}
+.resource .resourceHeader {
+  position: relative;
+  isolation: isolate;
+  color: var(--kw-ink);
+  min-height: 122px;
+  padding: 12px;
+  background: var(--kw-surface);
+  border-radius: 14px;
+}
+.root .resourceHeader strong { font: 700 34px/1.05 var(--kw-heading); }
+.root .resourceHeader > div > span, .root .resourceHeader .source { color: #f5e5c7; }
+.root .resource .orderLink {
+  color: var(--kw-action-ink);
+  border-color: var(--kw-action-border);
+  background: var(--kw-action-fill);
+  box-shadow: var(--kw-action-shadow);
+}
+.root .resource .orderLink:hover { background: var(--kw-action-hover); }
+.root .timeNote { background: var(--kw-surface); }
+
+.resourceOverview {
+  overflow: hidden;
+  border: 1px solid var(--kw-line);
+  border-radius: 14px;
+}
+.resourceOverview .resourceHeader { min-height: 72px; border-radius: 0; }
+
+.resourcePicker button[aria-selected="true"] {
+  border-color: #efcd85a1;
+  background: #3a2c21b8;
+  color: var(--kw-glass-ink);
+}
+.resourceOverview .resourceHeader,
+.root .timeNote { background: var(--kw-glass-reading); }
+.income, .secondaryLink { color: var(--kw-glass-ink); }

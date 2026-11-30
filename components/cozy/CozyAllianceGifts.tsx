@@ -9,8 +9,9 @@ import {isUnreadReport,reportNotice,unreadAllianceGifts} from "@/lib/cozy/notice
 import type {CozyGiftResource} from "@/lib/cozy/types";
 import CozySymbol from "./CozySymbol";
 import {CozyNovelty,VisibleNotice} from "./CozyNovelty";
-import {crownNumber,crownRemaining,type CrownPanelProps} from "./CozyCrownUI";
+import {CrownActionQuote,CrownButton,crownNumber,crownRemaining,type CrownPanelProps} from "./CozyCrownUI";
 import styles from "./cozy-alliance.module.css";
+import craft from "./cozy-craft.module.css";
 
 const resources = Object.keys(ALLIANCE_GIFT_RESOURCES) as CozyGiftResource[];
 const date = new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",timeStyle:"short"});
@@ -75,13 +76,14 @@ export default function CozyAllianceGifts({data,act,locked,now}:CrownPanelProps)
         <fieldset><legend>Pacote</legend><div className={styles.giftOptions}>
           {ALLIANCE_GIFT_PACKS.map(pack=><button key={pack} type="button" disabled={locked} aria-pressed={amount===pack} onClick={()=>setAmount(pack)}>{pack}</button>)}
         </div></fieldset>
-        <div className={styles.giftBalance} aria-live="polite">
-          <span>Seu saldo de {ALLIANCE_GIFT_RESOURCES[resource]}</span>
-          <b>{crownNumber(balance)}{remaining>=0 && ` → ${crownNumber(remaining)}`}</b>
+        {(remaining<0||target?.reason)&&<div className={styles.giftBalance} role="status">
           {remaining<0 && <small>Faltam {crownNumber(-remaining)} para este pacote.</small>}
           {target?.reason && <small>{target.name} · {target.reason}</small>}
-        </div>
-        <button type="submit" className={styles.giftPrimary} disabled={!canSend}>Confirmar envio</button>
+        </div>}
+        <CrownButton type="submit" className={`${styles.giftPrimary} ${craft.action} ${craft.upgradeAction}`}
+          aria-label="Confirmar envio" aria-describedby={`${id}-gift-quote`} disabled={!canSend}>
+          <span>Enviar presente</span><CrownActionQuote id={`${id}-gift-quote`} amount={amount} kind={resource}/>
+        </CrownButton>
         <small>Um presente por aliado por dia de jogo. Entrega imediata no tesouro.</small>
       </form>}
     </>}

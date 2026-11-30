@@ -1,0 +1,26 @@
+[
+  {
+    "id": "sovereigns-initial-a",
+    "names": [
+      "avatar-free-01",
+      "avatar-free-02",
+      "avatar-free-03",
+      "avatar-free-04"
+    ],
+    "selection": "TOP LEFT cell: reference row1 col1 young brown-skinned male with short curls, bronze circlet and cream tunic/brown cloak. TOP RIGHT: reference row1 col2 East Asian queen with dark braid, green dress and emerald crown. BOTTOM LEFT: reference row1 col3 elderly white bearded king with burgundy gold robe and ruby crown. BOTTOM RIGHT: reference row2 col1 dark-skinned curly-haired queen with blue crown and navy gold dress.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-e9a935d6-beff-4214-9710-0e45752ed7d4.png",
+    "prompt": "Create a character sprite sheet with EXACTLY TWO COLUMNS and TWO ROWS, FOUR SEPARATE FULL-LENGTH standing medieval rulers on transparent background. Portrait-oriented overall canvas so each cell is tall enough for full body. The attached image is the IDENTITY AND COSTUME REFERENCE for eight monarchs, not an edit target. Preserve each selected ruler's exact facial identity, age, ethnicity, hairstyle, crown and upper-body outfit. Extend the established outfit naturally to full-length clothing, legs and medieval boots/shoes. TOP LEFT cell: reference row1 col1 young brown-skinned male with short curls, bronze circlet and cream tunic/brown cloak. TOP RIGHT: reference row1 col2 East Asian queen with dark braid, green dress and emerald crown. BOTTOM LEFT: reference row1 col3 elderly white bearded king with burgundy gold robe and ruby crown. BOTTOM RIGHT: reference row2 col1 dark-skinned curly-haired queen with blue crown and navy gold dress. Every character's entire body from highest crown/hair to soles of BOTH feet must be fully visible inside its own equal-sized cell. Keep generous transparent gutter and margin on all four sides of every character, no limbs or fabric crossing cell boundaries. Equal standing height and scale. Calm dignified comfortable standing pose, hands naturally resting or lightly clasped, no action stance. Matching refined painterly game art, same facial rendering as reference, subdued rich cloth, believable folds, restrained gold embroidery. No exaggerated fantasy armor, no giant shoulder pads, no weapons, no throne, no scenery, no pedestal, no framing, no text or labels, no other portraits. All four characters have visible feet. Real transparent background."
+  },
+  {
+    "id": "sovereigns-initial-b",
+    "names": [
+      "avatar-premium-veteran",
+      "avatar-premium-strategist",
+      "avatar-premium-scholar",
+      "avatar-premium-warden"
+    ],
+    "selection": "TOP LEFT cell: reference row2 col2 older olive-skinned veteran with beard, bronze circlet and dark fur mantle. TOP RIGHT: reference row2 col3 dark-skinned queen with braided hair, burgundy gold high-collared outfit and ruby crown. BOTTOM LEFT: reference row3 col1 older female scholar with gray hair, emerald circlet and teal gold robe. BOTTOM RIGHT: reference row3 col2 East Asian male frontier guardian with topknot, short beard, green cloak and bronze circlet.",
+    "source": "C:\\Users\\Afonso\\.codex\\generated_images\\01a1852c-d7bd-76a0-b08a-fbeb12a2a2aa\\exec-00154d73-169f-486e-96e9-62c17235f60d.png",
+    "prompt": "Create a character sprite sheet with EXACTLY TWO COLUMNS and TWO ROWS, FOUR SEPARATE FULL-LENGTH standing medieval rulers on transparent background. Portrait-oriented overall canvas so each cell is tall enough for full body. The attached image is the IDENTITY AND COSTUME REFERENCE for eight monarchs, not an edit target. Preserve each selected ruler's exact facial identity, age, ethnicity, hairstyle, crown and upper-body outfit. Extend the established outfit naturally to full-length clothing, legs and medieval boots/shoes. TOP LEFT cell: reference row2 col2 older olive-skinned veteran with beard, bronze circlet and dark fur mantle. TOP RIGHT: reference row2 col3 dark-skinned queen with braided hair, burgundy gold high-collared outfit and ruby crown. BOTTOM LEFT: reference row3 col1 older female scholar with gray hair, emerald circlet and teal gold robe. BOTTOM RIGHT: reference row3 col2 East Asian male frontier guardian with topknot, short beard, green cloak and bronze circlet. Every character's entire body from highest crown/hair to soles of BOTH feet must be fully visible inside its own equal-sized cell. Keep generous transparent gutter and margin on all four sides of every character, no limbs or fabric crossing cell boundaries. Equal standing height and scale. Calm dignified comfortable standing pose, hands naturally resting or lightly clasped, no action stance. Matching refined painterly game art, same facial rendering as reference, subdued rich cloth, believable folds, restrained gold embroidery. No exaggerated fantasy armor, no giant shoulder pads, no weapons, no throne, no scenery, no pedestal, no framing, no text or labels, no other portraits. All four characters have visible feet. Real transparent background."
+  }
+]

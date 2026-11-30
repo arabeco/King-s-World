@@ -8,6 +8,7 @@ export type UiSettings = {
 };
 
 const STORAGE_KEY = "kw-ui-settings-v1";
+const SETTINGS_EVENT = "kw-ui-settings-changed";
 
 const DEFAULT_SETTINGS: UiSettings = {
   uiSoundEnabled: true,
@@ -16,11 +17,14 @@ const DEFAULT_SETTINGS: UiSettings = {
   silentMode: false,
 };
 
+let sessionSettings: UiSettings | undefined;
+
 export function getUiSettings(): UiSettings {
   if (typeof window === "undefined") return DEFAULT_SETTINGS;
+  if (sessionSettings) return sessionSettings;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
+    if (!raw) return sessionSettings ?? DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
     return {
       uiSoundEnabled: parsed.uiSoundEnabled ?? DEFAULT_SETTINGS.uiSoundEnabled,
@@ -29,12 +33,33 @@ export function getUiSettings(): UiSettings {
       silentMode: parsed.silentMode ?? DEFAULT_SETTINGS.silentMode,
     };
   } catch {
-    return DEFAULT_SETTINGS;
+    return sessionSettings ?? DEFAULT_SETTINGS;
   }
 }
 
 export function setUiSettings(next: UiSettings) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    sessionSettings = undefined;
+  } catch {
+    sessionSettings = next;
+  }
+  window.dispatchEvent(new Event(SETTINGS_EVENT));
+}
+
+export function subscribeUiSettings(onChange: () => void) {
+  const storageChanged = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      sessionSettings = undefined;
+      onChange();
+    }
+  };
+  window.addEventListener("storage", storageChanged);
+  window.addEventListener(SETTINGS_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", storageChanged);
+    window.removeEventListener(SETTINGS_EVENT, onChange);
+  };
 }
 

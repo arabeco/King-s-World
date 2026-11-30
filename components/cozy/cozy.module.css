@@ -2773,14 +2773,14 @@
 
 /* Ações principais têm um único acabamento reconhecível no jogo. */
 .button:not(:disabled), .companion .button:not(:disabled) {
-  background: var(--kw-action-gold);
+  background: var(--kw-action-fill);
   border: 1px solid var(--kw-action-border);
   color: var(--kw-action-ink);
   font-weight: 750;
   text-shadow: none;
   box-shadow: var(--kw-action-shadow);
 }
-.button:hover:not(:disabled), .companion .button:hover:not(:disabled) {background:var(--kw-action-gold);filter:brightness(1.08)}
+.button:hover:not(:disabled), .companion .button:hover:not(:disabled) {background:var(--kw-action-fill);filter:brightness(1.08)}
 .button:active:not(:disabled) {transform:translateY(2px);box-shadow:inset 0 1px #fff5cc,0 1px 0 #51300e}
 
 .secondaryButton:not(:disabled), .companion .secondaryButton:not(:disabled) {

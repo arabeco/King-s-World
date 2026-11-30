@@ -69,4 +69,4 @@
 .insignia{background:linear-gradient(140deg,#28372b,#111f19);border-color:#92734777}.insigniaUnlocked{background:linear-gradient(135deg,#665026,#273524);border-color:#d5af65}
 .royal button:focus-visible,.body input:focus-visible{outline:2px solid #ffe3a0;outline-offset:2px}
 
-.confirm:not(:disabled){background:var(--kw-action-gold);border-color:var(--kw-action-border);color:var(--kw-action-ink);box-shadow:var(--kw-action-shadow)}
+.confirm:not(:disabled){background:var(--kw-action-fill);border-color:var(--kw-action-border);color:var(--kw-action-ink);box-shadow:var(--kw-action-shadow)}

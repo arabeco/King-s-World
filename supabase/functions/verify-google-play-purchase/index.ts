@@ -39,6 +39,7 @@ const ALLOWED_ORIGINS = [
   "https://king-s-world-three.vercel.app",
   "capacitor://localhost",
   "ionic://localhost",
+  "https://localhost",
   "http://localhost",
   "http://localhost:3000",
 ];

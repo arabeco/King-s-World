@@ -9,6 +9,7 @@ import {bindWorldBalance} from '@/lib/cozy/progression';
 import {settleWorld} from '@/lib/cozy/settlement';
 import {sanctuaryAt} from '@/lib/cozy/landmarks';
 import {ALLIANCE_GIFT_RECEIVE_LIMIT,allianceGiftUsage,canReceiveAllianceGift} from '@/lib/cozy/alliance-gifts';
+import {visibleAllianceTrades} from './alliance-trades';
 
 import { createHash } from "node:crypto";
 import type { AppUserRecord } from "@/lib/app-user";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/supabase-rest";
 import {
   applyCozyAction,
+  applyAllianceTrade,
   CozyRuleError,
   createCozyShared,
   createCozyState,
@@ -45,6 +47,7 @@ type WorldRow = {
   combat_mode?:"cozy"|"competitive";
   founding_onboarding?: boolean;
   persistent_cozy?: boolean;
+  city_buildings?: boolean;
   influence_version: 1|2;
   status: CozyWorld["status"];
   season_mode: string;
@@ -156,6 +159,8 @@ function toWorld(row: WorldRow): CozyWorld {
     combatMode:row.combat_mode==='competitive'?'competitive':'cozy',
     ...(row.founding_onboarding && row.combat_mode !== "competitive" && row.economy_version === 3 && row.influence_version === 2
       ? { foundingOnboarding: true as const, ...(row.persistent_cozy ? { persistent: true as const } : {}) } : {}),
+    ...(row.city_buildings && row.economy_version === 3 && row.influence_version === 2
+      ? { cityBuildings: true as const } : {}),
     name: row.name,
     mode: row.season_mode === "express" ? "express" : "classic",
     speedMultiplier: row.season_mode==='express'?(row.economy_version===2?1:row.economy_version===3?4:row.speed_multiplier===2?2:4):1,
@@ -494,13 +499,23 @@ export async function getCozyPayload(
         (command.action.type === "decree" && command.action.decreeId === actorState.state.firstAudience?.id)
       ))
     );
-    if (command?.action.type === "alliance_gift" && !finalize) {
-      const {recipientId} = command.action;
-      const recipient = players.find(player=>player.playerId===recipientId);
+    if (!finalize && (command?.action.type==="alliance_gift" || command?.action.type==="alliance_trade_offer" ||
+        command?.action.type==="alliance_trade_respond")) {
+      const action=command.action;
       try {
-        if (!recipient || !members.some(member=>member.id===recipientId && member.status==="alive"))
-          throw new CozyHttpError("Este reino não pode receber presentes.",422,"GIFT_RECIPIENT_UNAVAILABLE");
-        transferAllianceGift(actorState.state,recipient.state,shared,world,command.action,now);
+        const trade=action.type==="alliance_trade_respond"
+          ? visibleAllianceTrades(shared,actor.id).find(entry=>entry.id===action.tradeId) : undefined;
+        const otherId=action.type==="alliance_trade_respond"
+          ? trade?.senderId===actor.id ? trade.recipientId : trade?.senderId
+          : action.recipientId;
+        const other=players.find(player=>player.playerId===otherId);
+        if(!other||!members.some(member=>member.id===otherId&&member.status==="alive")){
+          if(action.type==="alliance_gift")
+            throw new CozyHttpError("Este reino não pode receber presentes.",422,"GIFT_RECIPIENT_UNAVAILABLE");
+          throw new CozyRuleError("Este reino ou proposta de troca não está disponível.");
+        }
+        if(action.type==="alliance_gift")transferAllianceGift(actorState.state,other.state,shared,world,action,now);
+        else applyAllianceTrade(actorState.state,other.state,shared,world,action,now);
       } catch (error) {
         // A retry can read the new quota after another copy has already delivered the gift.
         if ((error instanceof CozyRuleError || error instanceof CozyHttpError) &&
@@ -549,6 +564,13 @@ export async function getCozyPayload(
           const [attributes]=await supabaseSelect<{administration:number;command:number;exploration:number}>("kw_royal_attributes",query("administration,command,exploration",{user_id:`eq.${user.id}`}));
           next.state.king.attributes=attributes??{administration:5,command:5,exploration:5};
         }
+      }
+      const crestReward=command.action.type==="book_chapter_reward"&&command.action.chapter==="growth"
+        ? "crest-book-harvest"
+        : command.action.type==="portal"&&next.state.portalPath ? `crest-rite-${next.state.portalPath}` : null;
+      if(crestReward){
+        const [reward]=await supabaseSelect<{product_id:string}>("kw_collection_catalog",query("product_id",{product_id:`eq.${crestReward}`}));
+        if(!reward)throw new CozyHttpError("O brasão desta recompensa ainda não está disponível.",409,"REWARD_CREST_UNAVAILABLE");
       }
       actorState.state = next.state;
       shared = next.shared;
@@ -617,11 +639,12 @@ export async function getCozyPayload(
           })),
       } : undefined;
     const tiles=getCozyTiles(actorState.state,shared,world);
+    const {allianceTrades:pendingTrades,...publicShared}=shared;
     recordTiming?.("world-view",performance.now()-viewStarted);
     return {
       world,
       state: actorState.state,
-      shared,
+      shared:publicShared,
       computed,
       tiles,
       players: players
@@ -642,6 +665,7 @@ export async function getCozyPayload(
         ),
       account: account.account,
       allianceGifts,
+      ...(pendingTrades ? {allianceTrades:visibleAllianceTrades(shared,actor.id)} : {}),
       revision,
       serverNow: now,
       canStart:

@@ -8,6 +8,7 @@ import { NativeAuthDebug } from "@/components/native-auth-debug";
 import { PressHaptics } from "@/components/press-haptics";
 import { UiToastHost } from "@/components/ui-toast-host";
 import { getSupabaseBrowserClient } from "@/lib/supabase-browser";
+import { isNativeApp } from "@/lib/native-auth";
 
 import { hasSession } from "./api-bridge";
 import { appRouter, useLocation } from "./router";
@@ -40,6 +41,36 @@ function knownScreen(pathname: string) {
 export function App() {
   const { pathname, search, tick } = useLocation();
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    let disposed = false;
+    let remove: (() => Promise<void>) | undefined;
+    void import("@capacitor/app").then(async ({ App: NativeApp }) => {
+      if (disposed) return;
+      const listener = await NativeApp.addListener("backButton", ({ canGoBack }) => {
+        const activeDialog = document.activeElement?.closest<HTMLDialogElement>("dialog[open]");
+        const dialogs = document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+        const dialog = activeDialog ?? dialogs[dialogs.length - 1];
+        if (dialog) {
+          if (dialog.dispatchEvent(new Event("cancel", { cancelable: true }))) dialog.close();
+          return;
+        }
+        const inlineBack = [...document.querySelectorAll<HTMLButtonElement>("[data-kw-inline-back]")].reverse()
+          .find(button => !button.disabled && button.getClientRects().length > 0);
+        if (inlineBack) {
+          inlineBack.click();
+        } else if (window.dispatchEvent(new Event("kw-android-back", { cancelable: true }))) {
+          if (canGoBack) appRouter.back();
+          else if (location.pathname !== "/lobby" && !isAuthScreen(location.pathname)) appRouter.replace("/lobby");
+          else void NativeApp.exitApp();
+        }
+      });
+      if (disposed) await listener.remove();
+      else remove = () => listener.remove();
+    });
+    return () => { disposed = true; void remove?.(); };
+  }, []);
 
   useEffect(() => {
     let active = true;

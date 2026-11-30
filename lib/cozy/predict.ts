@@ -18,7 +18,8 @@ function needsServer(type: string): boolean {
 export function predictCozyPayload(base: CozyPayload, action: CozyAction | { type: "start_world" }, now: number): CozyPayload | null {
   if (needsServer(action.type) || base.computed.readOnly || !base.computed.started || base.state.founding) return null;
   try {
-    const { state, shared } = applyCozyAction(structuredClone(base.state), structuredClone(base.shared), base.world,
+    // The shared engine clones both snapshots before settling or applying the action.
+    const { state, shared } = applyCozyAction(base.state, base.shared, base.world,
       structuredClone(action) as CozyAction, now);
     const computed = getCozyComputed(state, shared, base.world, now);
     if (base.computed.playerThreats) computed.playerThreats = base.computed.playerThreats;

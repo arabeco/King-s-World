@@ -1,0 +1,32 @@
+const FORGE_MESSAGES = {
+  "pt-BR": {
+    screen: "Forja de Ferro", capital: "Capital", factory: "Fábrica", back: "Voltar",
+    currentLevel: "Nível", upgradeTo: "Evoluir - {value}", improvement: "Atributos atuais e próximo nível", production: "Produção por dia",
+    influence: "Influência", upgrade: "Evoluir", loading: "Carregando", done: "Melhoria aplicada.",
+    insufficient: "Materiais insuficientes.", complete: "Nível máximo atingido.",
+    materials: "Custo em materiais", time: "Tempo de obra", minutes: "{value} min", preview: "Controles da prévia",
+    language: "Idioma", balance: "Materiais no tesouro", buttonState: "Estado do botão",
+    live: "Interativo", normal: "Normal", pressed: "Pressionado", disabled: "Desabilitado",
+    reset: "Restaurar exemplo", exit: "O botão Voltar encerra a prévia da obra.",
+  },
+  en: {
+    screen: "Iron Forge", capital: "Capital", factory: "Workshop", back: "Back",
+    currentLevel: "Level", upgradeTo: "Upgrade - {value}", improvement: "Current and next-level attributes", production: "Daily production",
+    influence: "Influence", upgrade: "Upgrade", loading: "Loading", done: "Upgrade applied.",
+    insufficient: "Not enough materials.", complete: "Maximum level reached.",
+    materials: "Cost in materials", time: "Construction time", minutes: "{value} min", preview: "Preview controls",
+    language: "Language", balance: "Materials in reserve", buttonState: "Button state",
+    live: "Interactive", normal: "Normal", pressed: "Pressed", disabled: "Disabled",
+    reset: "Reset example", exit: "The Back button closes the upgrade preview.",
+  },
+  es: {
+    screen: "Forja de Hierro", capital: "Capital", factory: "Fábrica", back: "Volver",
+    currentLevel: "Nivel", upgradeTo: "Mejorar - {value}", improvement: "Atributos actuales y del próximo nivel", production: "Producción por día",
+    influence: "Influencia", upgrade: "Mejorar", loading: "Cargando", done: "Mejora aplicada.",
+    insufficient: "Materiales insuficientes.", complete: "Nivel máximo alcanzado.",
+    materials: "Costo en materiales", time: "Tiempo de obra", minutes: "{value} min", preview: "Controles de la vista previa",
+    language: "Idioma", balance: "Materiales en el tesoro", buttonState: "Estado del botón",
+    live: "Interactivo", normal: "Normal", pressed: "Pulsado", disabled: "Deshabilitado",
+    reset: "Restaurar ejemplo", exit: "El botón Volver cierra la vista previa de la mejora.",
+  },
+};

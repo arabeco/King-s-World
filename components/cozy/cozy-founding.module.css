@@ -81,6 +81,26 @@
   white-space: nowrap;
 }
 
+.sector {
+  display: grid;
+  gap: .4rem;
+  font-weight: 650;
+}
+
+.sector select {
+  min-height: 44px;
+  border: 1px solid #80693f;
+  border-radius: .5rem;
+  padding: .45rem .65rem;
+  color: #f5e7cb;
+  background: #292821;
+}
+
+.sector small {
+  color: #d3c3a3;
+  font-weight: 400;
+}
+
 .compactChoices {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -181,3 +201,60 @@
   border: 1px solid #78674c;
   border-radius: .3rem;
 }
+
+.page {
+  color: var(--kw-ink);
+  background: radial-gradient(ellipse at top, #354c3d, transparent 24rem), var(--kw-surface-deep);
+}
+.header { border-color: var(--kw-line); }
+.foundingScene {
+  position: relative;
+  isolation: isolate;
+  align-items: end;
+  min-height: 96px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--kw-surface);
+}
+.foundingScene h1 { font-size: clamp(23px, 6vw, 34px); }
+.content :is(.choices, .compactChoices) button[aria-pressed="true"] {
+  border-color: #b4c59a;
+  background: var(--kw-surface-raised);
+  box-shadow: none;
+}
+.sector select, .foundation input {
+  background: var(--kw-surface-raised);
+  color: var(--kw-ink);
+  border-color: var(--kw-line);
+  border-radius: 9px;
+  font-size: 16px;
+}
+.sector small, .site small { color: var(--kw-muted); }
+.map {
+  height: clamp(12rem, 31dvh, 25rem);
+  border-radius: 14px;
+  border: 1px solid var(--kw-line);
+}
+
+.page { background: var(--kw-surface-deep); }
+.foundingScene {
+  --kw-scene-ratio: 4.1;
+  overflow: hidden;
+  padding: 0;
+  min-height: 0;
+  border: 1px solid var(--kw-line);
+}
+.foundingScene .step { padding: 9px 12px; align-items: center; }
+.content :is(.choices, .compactChoices) button[aria-pressed="true"] { border-color: #debc81; }
+
+.page[data-kw-scene] .header { background: var(--kw-scene-surface); }
+.page[data-kw-scene] .content {
+  margin: clamp(84px, 21dvh, 220px) 10px 12px;
+  padding: 10px;
+  border: 1px solid var(--kw-line);
+  border-radius: 14px;
+  background: var(--kw-scene-surface);
+}
+.page[data-kw-scene="founding"] .content { margin-top: clamp(62px, 9dvh, 132px); }
+.page[data-kw-scene] .foundingScene { background: transparent; border: 0; }
+.page[data-kw-scene] .foundingScene .step { padding: 2px 0; }

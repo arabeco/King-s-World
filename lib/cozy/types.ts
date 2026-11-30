@@ -1,4 +1,7 @@
 import type {CityDecision,CityLifeView} from "./city-life";
+import type {CozyRoyalOrder} from "./royal-orders";
+import type {KingdomBookState,kingdomBookProgress} from "./kingdom-book";
+import type {PortalRiteChoice,PortalRitePath,PortalRiteState} from "./portal-rites";
 import type {progressionBreakdown} from './progression';
 import type {CozyAscensionConfirmation} from "./ascension-preview";
 import type {AscensionProof} from "./ascension-rite";
@@ -15,6 +18,7 @@ export type CozyWorld = {
   combatMode?:"cozy"|"competitive";
   foundingOnboarding?: true;
   persistent?: true;
+  cityBuildings?: true;
 };
 export type CozyCoord = { q: number; r: number };
 export type CozySector =
@@ -42,6 +46,16 @@ export type CozyResources = {
   supplies: number;
 };
 export type CozyGiftResource = "materials" | "supplies";
+export type CozyAllianceTrade = {
+  id: string;
+  allianceId: string;
+  senderId: string;
+  recipientId: string;
+  offer: CozyGiftResource;
+  offerAmount: number;
+  requestAmount: number;
+  expiresAt: number;
+};
 export type CozyAllianceGift = {
   direction: "sent" | "received";
   resource: CozyGiftResource;
@@ -62,11 +76,13 @@ export type CozyCity = CozyCoord & {
   id: string;
   name: string;
   capital: boolean;
+  cityBuildings?: true;
   sectors: Record<CozySector, number>;
   heroId: string | null;
   wonder: boolean;
   integrity?:number;
-  life?: {contentment:number;lastDecisionDay:number|null;lastSocialDay?:number;unrestDays?:number;hordeDamage?:number;productionEffect?:{bonus:number;endsAt:number}};
+  pvpTruceUntil?:number;
+  life?: {contentment:number;loyalty?:number;lastDecisionDay:number|null;lastSocialDay?:number;unrestDays?:number;hordeDamage?:number;productionEffect?:{bonus:number;endsAt:number};royalOrders?:Partial<Record<CozyRoyalOrder,number>>};
 };
 export type CozyHero = {
   id: string;
@@ -105,12 +121,14 @@ export type CozyOrder = {
   collectResource?: "gold" | "materials";
   tradeRoute?: true;
   riteExpedition?: true;
-  miniMission?: {title:string;enemy:string;enemyPower:number;reward:CozyResources};
+  miniMission?: {title:string;enemy:string;enemyPower:number;reward:CozyResources;successPercent?:number;counselorId?:string;cityId?:string};
   collectAmount?: number;
 };
 export type CozyReport = {
+  portalRite?: {path:PortalRitePath;attempt:number};
   id: string;
   miniMission?: {title:string;won:boolean};
+  cityDecision?: {id:string;optionId:string;succeeded:boolean};
   at: number;
   kind:
     | "welcome"
@@ -128,7 +146,7 @@ export type CozyReport = {
   positive: boolean;
   allianceGift?: CozyAllianceGift;
   completedWork?: {cityId:string;cityName:string};
-  decisionAuthor?: { kind: "counselor"; id: string } | { kind: "hero"; name: string; role: CozyHeroRole };
+  decisionAuthor?: { kind: "counselor"; id: string } | { kind: "hero"; name: string; role: CozyHeroRole } | { kind: "ruler"; name: string };
   location?: CozyCoord;
   battle?: {
     city: CozyCoord & {name:string};
@@ -161,6 +179,7 @@ export type CozyDecree = {
 export type CozyProgression = {
   version: 2;
   mobileReviewRules?: true;
+  fullAreaScoring?: true;
   balance?: {unifiedRules?:true;militaryDivisor:number; militaryVictoryMax?:number; councilExpansionDamping:boolean; expressEconomy?:boolean;materialsProductionMultiplier?:number;suppliesProductionMultiplier?:number;plannedCapacity?:number;infrastructureRanked?:boolean;infrastructureWeights?:number[];constructionGrowth?:number;councilMeaningfulDecrees?:boolean;councilContinuity?:boolean;councilMerit?:{decree:number;local:number;stable:number};councilSourceCaps?:{decree:number;local:number;stable:number}};
   capitalId: string;
   capitalLevels: Record<CozySector,number>;
@@ -183,6 +202,9 @@ export type CozyState = {
   peakInfluence?: number;
   pendingDefenseDay?: number;
   lastMiniMissionCycle?: number;
+  missionWins?: number;
+  cityCelebrations?: { festivalDay?: number; fairDay?: number; sameDay?: true };
+  kingdomBook?: KingdomBookState;
   nextTradeAt?: number;
   knownTerritories?:string[];
   scoutedCells?:string[];
@@ -213,6 +235,8 @@ export type CozyState = {
   raided: Record<string, number>;
   orders: CozyOrder[];
   reports: CozyReport[];
+  councilRescues?: {id:string;title:string;location:CozyCoord;gold:number;
+    reaction?: {cityName:string;availableAt:number}}[];
   readAt: number;
   quests: string[];
   decreesSigned: number[];
@@ -224,6 +248,8 @@ export type CozyState = {
   allianceBenefits?: {projectId:string;allianceId:string;kind:CozyAllianceProjectKind;from:number;until:number}[];
   cooperation: number;
   portalCrossedAt: number | null;
+  portalRite?: PortalRiteState;
+  portalPath?: PortalRitePath;
   finalizedAt: number | null;
   ascension?: CozyAscensionConfirmation;
   ascensionProofs?: Partial<Record<AscensionProof,number>>;
@@ -279,6 +305,7 @@ export type CozySupport = {
   allianceId: string;
   requesterId: string;
   waveDay: number;
+  missionId?: string;
   arrivesAt: number;
   requestedAt: number;
   supporterId: string | null;
@@ -287,6 +314,7 @@ export type CozySupport = {
   resolvedAt?:number;
 };
 export type CozyShared = {
+  allianceTrades?: CozyAllianceTrade[];
   depletedAreas?: Record<string, number>;
   npcResistance?:Record<string,{initial:number;remaining:number;at:number}>;
   realmCrests?:Record<string,{id:string;finish:'plain'|'imperial'}>;
@@ -315,6 +343,8 @@ export type CozyTileKind =
   | "portal"
   | "city";
 export type CozyTile = CozyCoord & {
+  foundingSector?: import("./founding-sectors").FoundingSector;
+  foundingSuggested?: boolean;
   reservedSlot?: boolean;
   id: string;
   kind: CozyTileKind;
@@ -375,6 +405,7 @@ export type CozyComputed = {
   armyCapacity: number;
   productionPerDay: CozyResources;
   cityLife: Record<string,CityLifeView>;
+  kingdomBook?: ReturnType<typeof kingdomBookProgress>;
   nextHorde: {
     day: number;
     arrivesAt: number;
@@ -403,26 +434,33 @@ export type CozyComputed = {
   }[];
 };
 export type CozyAction =
+  | {type:"counselor_reconcile";counselorId:string}
+  | {type:"portal_rite_start";path:PortalRitePath}
+  | {type:"portal_rite_choose";attempt:number;step:number;choice:PortalRiteChoice}
   | {type:'mini_mission'; id:string; accept:boolean}
   | {type:"rite_provisions"}
   | {type:"rite_expedition"}
   | {type:"rite_council";choice:"welcome"|"repair"}
   | {type:"ascend";confirmation:CozyAscensionConfirmation}
   | { type: "trade_route"; trips?:1|2|3 }
-  | { type: "found_capital"; q: number; r: number; name: string; heroId: string }
+  | { type: "found_capital"; q: number; r: number; name: string; heroId?: string }
   | {type:"attack_player";q:number;r:number;conquest?:boolean;heroId?:string}
   | {type:"capital_choose";cityId:string}
   | {type:'plan_upgrade';cityId:string;sector:CozySector;steps?:1|2|3|4;expectedLevel?:number}
   | {type:'plan_city_works';cityId:string;works:{sector:CozySector;level:number}[]}
-  | {type:'plan_research';research:CozyResearch;steps?:1|2|3|4}
+  | {type:'plan_research';research:CozyResearch;steps?:1|2|3|4;expectedLevel?:number}
   | {type:'cancel_plan';orderId:string}
   | {type:"king_choose";profileId:string;nickname:string;equipment?:string[];kingId?:string;statRevision?:number;crestId?:string;crestFinish?:'plain'|'imperial'}
   | {type:"city_decision";cityId:string;decisionId:string;optionId:string}
+  | {type:"city_royal_order";cityId:string;order:CozyRoyalOrder}
+  | {type:"book_founder_reward";role:CozyHeroRole}
+  | {type:"book_goal_reward";goalId:string}
+  | {type:"book_chapter_reward";chapter:"growth"|"glory"}
   | { type: "upgrade"; cityId: string; sector: CozySector; expectedLevel?: number }
   | { type: "recruit"; troop: CozyTroop; amount: number | "max" }
   | { type: "hire"; role: CozyHeroRole }
   | { type: "assign"; heroId: string; cityId: string | null }
-  | { type: "research"; research: CozyResearch }
+  | { type: "research"; research: CozyResearch; expectedLevel?:number }
   | { type: "counselor"; slot: 0 | 1; counselorId: string }
   | { type: "decree"; decreeId: string; optionId: string }
   | { type: "explore"; q: number; r: number; queue?:true }
@@ -446,7 +484,7 @@ export type CozyAction =
   | {type:"sanctuary_pact_defend";pactId:string;waveDay:number}
   | { type: "quest"; questId: string }
   | { type: "area_annex"; q: number; r: number }
-  | { type: "portal" }
+  | { type: "portal"; rite?: true }
   | { type: "alliance_create"; name: string }
   | { type: "alliance_join"; allianceId: string }
   | { type: "alliance_leave" }
@@ -458,9 +496,12 @@ export type CozyAction =
   | {type:"alliance_project_start";kind:CozyAllianceProjectKind}
   | {type:"alliance_project_contribute";projectId:string;resource:keyof CozyResources;amount:50|100|"max"}
   | {type:"alliance_gift";allianceId:string;recipientId:string;day:number;resource:CozyGiftResource;amount:number}
+  | {type:"alliance_trade_offer";allianceId:string;recipientId:string;offer:CozyGiftResource;offerAmount:number;requestAmount:number}
+  | {type:"alliance_trade_respond";tradeId:string;accept:boolean}
   | { type: "support_request" }
   | { type: "support_send"; requestId: string }
   | { type: "read_reports" }
+  | { type: "council_claim_rescue"; id: string }
   | { type: "notice_seen"; id: string }
   | { type: "city_class"; cityId:string; cityClass:import("../cities").CityClass }
   | { type: "rename_city"; cityId: string; name: string };
@@ -489,6 +530,7 @@ export type CozyPayload = {
   players: CozyPlayerSummary[];
   account: CozyAccount;
   allianceGifts?: CozyAllianceGiftAvailability;
+  allianceTrades?: CozyAllianceTrade[];
   revision: number;
   serverNow: number;
 };

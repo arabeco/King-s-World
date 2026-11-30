@@ -2,6 +2,8 @@ import {resolvePlayerAttacks} from './player-combat';
 import {nextSanctuaryRaidAt,resolveSanctuaryRaids} from './sanctuary-raids';
 import {nextCityDayAt,nextHorde,influence,settleCozyState} from './engine';
 import type {CozyState,CozyShared,CozyWorld} from './types';
+import {usesPortalRites} from './portal-rites';
+import {pruneAllianceTrades} from './alliance-trades';
 /** Settle shared events in arrival order across every player, not request order. */
 export function settleWorld(
   players: {playerId:string;state:CozyState;influence:number}[],
@@ -21,6 +23,9 @@ export function settleWorld(
     for (let iteration = 0; iteration < limit; iteration += 1) {
       let boundary = nextSanctuaryRaidAt(shared,now);
       for (const player of sorted) {
+        const rite=player.state.portalRite;
+        if(usesPortalRites(world)&&rite?.status==="waiting"&&rite.readyAt>player.state.settledAt&&rite.readyAt<=now)
+          boundary=Math.min(boundary,rite.readyAt);
         for (const order of player.state.orders) {
           if (
             order.arrivesAt > player.state.settledAt &&
@@ -76,6 +81,7 @@ export function settleWorld(
     shared = next.shared;
     player.influence = influence(player.state).total;
   }
+  pruneAllianceTrades(shared,sorted.map(player=>player.state),now);
   return shared;
 }
 

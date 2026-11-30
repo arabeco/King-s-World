@@ -8,6 +8,9 @@ import {areaAllied} from './areas';
 import {TROOPS} from './catalog';
 import type {CozyState,CozyShared,CozyWorld,CozyResources,CozyReport} from './types';
 type Player={playerId:string;state:CozyState;influence:number};
+const TRUCE_HOURS=24;
+const RAID_CONTENTMENT_LOSS=8;
+const RAID_CONTENTMENT_FLOOR=35;
 function report(state:CozyState,at:number,title:string,body:string,positive=false,battle?:CozyReport['battle']){
  state.sequence++;state.reports.unshift({id:`${state.playerId}:report:${state.sequence}`,at,kind:'combat',title,body,positive,...(battle?{battle}:{})});state.reports=state.reports.slice(0,80);
 }
@@ -31,6 +34,11 @@ export function resolvePlayerAttacks(players:Player[],inputShared:CozyShared,wor
   if(world.combatMode!=='competitive'||actor.state.defeat||!target||target.state.defeat||!city||shared.claims[id]?.playerId!==target.playerId||shared.claims[id]?.cityId!==city.id||areaAllied(shared,actor.playerId,target.playerId)){
    report(actor.state,at,'Investida encerrada sem combate','O alvo mudou, ficou aliado ou não pode mais combater. Não houve novas perdas; as tropas estão retornando e os suprimentos do envio já foram utilizados.');returning();continue;
   }
+  if(world.persistent&&at<(city.pvpTruceUntil??0)){
+   report(actor.state,at,'Investida encerrada durante a trégua',`${city.name} ainda está em trégua. As tropas voltam sem combate. Os suprimentos do envio já foram utilizados.`);
+   returning();
+   continue;
+  }
   const a=getCozyComputed(actor.state,shared,world,at),d=getCozyComputed(target.state,shared,world,at);
   if(a.readOnly||d.readOnly){report(actor.state,at,'Investida encerrada sem combate','A temporada ou o império não permite mais o confronto.');returning();continue;}
   const power=a.playerAttackPower,defense=d.defensePower;
@@ -42,9 +50,19 @@ export function resolvePlayerAttacks(players:Player[],inputShared:CozyShared,wor
   const before=city.integrity??100,infraBefore=d.influence.infrastructure;
   const buildings=result.attackWins?damageCityBuildings(target.state,city,defense,power):[];
   if(result.attackWins)city.integrity=Math.max(0,before-25);
+  let moraleNote='';
+  if(world.persistent&&result.attackWins){
+   city.pvpTruceUntil=at+TRUCE_HOURS*3_600_000;
+   city.life??={contentment:target.state.satisfaction,lastDecisionDay:null};
+   const trust=city.life.contentment;
+   city.life.contentment-=Math.min(RAID_CONTENTMENT_LOSS,Math.max(0,trust-RAID_CONTENTMENT_FLOOR));
+   const change=trust-city.life.contentment;
+   moraleNote=`${change?` Satisfação: −${change} pontos.`:''} Cidade em trégua por ${TRUCE_HOURS} horas.`;
+  }
   let conquered=false,replacement:string|null=null,eliminated=false;
+  const lastCityProtected=world.persistent&&target.state.cities.length===1;
   const hero=actor.state.heroes.find(h=>h.id===order.heroId&&h.cityId===null);
-  if(result.attackWins&&city.integrity===0&&order.conquest&&result.occupationMargin&&hero&&actor.state.cities.length<10&&!actor.state.orders.some(o=>o.heroId===hero.id)){
+  if(!lastCityProtected&&result.attackWins&&city.integrity===0&&order.conquest&&result.occupationMargin&&hero&&actor.state.cities.length<10&&!actor.state.orders.some(o=>o.heroId===hero.id)){
    const moved=conquerPlayerCity({attacker:actor.state,defender:target.state,shared,world,cityId:city.id,heroId:hero.id,at,attackPower:power,defensePower:defense});
    actor.state=moved.attacker;target.state=moved.defender;shared=moved.shared;conquered=true;replacement=moved.replacementCapitalId;eliminated=moved.eliminated;
    const occupied=actor.state.cities.find(c=>c.id===city.id)!;if(occupied.life)occupied.life.lastSocialDay=getCozyDay(world,at);
@@ -57,8 +75,11 @@ export function resolvePlayerAttacks(players:Player[],inputShared:CozyShared,wor
   returning(result.attackWins?loot:{});
   const battle={city:{name:city.name,q:city.q,r:city.r},attackPower:power,defensePower:defense,integrityBefore:before,integrityAfter:Math.max(0,before-(result.attackWins?25:0)),infrastructureBefore:infraBefore,infrastructureAfter:infraAfter,buildings,conquered};
   const signedLoot=(positive:boolean)=>({gold:(loot.gold??0)*(positive?1:-1),materials:(loot.materials??0)*(positive?1:-1)});
-  report(actor.state,at,conquered?'Cidade conquistada':result.attackWins?'Ataque causou danos':'Ataque repelido',`${summary} ${attackerLosses} tropas suas perdidas. ${result.attackWins?`Saque em transporte: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`:`Recursos perdidos: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`}${order.conquest&&!conquered?' A ocupação não foi concluída; outra investida pode ser necessária.':''}`,result.attackWins,{...battle,perspective:'attacker',troopsLost:attackerLosses,resourceDelta:signedLoot(result.attackWins),delivery:result.attackWins?(roundtrip?'return':'credited'):'lost',returnsAt:actor.state.orders.find(o=>o.id===order.id+':return')?.arrivesAt});
-  report(target.state,at,eliminated?'Última cidade conquistada':conquered?'Cidade perdida':result.attackWins?'Cidade sob ataque':'Ataque defendido',`${summary} ${defenderLosses} tropas suas perdidas. ${result.attackWins?`Saque perdido: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`:`Defesa vitoriosa: +${loot.gold??0} ouro e +${loot.materials??0} materiais.`}${replacement?' Outra cidade assumiu provisoriamente; escolha a nova capital.':''}${eliminated?' O império foi derrotado; relatos e resultado da temporada permanecem disponíveis.':''}`,!result.attackWins,{...battle,perspective:'defender',troopsLost:defenderLosses,resourceDelta:signedLoot(!result.attackWins),delivery:result.attackWins?'lost':'credited'});
+  const occupationNote=order.conquest&&!conquered
+    ? lastCityProtected?' A última cidade fica com o defensor.':' A ocupação não foi concluída; outra investida pode ser necessária.'
+    : '';
+  report(actor.state,at,conquered?'Cidade conquistada':result.attackWins?'Ataque causou danos':'Ataque repelido',`${summary} ${attackerLosses} tropas suas perdidas. ${result.attackWins?`Saque em transporte: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`:`Recursos perdidos: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`}${occupationNote}`,result.attackWins,{...battle,perspective:'attacker',troopsLost:attackerLosses,resourceDelta:signedLoot(result.attackWins),delivery:result.attackWins?(roundtrip?'return':'credited'):'lost',returnsAt:actor.state.orders.find(o=>o.id===order.id+':return')?.arrivesAt});
+  report(target.state,at,eliminated?'Última cidade conquistada':conquered?'Cidade perdida':result.attackWins?'Cidade sob ataque':'Ataque defendido',`${summary} ${defenderLosses} tropas suas perdidas. ${result.attackWins?`Saque perdido: ${loot.gold??0} ouro e ${loot.materials??0} materiais.`:`Defesa vitoriosa: +${loot.gold??0} ouro e +${loot.materials??0} materiais.`}${conquered?'':moraleNote}${replacement?' Outra cidade assumiu provisoriamente; escolha a nova capital.':''}${eliminated?' O império foi derrotado; relatos e resultado da temporada permanecem disponíveis.':''}`,!result.attackWins,{...battle,perspective:'defender',troopsLost:defenderLosses,resourceDelta:signedLoot(!result.attackWins),delivery:result.attackWins?'lost':'credited'});
  }
  return shared;
 }

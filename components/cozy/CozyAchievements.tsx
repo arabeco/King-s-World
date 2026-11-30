@@ -10,13 +10,16 @@ import {
   CheckCircle2,
   Crown,
   Hourglass,
-  Sparkles,
 } from "lucide-react";
 import CozyFirstVisitHelp from "./CozyFirstVisitHelp";
+import CozyKingdomBook from "./CozyKingdomBook";
+import CozyPresentValue from "./CozyPresentValue";
+import { portalRiteChoices, portalRiteStartStep, PORTAL_RITES, isPortalRitePath } from "@/lib/cozy/portal-rites";
 import CozySanctuaryCard from "./CozySanctuaryCard";
 import CozyAscensionPreview,{type RiteRecovery} from "./CozyAscensionPreview";
 import {wonderPlan} from "@/lib/cozy/legacy-objectives";
-import { questsForRealm } from "@/lib/cozy/catalog";
+import {portalOpeningLabel} from "@/lib/cozy/season-display";
+import { cityBuiltLevels, questsForRealm } from "@/lib/cozy/catalog";
 import type { CozyPayload } from "@/lib/cozy/types";
 import {usesMobileReviewRules} from "@/lib/cozy/progression";
 import CozyArt from "./CozyArt";
@@ -30,7 +33,7 @@ import {
 } from "./CozyCrownUI";
 import styles from "./cozy-achievements.module.css";
 
-const TABS = ["Conquistas", "Vitória", "Ranking", "Ascensão"] as const;
+const TABS = ["Livro do Reino", "Conquistas", "Vitória", "Ranking", "Ascensão"] as const;
 type LegacyTab = (typeof TABS)[number];
 const QUEST_ART: Record<string, string> = {
   city: "/icons/nav-cities.png",
@@ -51,10 +54,12 @@ export default function CozyAchievements({
   onAlliance,
   onWonderCity,
   onTower,
+  onCouncil,
   riteRecovery,
   initialTab='Conquistas',
-}: CrownPanelProps & { onCities: () => void; onQuest: (id:string) => void; onAlliance: () => void; onWonderCity:(id:string)=>void; onTower:(q:number,r:number)=>void;initialTab?:LegacyTab;riteRecovery:RiteRecovery }) {
-  const tabs: readonly LegacyTab[] = data.world.persistent ? ["Conquistas", "Ascensão"] : ["Conquistas", "Vitória", "Ranking"];
+}: CrownPanelProps & { onCities: () => void; onQuest: (id:string) => void; onAlliance: () => void; onWonderCity:(id:string)=>void; onTower:(q:number,r:number)=>void;onCouncil:()=>void;initialTab?:LegacyTab;riteRecovery:RiteRecovery }) {
+  const seasonalTabs: readonly LegacyTab[] = data.world.persistent ? ["Conquistas", "Ascensão"] : ["Conquistas", "Vitória", "Ranking"];
+  const tabs: readonly LegacyTab[] = data.world.cityBuildings ? ["Livro do Reino",...seasonalTabs] : seasonalTabs;
   const [tab, setTab] = useState<LegacyTab>(tabs.includes(initialTab) ? initialTab : "Conquistas");
   const [towerGuideEnabled,setTowerGuideEnabled]=useState(false);
   const towerDetails=useRef<HTMLDetailsElement>(null);
@@ -104,7 +109,7 @@ export default function CozyAchievements({
             : "recompensas disponíveis"}
         </span>
       )}
-      <div className={styles.tabs} role="tablist" aria-label="Conquistas">
+      <div className={styles.tabs} data-book={data.world.cityBuildings} role="tablist" aria-label="Conquistas">
         {tabs.map((entry, index) => (
           <button
             key={entry}
@@ -154,18 +159,21 @@ export default function CozyAchievements({
               </ol>
               <details className={styles.breakdown}><summary>Fontes de influência</summary>
               <div className={styles.sources}>
-                <span>
+                {(!data.world.cityBuildings||missionPoints>0)&&<span>
                   Marcos <b>{missionPoints}/300</b>
-                </span>
+                </span>}
+                {!!computed.influenceDetails.conquests.bookPoints&&<span>Livro do Reino <b>{computed.influenceDetails.conquests.bookPoints}</b></span>}
+                {computed.influenceDetails.conquests.temples!==undefined&&<span>Templos <b>{computed.influenceDetails.conquests.temples}/50</b></span>}
                 <span>
                   Maravilhas <b>{computed.influenceDetails.conquests.wonderPoints}/{wonderPoints*2}</b>
                 </span>
+                {!!computed.influenceDetails.conquests.portalRite&&<span>Rito da Travessia <b>{computed.influenceDetails.conquests.portalRite}</b></span>}
                 {!revised&&<span>Cooperação <b>{cooperation}/80</b></span>}
               </div>
               </details>
             </div>
 
-            <div className={styles.sectionTitle}>
+            {!data.world.cityBuildings&&<><div className={styles.sectionTitle}>
               <h3>{data.world.persistent ? "Marcos do reino" : "Missões da temporada"}</h3>
               <span>{available>0&&!computed.readOnly?`${available} ${available===1?"pronta":"prontas"} · `:""}{claimed}/6 registradas</span>
             </div>
@@ -190,10 +198,9 @@ export default function CozyAchievements({
                         size={42}
                       />
                       <h4>{quest.name}</h4>
-                      <span className={styles.questReward}>
-                        +{quest.points}
-                        <small>Conquistas</small>
-                      </span>
+                      <CozyPresentValue label="Progresso"
+                        current={`${crownNumber(Math.min(progress.current,progress.target))} / ${crownNumber(progress.target)}`}
+                        future={!progress.complete&&!progress.claimed&&!computed.readOnly ? `+${quest.points} ao resgatar` : undefined} />
                     </div>
                     <p>{progress.id==="exploration"?`Explore ${progress.target} hexágonos distintos.`:quest.description}</p>
                     <CrownProgress
@@ -201,18 +208,8 @@ export default function CozyAchievements({
                       max={progress.target}
                       label={quest.name}
                     />
-                    <div className={styles.questBottom}>
-                      <span>
-                        {crownNumber(
-                          Math.min(progress.current, progress.target),
-                        )}{" "}
-                        / {crownNumber(progress.target)}
-                      </span>
-                      {progress.claimed ? (
-                        <span className={styles.recorded}>
-                          <Check size={14} /> Conquistado
-                        </span>
-                      ) : progress.complete&&computed.readOnly?(<span className={styles.recorded}>Não resgatada</span>):progress.complete ? (
+                    {!progress.claimed&&!(progress.complete&&computed.readOnly)&&<div className={styles.questBottom}>
+                      {progress.complete ? (
                         <CrownButton
                           disabled={locked}
                           aria-label={`Receber ${quest.points} de Conquistas: ${quest.name}`}
@@ -220,17 +217,17 @@ export default function CozyAchievements({
                             void act({ type: "quest", questId: progress.id })
                           }
                         >
-                          Receber +{quest.points}
-                          <Sparkles size={14} />
+                          Receber <CozyArt src="/icons/upgrade-influence.svg" size={20}/> +{quest.points}
                         </CrownButton>
                       ) : (
                         <CrownButton quiet onClick={()=>onQuest(progress.id)} aria-label={`${computed.readOnly?"Ver":"Avançar"} missão: ${quest.name}`}>{reserve ? "Procurar reserva" : ({city:"Cuidar das cidades",expansion:"Explorar o mundo",exploration:"Explorar o mundo",research:"Ver pesquisas",defense:"Preparar exército",council:"Ouvir o Conselho"} as Record<string,string>)[progress.id]??"Continuar"}<ArrowRight size={14}/></CrownButton>
                       )}
-                    </div>
+                    </div>}
                   </article>
                 );
               })}
             </div>
+            </>}
             <div className={styles.sectionTitle}><h3>Feitos e cooperação</h3></div>
             <article className={styles.wonder}>
               <div className={styles.wonderArt}>
@@ -251,10 +248,10 @@ export default function CozyAchievements({
                 <span>+{wonderPoints} por Maravilha · máximo 2</span>
                 {wonders>=2&&<p>Reconhecimento completo. Outras Maravilhas não aumentam esta parcela de influência.</p>}
                 {zeroModel&&<details><summary>Reconhecimento permanente</summary><p>O feito de construir fica registrado, mesmo se a cidade for perdida.</p></details>}
-                {plan&&wonders<2&&<div className={styles.wonderPlan} aria-label="Próxima Maravilha">
+                {plan&&wonders<2&&<div className={styles.wonderPlan} aria-label={plan.city.cityBuildings ? "Próximo Monumento" : "Próxima Maravilha"}>
                   <strong>{plan.city.name}</strong>
                   <CrownProgress value={plan.development} max={100} label="Preparação da próxima Maravilha"/>
-                  <span>{plan.completedSectors}/5 setores no nível máximo · {plan.development}% de desenvolvimento</span>
+                  <span>{plan.city.cityBuildings ? `${cityBuiltLevels(plan.city)}/15 níveis construídos` : `${plan.completedSectors}/5 setores no nível máximo · ${plan.development}% de desenvolvimento`}</span>
                   <span>{plan.missingMaterials?`Faltam ${crownNumber(plan.missingMaterials)} materiais para a obra.`:"Materiais disponíveis para a obra."}</span>
                   <CrownButton quiet onClick={()=>onWonderCity(plan.city.id)}>{plan.development===100?"Ver construção na cidade":"Preparar esta cidade"}<ArrowRight size={14}/></CrownButton>
                 </div>}
@@ -303,8 +300,9 @@ export default function CozyAchievements({
 
           </>
         )}
+        {tab === "Livro do Reino" && <CozyKingdomBook data={data} act={act} locked={locked} now={now} />}
         {tab === "Vitória" && (
-          <Portal data={data} act={act} locked={locked} now={now} />
+          <Portal data={data} act={act} locked={locked} now={now} onCouncil={onCouncil} />
         )}
         {tab === "Ranking" && <SeasonRanking data={data} />}
         {tab === "Ascensão" && <CozyAscensionPreview data={data} act={act} locked={locked} now={now} recovery={riteRecovery}/>}
@@ -313,10 +311,13 @@ export default function CozyAchievements({
   );
 }
 
-function Portal({ data }: CrownPanelProps) {
+function Portal({ data, act, locked, now, onCouncil }: CrownPanelProps & {onCouncil:()=>void}) {
   const { state, computed } = data;
   const won = state.portalCrossedAt !== null;
   const missing = Math.max(0, 1500 - computed.influence.total);
+  const manualCrossing = data.world.cityBuildings;
+  const rite=state.portalRite;
+  const title=state.portalPath?PORTAL_RITES[state.portalPath]:undefined;
   return (
     <article className={styles.portal}>
       <div className={styles.portalArt}>
@@ -327,7 +328,39 @@ function Portal({ data }: CrownPanelProps) {
       <div className={styles.portalBody}>
         <div className={styles.portalScore}><span>Influência do reino</span><strong>{crownNumber(computed.influence.total)}<small> / 1.500</small></strong></div>
         <CrownProgress value={computed.influence.total} max={1500} label="Progresso para o Selo de Vitória" />
-        {won ? <><div className={styles.victory}><CheckCircle2 size={24} /><strong>O Selo de Vitória é seu.</strong></div><p>Conquistado em {new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(state.portalCrossedAt!)}. A conquista permanece mesmo se a influência cair.</p></> : <p>{state.defeat&&state.finalizedAt===null?"Seu império foi derrotado. O mundo continua até o ranking final.":computed.readOnly ? "A temporada terminou. Seu legado e o ranking continuam disponíveis." : `Faltam ${crownNumber(missing)} de influência. O selo é registrado automaticamente ao alcançar a meta.`}</p>}
+        {title&&<div className={styles.riteBadge}>
+          <CozyArt src={title.art} size={42}/><strong>{title.title}</strong>
+        </div>}
+        {won ? <><div className={styles.victory}><CheckCircle2 size={24} /><strong>O Selo de Vitória é seu.</strong></div><p>Conquistado em {new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(state.portalCrossedAt!)}. A conquista permanece mesmo se a influência cair.</p></> : <p>{state.defeat&&state.finalizedAt===null?"Seu império foi derrotado. O mundo continua até o ranking final.":computed.readOnly ? "A temporada terminou. Seu legado e o ranking continuam disponíveis." : manualCrossing
+          ? !computed.portalOpen ? portalOpeningLabel(data.world,computed)
+          : missing>0 ? `Faltam ${crownNumber(missing)} de influência para atravessar.`
+          : "O Portal Central está aberto. Atravesse para receber o Selo de Vitória."
+          : `Faltam ${crownNumber(missing)} de influência. O selo é registrado automaticamente ao alcançar a meta.`}</p>}
+        {manualCrossing&&computed.canEnterPortal&&rite?.status==="complete"&&
+          <CrownButton disabled={locked} onClick={()=>void act({type:"portal",rite:true})}>
+            Atravessar como {PORTAL_RITES[rite.path].title} <ArrowRight size={17}/>
+          </CrownButton>}
+        {manualCrossing&&computed.canEnterPortal&&<CrownButton quiet={Boolean(rite)} disabled={locked} onClick={()=>void act({type:"portal"})}>
+          Ascender agora <ArrowRight size={17}/>
+        </CrownButton>}
+        {manualCrossing&&rite&&rite.status!=="failed"&&rite.status!=="complete"&&!computed.readOnly&&
+          <CrownButton quiet onClick={onCouncil}>Acompanhar rito no Conselho <ArrowRight size={17}/></CrownButton>}
+        {manualCrossing&&computed.canEnterPortal&&(!rite||rite.status==="failed")&&
+          <section className={styles.riteChoices} aria-label="Escolher rito da Travessia">
+            <p>Toda tentativa preserva seus recursos e tropas.</p>
+            {Object.keys(PORTAL_RITES).filter(isPortalRitePath).map(path=>{
+              const definition=PORTAL_RITES[path];
+              const step=portalRiteStartStep(state,path);
+              const fits=portalRiteChoices(state,path,step,computed.armyPower,now,computed.dayMs,computed.endsAt).some(choice=>choice.fits);
+              return <button type="button" key={path} disabled={locked||!fits}
+                onClick={async()=>{if(await act({type:"portal_rite_start",path}))onCouncil();}}>
+                <CozyArt src={definition.art} size={32}/>
+                <span><strong>{definition.name}</strong>
+                  <small>{!fits?"Prazo insuficiente para o rito.":rite?.path===path?`Repetir etapa ${step+1}`:definition.description}</small>
+                </span>
+              </button>;
+            })}
+          </section>}
         {!computed.readOnly && <p>A temporada continua até o ranking final.</p>}
         {state.finalizedAt!==null&&<Link className={styles.seasonPrizes} href={`/inventory?season=${encodeURIComponent(data.world.id)}`}>Ver prêmios da temporada<ArrowRight size={17}/></Link>}
       </div>

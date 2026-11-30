@@ -1,4 +1,5 @@
-import {clockSpeed} from './rhythm';
+import {clockSpeed,economicExpress} from './rhythm';
+import {assignedHeroStrength} from './catalog';
 import {royalBonus} from './royal-profiles';
 import {equipmentBonus} from './equipment';
 import type {CozyCoord,CozyState,CozyWorld} from './types';
@@ -9,10 +10,17 @@ export function explorationQueue(state:CozyState, now:number) {
 }
 export const hexDistance=(a:CozyCoord,b:CozyCoord)=>Math.max(Math.abs(a.q-b.q),Math.abs(a.r-b.r),Math.abs(a.q+a.r-b.q-b.r));
 export function expeditionOrigin(state:CozyState,target:CozyCoord){return [...state.cities].sort((a,b)=>hexDistance(a,target)-hexDistance(b,target)||a.id.localeCompare(b.id))[0];}
+export function resourceCollectionAmount(state:CozyState,world:CozyWorld,target:CozyCoord,resource:'gold'|'materials',remaining:number){
+ const origin=world.cityBuildings&&resource==='materials'?expeditionOrigin(state,target):undefined;
+ const factoryBonus=origin?.cityBuildings?origin.sectors.economy*85:0;
+ const capacity=(resource==='gold'?350:1200+factoryBonus)*(economicExpress(world)?4:1);
+ return Math.min(remaining,capacity);
+}
 export function expeditionCost(state:CozyState,target:CozyCoord){const origin=expeditionOrigin(state,target);return Math.ceil((30+Math.max(1,origin?hexDistance(origin,target):0)*8)*(1-state.research.exploration*.08));}
 export function expeditionTravelMs(state:CozyState,world:CozyWorld,target:CozyCoord){
  const origin=expeditionOrigin(state,target),distance=Math.max(1,origin?hexDistance(origin,target):0),speed=clockSpeed(world);
- const explorers=state.heroes.filter(h=>h.role==='explorer'&&h.cityId!==null).length;
+ const explorers=state.heroes.filter(h=>h.role==='explorer'&&h.cityId!==null)
+  .reduce((sum,hero)=>sum+assignedHeroStrength(state,hero.cityId),0);
  const base=distance*1800000*(1-state.research.exploration*.08)*(1-royalBonus(state,'exploration'))*(1-Math.min(4,explorers)*.1)*(1-equipmentBonus(state,'travel'));
  return world.economyVersion===3?Math.round(Math.max(60000,Math.round(base))/speed):Math.max(60000,Math.round(base/speed));
 }

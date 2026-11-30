@@ -510,6 +510,42 @@
     "sale": false
   },
   {
+    "id": "crest-book-harvest",
+    "kind": "crest",
+    "name": "Brasão da Colheita",
+    "image": "/icons/influence-infrastructure.png",
+    "price": 0,
+    "starter": false,
+    "sale": false
+  },
+  {
+    "id": "crest-rite-warrior",
+    "kind": "crest",
+    "name": "Brasão do Guerreiro",
+    "image": "/icons/action-defend.png",
+    "price": 0,
+    "starter": false,
+    "sale": false
+  },
+  {
+    "id": "crest-rite-prosperous",
+    "kind": "crest",
+    "name": "Brasão do Próspero",
+    "image": "/icons/resource-gold-v1.png",
+    "price": 0,
+    "starter": false,
+    "sale": false
+  },
+  {
+    "id": "crest-rite-beloved",
+    "kind": "crest",
+    "name": "Brasão do Amado",
+    "image": "/icons/influence-society.png",
+    "price": 0,
+    "starter": false,
+    "sale": false
+  },
+  {
     "id": "premium-griffin",
     "kind": "crest",
     "name": "Grifo",

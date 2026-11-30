@@ -49,7 +49,9 @@
     ".next-map-occupation-test/types/**/*.ts",
     ".next-smart-decisions-test/types/**/*.ts",
     ".next-cozy-playtest-rite/types/**/*.ts",
-    ".next-cozy-playtest/types/**/*.ts"
+    ".next-cozy-playtest/types/**/*.ts",
+    ".next-collection-visual-audit/types/**/*.ts",
+    ".next-cozy-auditoria/types/**/*.ts"
   ],
   "exclude": [
     "reports",

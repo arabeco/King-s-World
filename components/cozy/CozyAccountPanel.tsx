@@ -88,7 +88,6 @@ export function CozyAccountPanel({username}:{username?:string}={}) {
               </strong>
             </div>
           </div>}
-          {username&&<Link href="/premium">Coroa Premium</Link>}
           {username&&<h2 className={styles.legacyTitle}>Legado</h2>}
           {username&&data.ascensionMedals&&Object.values(data.ascensionMedals).some(count=>count>0)&&<>
             <CozyAscensionMedals medals={data.ascensionMedals}/>

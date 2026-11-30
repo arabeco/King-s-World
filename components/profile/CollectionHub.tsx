@@ -10,13 +10,14 @@ import Link from "next/link";
 
 import {Gem,Lock,Package,Crown} from "lucide-react";
 
-import {COLLECTION_PRODUCTS,GEM_PACKS,EQUIPMENT_RARITY_LABELS,kingLevel,effectiveKingStats,type CollectionState,type CollectionSeasonReward} from "@/lib/collection";
+import {COLLECTION_PRODUCTS,EQUIPMENT_RARITY_LABELS,kingLevel,effectiveKingStats,type CollectionState,type CollectionSeasonReward} from "@/lib/collection";
 
 import {equipmentDescription} from "@/lib/cozy/equipment";
 
 import {SeasonRewardDetails} from "./SeasonRewardDetails";
 import {CollectionDialog} from "./CollectionDialog";
 import {SovereignStats} from "./SovereignStats";
+import {PlayGemPacks} from "./PlayGemPacks";
 
 import styles from "./collection-hub.module.css";
 
@@ -129,8 +130,41 @@ export function CollectionHub({mode,username,seasonId}:{mode:'profile'|'inventor
  changeCategory(keys[next]);document.getElementById(`${categoryId}-${keys[next]}`)?.focus();
  }} onClick={()=>{if(key==='gems'||key==='premium'){document.getElementById(key==='gems'?'gem-packs':'premium-plan')?.scrollIntoView({behavior:'smooth'});}else changeCategory(key);}}>{label}</button>)}</div>}
 
- {mode==='profile'&&data&&<><header className={styles.sovereignHero}><img className={styles.figure} src={viewed.body} alt={viewed.name}/><div><span className={styles.heroEyebrow}>Coleção real</span><h1>{username}</h1><button type="button" className={styles.selectedKing} onClick={()=>setDetail(viewed)}>{viewed.name} <span aria-hidden="true">›</span></button>{viewedItem?<strong>Nível {level}</strong>:<strong>Não adquirido</strong>}{viewedItem&&<><div className={styles.xp} role="progressbar" aria-label="Experiência deste rei" aria-valuemin={0} aria-valuemax={level===10?1:end-start} aria-valuenow={level===10?1:Math.max(0,xp-start)}><span style={{width:`${level===10?100:Math.min(100,(xp-start)/(end-start)*100)}%`}}/></div><small>{level===10?`${xp} XP · nível máximo`:`${xp-start} / ${end-start} XP`}</small></>}</div></header>{viewed.baseStats&&<><SovereignStats values={stats} label="Stats do rei em destaque"/>{viewedItem&&<details><summary>{freePoints} {freePoints===1?'ponto disponível':'pontos disponíveis'}</summary><small>Base fixa. Pontos adicionados são permanentes e valem ao iniciar outro reinado.</small>{(['administration','command','exploration'] as const).map((key,i)=><div className={styles.statAdd} key={key}><span>{['Administração','Comando','Exploração'][i]} · {viewed.baseStats![key]} base + {added?.[key]??0}</span><button type="button" disabled={busy||freePoints<=0||stats[key]>=10} onClick={()=>{setError('');setNotice('');setStatNeedsCheck(false);setStatConfirm({kingId:viewed.id,stat:key,revision:owned.get(viewed.id)?.statRevision??0});}}>+1</button></div>)}</details>}</>}</>}
-
+ {mode==='profile'&&data&&<>
+  <header className={styles.sovereignHero}>
+   <img className={styles.figure} src={viewed.body} alt={viewed.name}/>
+   <div className={styles.heroIdentity}>
+    <h1>{username}</h1>
+    <button type="button" className={styles.selectedKing} onClick={()=>setDetail(viewed)}>
+     {viewed.name} <span aria-hidden="true">›</span>
+    </button>
+    {viewedItem ? <div className={styles.heroProgress}>
+     <div className={styles.heroLevel} role="group" aria-label={`Nível ${level}`}><strong>{level}</strong><small>Nível</small></div>
+     <div>
+      <small>{level===10?`${xp} XP · nível máximo`:`${xp-start} / ${end-start} XP`}</small>
+      <div className={styles.xp} role="progressbar" aria-label="Experiência deste rei" aria-valuemin={0}
+       aria-valuemax={level===10?1:end-start} aria-valuenow={level===10?1:Math.max(0,xp-start)}>
+       <span style={{width:`${level===10?100:Math.min(100,(xp-start)/(end-start)*100)}%`}}/>
+      </div>
+     </div>
+    </div> : <small>Não adquirido</small>}
+   </div>
+  </header>
+  {viewed.baseStats&&<section className={styles.profileAttributes} aria-label="Atributos do soberano">
+   <SovereignStats values={stats} label="Atributos do rei em destaque" horizontal/>
+   {viewedItem&&<details className={styles.attributeEditor}>
+    <summary>{freePoints} {freePoints===1?'ponto disponível':'pontos disponíveis'}</summary>
+    <small>Os pontos são permanentes e valem ao iniciar outro reinado.</small>
+    {(['administration','command','exploration'] as const).map((key,i)=><div className={styles.statAdd} key={key}>
+     <span>{['Administração','Comando','Exploração'][i]} · {viewed.baseStats![key]} base + {added?.[key]??0}</span>
+     <button type="button" disabled={busy||freePoints<=0||stats[key]>=10} onClick={()=>{
+      setError('');setNotice('');setStatNeedsCheck(false);
+      setStatConfirm({kingId:viewed.id,stat:key,revision:owned.get(viewed.id)?.statRevision??0});
+     }}>+1</button>
+    </div>)}
+   </details>}
+  </section>}
+ </>}
  {mode==='profile'&&data&&<h2>Seus reis <small>{data?[...owned.keys()].filter(id=>id.startsWith('sovereign-')).length:'—'} / 22</small></h2>}
  <div className={mode==='profile'?styles.kingRail:styles.grid} ref={mode==='profile'?kingRail:undefined} onScroll={mode==='profile'?focusCenteredKing:undefined} id={`${categoryId}-panel`} role={mode==='inventory'?'tabpanel':undefined} aria-labelledby={mode==='inventory'?`${categoryId}-${tab}`:undefined}>{visible.map(p=>{const item=owned.get(p.id),missing=Math.max(0,p.price-(data?.gems??0));return <article key={p.id} data-king={mode==='profile'?p.id:undefined} data-focused={mode==='profile'&&viewed.id===p.id} data-selected={mode!=='profile'&&data?.selectedId===p.id} data-rarity={p.kind==='equipment'?p.rarity:undefined}><button type="button" className={styles.inspectArt} aria-label={mode==='profile'?`Destacar ${p.name}`:`Ver detalhes de ${p.name}`} onClick={event=>{
   if(mode==='profile'){
@@ -145,14 +179,14 @@ export function CollectionHub({mode,username,seasonId}:{mode:'profile'|'inventor
 
  {mode==='inventory'&&data&&visible.length===0&&<p>Nenhum item nesta categoria.</p>}
 
- {mode==='shop'&&<section id="gem-packs"><h2><Gem size={20}/> Gemas</h2><div className={styles.packs}>{GEM_PACKS.map(amount=><article key={amount}><Gem/><strong>{amount}</strong><button type="button" disabled>Em preparação</button></article>)}</div><small>Preços e compra dos pacotes serão disponibilizados pela loja Android.</small></section>}
+ {mode==='shop'&&<PlayGemPacks onWalletChanged={()=>setAttempt(value=>value+1)}/>}
 
  {rewardDetail&&<SeasonRewardDetails reward={rewardDetail} onClose={()=>setRewardDetail(null)}/>}
- {detail&&<CollectionDialog title={detail.name} busy={busy} onClose={()=>setDetail(null)}><div className={styles.itemDetail} data-kind={detail.kind} data-rarity={detail.rarity}><img src={detail.kind==='king'?detail.body:detail.image} alt=""/>{detail.kind==='equipment'?<><strong>{EQUIPMENT_RARITY_LABELS[detail.rarity??'common']}</strong><p>{equipmentDescription(detail.id)}</p><small>Escolhido na entrada de cada mundo.</small></>:detail.kind==='king'?<>{owned.has(detail.id)&&<strong>Nível {kingLevel(owned.get(detail.id)?.xp??0)} · {owned.get(detail.id)?.xp??0} XP</strong>}<SovereignStats values={effectiveKingStats(detail,owned.get(detail.id))} label="Stats deste rei"/></>:<small>Identifica seu império no mundo.</small>}
+ {detail&&<CollectionDialog title={detail.name} busy={busy} onClose={()=>setDetail(null)}><div className={styles.itemDetail} data-kind={detail.kind} data-rarity={detail.rarity}><img src={detail.kind==='king'?detail.body:detail.image} alt=""/>{detail.kind==='equipment'?<><strong>{EQUIPMENT_RARITY_LABELS[detail.rarity??'common']}</strong><p>{equipmentDescription(detail.id)}</p><small>Escolhido na entrada de cada mundo.</small></>:detail.kind==='king'?<>{owned.has(detail.id)&&<strong>Nível {kingLevel(owned.get(detail.id)?.xp??0)} · {owned.get(detail.id)?.xp??0} XP</strong>}<SovereignStats values={effectiveKingStats(detail,owned.get(detail.id))} label="Atributos deste rei"/></>:<small>Identifica seu império no mundo.</small>}
  {owned.has(detail.id)?<small>{detail.starter?'Inicial':owned.get(detail.id)?.source==='gems'?'Adquirido com Gemas':detail.kind==='equipment'?'Prêmio de temporada':'Na sua coleção'}</small>:detail.sale?<span className={styles.cost}><Gem size={17}/>{detail.price}</span>:<small>Conquistado no jogo</small>}
- </div>{error&&<p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={()=>setDetail(null)}>Voltar</button></CollectionDialog>}
- {statConfirm&&<CollectionDialog title="Adicionar +1%?" label="Confirmar ponto permanente" busy={busy} onClose={()=>setStatConfirm(null)}><p>{({administration:'Administração',command:'Comando',exploration:'Exploração'})[statConfirm.stat]} · {COLLECTION_PRODUCTS.find(p=>p.id===statConfirm.kingId)?.name}</p><p>Este ponto não poderá ser retirado. Vale nos próximos reinados.</p>{error&&<p role="alert">{error}</p>}<button type="button" className="primary-button" disabled={busy} onClick={statNeedsCheck?checkStatResult:addStat}>{busy?'Aguarde…':statNeedsCheck?'Conferir resultado':'Confirmar ponto'}</button><button type="button" disabled={busy} onClick={()=>setStatConfirm(null)}>Voltar</button></CollectionDialog>}
- {confirm&&<CollectionDialog title={confirm.name} label="Confirmar compra" busy={busy} onClose={()=>setConfirm(null)}><p>{confirm.price} Gemas · saldo após compra: {(data?.gems??0)-confirm.price}</p>{error&&<p role="alert">{error}</p>}<button type="button" className="primary-button" disabled={busy} onClick={buy}>{busy?'Comprando…':'Confirmar compra'}</button><button type="button" disabled={busy} onClick={()=>setConfirm(null)}>Voltar</button></CollectionDialog>}
+ </div>{error&&<p role="alert">{error}</p>}</CollectionDialog>}
+ {statConfirm&&<CollectionDialog title="Adicionar +1%?" label="Confirmar ponto permanente" busy={busy} onClose={()=>setStatConfirm(null)}><p>{({administration:'Administração',command:'Comando',exploration:'Exploração'})[statConfirm.stat]} · {COLLECTION_PRODUCTS.find(p=>p.id===statConfirm.kingId)?.name}</p><p>Este ponto não poderá ser retirado. Vale nos próximos reinados.</p>{error&&<p role="alert">{error}</p>}<button type="button" className="primary-button" disabled={busy} onClick={statNeedsCheck?checkStatResult:addStat}>{busy?'Aguarde…':statNeedsCheck?'Conferir resultado':'Confirmar ponto'}</button></CollectionDialog>}
+ {confirm&&<CollectionDialog title={confirm.name} label="Confirmar compra" busy={busy} onClose={()=>setConfirm(null)}><p>{confirm.price} Gemas · saldo após compra: {(data?.gems??0)-confirm.price}</p>{error&&<p role="alert">{error}</p>}<button type="button" className="primary-button" disabled={busy} onClick={buy}>{busy?'Comprando…':'Confirmar compra'}</button></CollectionDialog>}
 
  </section>;
 

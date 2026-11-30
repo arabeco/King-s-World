@@ -60,3 +60,43 @@ for(const [militia,won] of [[10,false],[500,true]]){
  assert.equal(players[0].state.reports.filter(r=>r.kind==='combat'&&r.title.includes(offer.title)).length,1);
 }
 console.log('PASS mini missões: expiração segura, recusa, custo, exército ocupado, vitória, derrota e resolução única');
+{
+ const redesigned={...world,persistent:undefined,cityBuildings:true};
+ const state=E.createCozyState(redesigned,'new-ruler','Teste',start);
+ let shared=E.createCozyShared(redesigned);
+ const absent=E.settleCozyState(state,shared,redesigned,start+25*MISSION_WINDOW_MS);
+ assert.deepEqual(absent.state.army,state.army);
+ assert.equal(absent.state.cities[0].life.contentment,70);
+ assert.equal(absent.state.cities[0].integrity,state.cities[0].integrity);
+ assert.equal(absent.state.reports.some(report=>report.kind==='horde'),false);
+ assert.equal(E.getCozyComputed(state,shared,redesigned,start).nextHorde,null);
+ const offer=miniMissionOffer(state,redesigned,start);
+ assert([65,90].includes(offer.horde.successPercent));
+ const strong=structuredClone(state);
+ strong.army.militia*=2;
+ assert(miniMissionOffer(strong,redesigned,start).enemyPower>offer.enemyPower);
+ const decline=E.applyCozyAction(state,shared,redesigned,{type:'mini_mission',id:offer.id,accept:false},start);
+ assert.equal(decline.state.cities[0].life.contentment,68);
+ assert.deepEqual(decline.state.army,state.army);
+ state.allianceId='group';
+ const ally=E.createCozyState(redesigned,'ally','Aliado',start);
+ ally.allianceId='group';
+ shared.alliances.push({id:'group',name:'Aliança',founderId:state.playerId,members:[state.playerId,ally.playerId],createdAt:start});
+ const sent=E.applyCozyAction(state,shared,redesigned,{type:'mini_mission',id:offer.id,accept:true},start);
+ const mission=sent.state.orders.find(order=>order.miniMission);
+ assert.equal(mission.miniMission.successPercent,offer.horde.successPercent);
+ const requested=E.applyCozyAction(sent.state,sent.shared,redesigned,{type:'support_request'},start);
+ const [request]=requested.shared.support;
+ assert.equal(request.missionId,mission.id);
+ const support={type:'support_send',requestId:request.id};
+ assert.throws(()=>E.applyCozyAction(ally,requested.shared,redesigned,support,mission.arrivesAt),/tarde demais/);
+ const accepted=E.applyCozyAction(ally,requested.shared,redesigned,support,start+1);
+ const result=E.settleCozyState(requested.state,accepted.shared,redesigned,mission.arrivesAt);
+ assert.equal(result.shared.support[0].resolvedAt,mission.arrivesAt);
+ const receipt=result.state.reports.find(report=>report.miniMission);
+ assert.match(receipt.body,/apoio da aliança/);
+ assert.equal(result.state.missionWins??0,receipt.miniMission.won?1:0);
+ assert.equal(result.state.progression.feats.frontier.victories.length,receipt.miniMission.won?1:0);
+ assert.deepEqual(E.settleCozyState(result.state,result.shared,redesigned,mission.arrivesAt),result);
+ console.log('PASS novas hordas opcionais: força adaptativa, pena limitada ao recusar, recesso seguro, apoio e resolução única');
+}

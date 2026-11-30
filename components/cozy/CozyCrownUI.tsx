@@ -1,8 +1,10 @@
 import CozySymbol from "./CozySymbol";
+import CozyArt from "./CozyArt";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import type { CozyPayload } from "@/lib/cozy/types";
 import type { CozyCommand } from "./useCozyWorld";
 import styles from "./cozy-crown.module.css";
+import craft from "./cozy-craft.module.css";
 
 export type CrownPanelProps = {
   data: CozyPayload;
@@ -88,6 +90,27 @@ export function CrownCost({
       <strong>{crownNumber(amount)}</strong>
     </span>
   );
+}
+export function CrownActionQuote({amount, kind = "materials", duration, durationLabel = "Conclusão em", level, id}: {
+  amount: number;
+  kind?: "materials" | "gold" | "supplies";
+  duration?: string;
+  durationLabel?: string;
+  level?: number;
+  id?: string;
+}) {
+  return <span className={craft.quote} id={id}>
+    {level !== undefined && <span className="sr-only">Nível {level}.</span>}
+    <span>
+      {kind === "materials" ? <CozyArt src="/icons/upgrade-materials.svg" size={22}/> : <CozySymbol name={kind} size={22}/>}
+      <span className="sr-only">{kind === "gold" ? "Custo em ouro" : kind === "supplies" ? "Custo em suprimentos" : "Custo em materiais"}</span>
+      <strong>{crownNumber(amount)}</strong>
+    </span>
+    {duration && <span>
+      <CozyArt src="/icons/upgrade-time.svg" size={22}/>
+      <span className="sr-only">{durationLabel}</span><strong>{duration}</strong>
+    </span>}
+  </span>;
 }
 export function CrownProgress({
   value,

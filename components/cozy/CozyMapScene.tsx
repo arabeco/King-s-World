@@ -7,8 +7,9 @@ import CozyMapEmblem from './CozyMapEmblem';
 import CozyMapTerrain from './CozyMapTerrain';
 import {MAP_MAX_ZOOM} from '@/lib/cozy/map-zoom';
 import {Grid3X3, Castle} from 'lucide-react';
+import CozyCaravanMarker from './CozyCaravanMarker';
 import CozyMapArt from './CozyMapArt';
-import {journeyOrigin} from '@/lib/cozy/map-navigation';
+import {journeyOrigin,mapJourneyTrail} from '@/lib/cozy/map-navigation';
 import {explorationPath,explorationCorridor} from '@/lib/cozy/exploration-route';
 import {orderQueued,orderStartsAt} from '@/lib/cozy/order-presentation';
 import {getCityAppearance} from '@/lib/cozy/catalog';
@@ -125,7 +126,7 @@ export default function CozyMapScene({data,center,onCenter,onSelect,onUnknown,on
      <pattern id={`${uid}gold`} width="44" height="39" patternUnits="userSpaceOnUse"><path d="M8 24l9-15 12 2 9 14-15 7Z" fill="#867f65"/><path d="M8 24l9-15 12 2-8 14Z" fill="#bab08b"/><path d="M29 11l-8 14 2 7" fill="none" stroke="#e2bf70" strokeWidth="1.5"/></pattern>
     </defs>
     <path data-world-outline d={worldOutline} fill={`url(#${uid}mist)`} stroke="#c4ba9c" strokeWidth={1.2/scale} />
-    <path d={worldOutline} fill={`url(#${uid}fogClouds)`} opacity={scale<.3?.12:.55} pointerEvents="none"/>
+    <path d={worldOutline} fill={`url(#${uid}fogClouds)`} opacity={scale<.3?.20:.69} pointerEvents="none"/>
     <defs><clipPath id={`${uid}known`}>{visible.filter(t=>t.revealed).map(t=><path key={t.id} d={cellPath(t)}/>)}</clipPath></defs>
     <defs><clipPath id={`${uid}sight`}>{visible.filter(t=>t.terrainVisible||t.revealed).map(t=><path key={t.id} data-visible-ground={t.id} d={cellPath(t)}/>)}</clipPath></defs>
     <g data-explored-terrain clipPath={`url(#${uid}sight)`} pointerEvents="none" aria-hidden="true">
@@ -142,14 +143,15 @@ export default function CozyMapScene({data,center,onCenter,onSelect,onUnknown,on
      </g>;
     })}
     {territories.map(({id,path})=>{return <g key={id} data-owner-border={id} aria-hidden="true" fill="none" pointerEvents="none"><path d={path} stroke="#122c29" strokeWidth={4/scale}/><path d={path} stroke={ownerColor(id)} strokeWidth={1.6/scale}/></g>;})}
-    {towers.filter(s=>near(s,230)).map(s=>{const p=mapPoint(s);return <g key={s.id} data-sanctuary={s.id} aria-label={`${s.name}: distrito reservado`}>
+    {towers.filter(s=>near(s,230)).map(s=>{const p=mapPoint(s);const clip = `${uid}-${s.id}`;return <g key={s.id} data-sanctuary={s.id} aria-label={`${s.name}: distrito reservado`}>
+      <clipPath id={clip}>{s.cells.map(c=><path key={`${c.q},${c.r}`} d={cellPath(c)}/>)}</clipPath>
       {s.cells.map(c=><path key={`${c.q},${c.r}`} d={cellPath(c)} fill="#c2ad6820"/>)}
       <path d={borderPath(s.cells)} fill="none" stroke="#d4b96f" strokeDasharray={`${4/scale} ${4/scale}`} strokeWidth={1/scale}/>
       {scale<.2?<g transform={`translate(${p.x} ${p.y}) scale(${1/scale})`} data-tower-marker={s.id} pointerEvents="none">
        <circle r="10" fill="#142e2a" stroke="#f0cf7c" strokeWidth="1.5"/>
        <path d="M-5 5h10v2H-5zm1-1v-7h2v-2h2v2h2v-2h2v9H1V1h-2v3z" fill="#f6d889"/>
        <text y="23" textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff0c4" stroke="#102b26" strokeWidth="3" paintOrder="stroke">{s.id==='sanctuary-central'?'Torre central':`Torre ${s.id.replace('sanctuary-','')}`}</text>
-      </g>:<><image href={s.id==='sanctuary-central'?'/landmarks/observatory-study-v1.png':'/landmarks/sanctuary-district-v1.png'} x={p.x-165} y={p.y-185} width="330" height="330" pointerEvents="none"/>
+      </g>:<><image href={s.id==='sanctuary-central'?'/landmarks/observatory-study-v1.png':'/landmarks/sanctuary-district-v1.png'} x={p.x-165} y={p.y-185} width="330" height="330" clipPath={`url(#${clip})`} pointerEvents="none"/>
       <text x={p.x} y={p.y+150} textAnchor="middle" fontSize={11/scale} fill="#e6d39d" stroke="#173229" strokeWidth={3/scale} paintOrder="stroke">{s.name}</text></>}
     </g>;})}
     {distantSignals.filter(t=>!knownTowers.has(t.id)&&near(t)).map(t=>{
@@ -166,14 +168,14 @@ export default function CozyMapScene({data,center,onCenter,onSelect,onUnknown,on
       <path d={preview.map((c,i)=>{const p=mapPoint(c);return `${i?'L':'M'}${p.x} ${p.y}`;}).join(' ')} fill="none" stroke="#ffe4a0" strokeWidth={1.5/scale}/>
     </g>}
     {scale>=.3&&activeJourneys.map(order=>{
+     if (order.tradeRoute) return <CozyCaravanMarker key={order.id} order={order} now={now} scale={scale} />;
      const origin=order.expeditionOrigin??order.explorationPath?.[0]??journeyOrigin(data.state.cities,{q:order.q!,r:order.r!});if(!origin)return null;
-     const from=mapPoint(origin),to=mapPoint({q:order.q!,r:order.r!});
      const start=orderStartsAt(order);
      const progress=Math.max(0,Math.min(1,(now-start)/Math.max(1,order.arrivesAt-start)));
-     const x=from.x+(to.x-from.x)*progress,y=from.y+(to.y-from.y)*progress;
+     const { marker: {x,y}, path } = mapJourneyTrail(origin, {q:order.q!,r:order.r!}, order.explorationPath?.slice(1,-1) ?? [], progress);
      return <g key={`journey-${order.id}`} data-map-journey={order.id} aria-hidden="true" pointerEvents="none">
-      <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} fill="none" stroke="#102c26" strokeWidth={4/scale}/>
-      <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} fill="none" stroke={order.foundation?'#9ec6d6':order.returning?'#a9cba2':order.kind==='attack'?'#dcad8c':'#e0cf8f'} strokeWidth={1.4/scale} strokeDasharray={`${5/scale} ${5/scale}`}/>
+      <path d={path} fill="none" stroke="#102c26" strokeWidth={4/scale}/>
+      <path d={path} fill="none" stroke={order.foundation?'#9ec6d6':order.returning?'#a9cba2':order.kind==='attack'?'#dcad8c':'#e0cf8f'} strokeWidth={1.4/scale} strokeDasharray={`${5/scale} ${5/scale}`}/>
       <g transform={`translate(${x} ${y}) scale(${1/scale})`} data-journey-kind={order.kind}>
        <circle r="8" fill="#142e26" stroke="#e0cf8f" strokeWidth="1"/>
        {order.foundation?<path d="M-5 5V-2h3v-3h4v3h3v7H1V1h-2v4Z" fill="#ffe9be"/>:order.kind==='attack'?<path d="M-4 -4L4 4M4 -4L-4 4" stroke="#ffe9be" strokeWidth="2"/>:order.kind==='collect'?<path d="M0 -5L5 3H-5Z" fill="#ffe9be"/>:<circle r="3" fill="#ffe9be"/>}
@@ -198,7 +200,7 @@ export default function CozyMapScene({data,center,onCenter,onSelect,onUnknown,on
      const art=spent?null:t.kind==='city'?(appearance?.art??'city'):t.kind==='gold'?'cozyMine':t.kind==='materials'?'cozyQuarry':t.kind==='abandoned'?'abandoned':t.kind==='npc'&&t.campRecoveryAt!==undefined?'cozyCampRecovery':t.kind==='npc'?'npc':t.kind==='portal'?'landmark':t.kind==='ruin'?'ruin':null;
      const box=t.kind==='city'&&!small?Math.max(52,44/scale):(small?22:46)/scale;return <foreignObject key={t.id} x={p.x-box/2} y={p.y-box/2} width={box} height={box} overflow="visible">
       <button type="button" role="gridcell" style={{width:box,height:box}} className={styles.tile} data-cozy-tile={t.id} data-centered={t.q===cq&&t.r===cr} aria-selected={t.id===selectedId} aria-label={`${t.name}, ${t.q}, ${t.r}. ${t.kind==='city'?'Cidade':t.clue}${appearance?` · ${appearance.label}`:""}${work?" · obra em andamento":""}`} tabIndex={t.q===cq&&t.r===cr?0:-1} onClick={()=>onSelect(t)}>
-       {t.landmarkId||noMarker?null:small||quiet?<span className={styles.dot} style={{width:(quiet?3:small?3:9)/scale,height:(quiet?3:small?3:9)/scale,opacity:t.revealed?1:0,background:t.ownerId?ownerColor(t.ownerId):spent?'#899f81':t.kind==='npc'?'#c18d73':t.kind==='gold'?'#ddbc69':t.kind==='materials'?'#8ab6a0':'#899f81'}}/>:art&&t.revealed?<CozyMapArt name={art} size={t.kind==='city'?50:(resourceSizes.get(t.id)??32)/scale}/>:<span className={styles.fog} style={{fontSize:13/scale}}>{t.revealed?'·':(!selectionOpen&&t.q===cq&&t.r===cr)?'?':''}</span>}
+       {t.landmarkId||noMarker?null:small||quiet?<span className={styles.dot} style={{width:(quiet?3:small?3:9)/scale,height:(quiet?3:small?3:9)/scale,opacity:t.revealed?1:0,background:t.ownerId?ownerColor(t.ownerId):spent?'#899f81':t.kind==='npc'?'#c18d73':t.kind==='gold'?'#ddbc69':t.kind==='materials'?'#8ab6a0':'#899f81'}}/>:art&&t.revealed?<CozyMapArt name={art} size={t.kind==='city'?42:(resourceSizes.get(t.id)??32)/scale}/>:<span className={styles.fog} style={{fontSize:13/scale}}>{t.revealed?'·':(!selectionOpen&&t.q===cq&&t.r===cr)?'?':''}</span>}
       </button>
      </foreignObject>;
     })}

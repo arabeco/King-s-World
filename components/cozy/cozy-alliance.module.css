@@ -107,9 +107,9 @@
 
 .banner>div{flex:1}.bannerHelp{display:inline-flex;flex-shrink:0;margin-left:auto}
 
-.root .fullButton:not(:disabled),.root .supportOffer button:not(:disabled){background:var(--kw-action-gold);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
+.root .fullButton:not(:disabled),.root .supportOffer button:not(:disabled){background:var(--kw-action-fill);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
 
-.root .resource .amounts button:not(:disabled),.root form button[type="submit"]:not(:disabled){background:var(--kw-action-gold);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
+.root .resource .amounts button:not(:disabled),.root form button[type="submit"]:not(:disabled){background:var(--kw-action-fill);border-color:var(--kw-action-border);color:var(--kw-action-ink);text-shadow:none;box-shadow:var(--kw-action-shadow);font-weight:750}
 
 .root .banner[data-unaffiliated] { position: relative; flex-direction: column; justify-content: center; text-align: center; min-height: clamp(170px,24vh,240px); border: 0; border-bottom: 1px solid #b7975166; border-radius: 0; background: radial-gradient(ellipse at center,#3b4035,#191c1c 72%); }
 .banner[data-unaffiliated] .crest { width: 87px; height: 104px; border: 2px solid #be9550; border-radius: 3px 3px 40% 40%; background: linear-gradient(90deg,#192d24,#3c5140,#18291f); }
@@ -133,7 +133,7 @@
 .root .banner h1 { color: #ffe5ac; }
 .entryLinks { display: flex; gap: 8px; }
 .root .entryLinks button { flex: 1; min-height: 44px; border: 1px solid #91784c; border-radius: 5px; background: #211f1c; color: #ecdbbd; }
-.root .entryLinks button[aria-pressed="true"] { background: var(--kw-action-gold); color: #281809; }
+.root .entryLinks button[aria-pressed="true"] { background: var(--kw-action-fill); color: var(--kw-action-ink); }
 .gifts { display: grid; gap: 9px; margin-bottom: 6px; }
 .giftQuota, .giftBalance { display: grid; gap: 3px; }
 .giftQuota b { margin-left: 4px; }
@@ -147,9 +147,48 @@
 .root .giftOptions button[aria-pressed="true"] { border-color: #e8c885; background: #465c3d; }
 .giftBalance { padding-block: 6px; }
 .giftPrimary { width: 100%; }
+.tradeFlow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 8px; border-block: 1px solid var(--kw-glass-divider); }
+.tradeFlow > svg { color: #d9bc87; }
+.tradeAmount { display: grid; justify-items: center; gap: 4px; color: #f8e8ce; }
+.tradeAmount > span { display: inline-flex; align-items: center; gap: 5px; }
+.tradeAmount strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.root .giftOptions button[aria-pressed=true] { box-shadow: inset 0 1px #e4d49d55; }
+.root .giftOptions .tradeAccept:not(:disabled) { background: var(--kw-copper); }
 .giftHistory { border-top: 1px solid #c1aa7140; }
 .giftHistory ul { list-style:none; padding: 0; margin: 0; }
 .giftHistory li { display: flex; align-items: center; gap: 8px; padding-block: 8px; border-top: 1px solid #c1aa7125; }
 .giftHistory li > span:nth-child(2) { min-width: 0; flex: 1; overflow-wrap:anywhere; }
 .giftHistory li small { display:block; }
 .giftHistory time { color: var(--muted); font-size: 10px; text-align: right; }
+
+.root .banner, .root .banner[data-unaffiliated] {
+  flex-wrap: wrap;
+  overflow: hidden;
+  gap: 9px;
+  padding: 0 12px 10px;
+  border-radius: 14px;
+  border-color: var(--kw-line);
+  background: var(--kw-glass-reading);
+}
+.root .banner[data-unaffiliated] .bannerHelp { position: static; }
+.root .banner[data-compact] { padding-top: 10px; }
+
+.root .entryLinks button { background: var(--kw-steel); border-color: var(--kw-steel-edge); box-shadow: var(--kw-steel-depth); }
+.root .entryLinks button[aria-pressed="true"] { background: var(--kw-copper); border-color: var(--kw-copper-edge); box-shadow: var(--kw-copper-depth); }
+.root .card { background: #192721bb; border-color: #b3c4a24d; }
+.root .card button:not(:disabled):is([type="submit"], .fullButton) { text-shadow: 0 1px 2px #30110b; }
+
+.root :is(input, select) { background: #111c18db; border-color: #b3c4a26e; color: #f1e4cd; }
+
+.root .banner, .root .banner[data-unaffiliated], .root .banner[data-compact] {
+  min-height: 0;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  justify-content: start;
+  align-items: center;
+  padding: 7px 9px;
+  border-radius: 7px;
+  text-align: start;
+}
+.root .banner .crest { flex: none; width: 40px; height: 44px; border-width: 1px; }
+.root .banner h1, .root .banner[data-compact] h1 { margin-block: 0 4px; font-size: clamp(18px, 5vw, 22px); }

@@ -1,21 +1,24 @@
 "use client";
 
 
-import {expeditionCost,expeditionTravelMs,explorationPath,explorationCorridor,explorationQueue,EXPLORATION_QUEUE_LIMIT} from "@/lib/cozy/exploration-route";
+import {expeditionCost,expeditionTravelMs,explorationPath,explorationCorridor,explorationQueue,EXPLORATION_QUEUE_LIMIT,resourceCollectionAmount} from "@/lib/cozy/exploration-route";
 import {orderMapLabel,orderQueued} from '@/lib/cozy/order-presentation';
 import {playerCampaign} from '@/lib/cozy/player-campaign';
+import {portalOpeningLabel,seasonPhaseLabel} from '@/lib/cozy/season-display';
 import CozyMapEmblem from "./CozyMapEmblem";
 import CozySymbol from "./CozySymbol";
+import CozyArt from "./CozyArt";
+import { CrownActionQuote } from "./CozyCrownUI";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDownToLine,
   Castle,
-  ChevronLeft,
   ChevronRight,
   Compass,
   Crown,
   Flag,
+  Handshake,
   Landmark,
   MapPin,
   ScrollText,
@@ -24,7 +27,7 @@ import {
   Sparkles,
   Sprout,
   Swords,
-  X,
+  ChevronLeft,
 } from "lucide-react";
 import type { CozyPayload, CozyTile } from "@/lib/cozy/types";
 import type { CozyCommand } from "./useCozyWorld";
@@ -32,6 +35,7 @@ import CozySanctuaryCard from "./CozySanctuaryCard";
 import {getCityAppearance} from "@/lib/cozy/catalog";
 import {mapDestinations,mapOwnership,mapAreaAccess,readMapCamera,type MapFilter} from "@/lib/cozy/map-navigation";
 import CozyMapScene from "./CozyMapScene";
+import CozyModalBack from "./CozyModalBack";
 import CozyMapArt from "./CozyMapArt";
 import base from "./cozy.module.css";
 import mapStyles from "./cozy-map.module.css";
@@ -43,6 +47,8 @@ type Props = {
   locked: boolean;
   now: number;
   onCity: (id: string) => void;
+  onAlliance: () => void;
+  onPortal: () => void;
   feedback?: ReactNode;
   initialTarget?: { q: number; r: number } | null;
 };
@@ -99,7 +105,7 @@ function ResourceCost({
 }) {
   return (
     <span className={styles.cost}>
-      <CozySymbol name={kind} size={22}/>
+      {kind === "materials" ? <CozyArt src="/icons/upgrade-materials.svg" size={22}/> : <CozySymbol name={kind} size={22}/>}
       {number(amount)}
       <span className={styles.srOnly}>
         {" "}
@@ -174,7 +180,7 @@ function MapSheet({
   return (
     <dialog
       ref={ref}
-      className={`${styles.sheet} ${compact ? styles.compactSheet : ""}`}
+      className={`${styles.sheet} ${compact ? styles.compactSheet : "kw-floating-modal"}`}
       aria-label={title}
       onKeyDown={(event) => { if (compact && event.key === "Escape") { event.preventDefault(); onClose(); } }}
       onCancel={(event) => {
@@ -193,20 +199,14 @@ function MapSheet({
           onClose();
       }}
     >
-      <header className={styles.sheetHeader}>
-        <h2>{title}</h2>
-        <button
-          type="button"
-          className={styles.close}
-          onClick={onClose}
-          aria-label={closeLabel}
-          autoFocus
-        >
-          <X size={21} />
-        </button>
-      </header>
-      <div className={`${styles.sheetBody} ${base.gamePanel} ${base.companion}`}>{children}</div>
-      {footer&&<footer className={styles.mapSheetFooter}>{footer}</footer>}
+      <CozyModalBack label={closeLabel} onClick={onClose} back={compact} />
+      <div className="kw-modal-pane">
+        <header className={styles.sheetHeader}>
+          <h2>{title}</h2>
+        </header>
+        <div className={`${styles.sheetBody} ${base.gamePanel} ${base.companion}`}>{children}</div>
+        {footer&&<footer className={styles.mapSheetFooter}>{footer}</footer>}
+      </div>
     </dialog>
   );
 }
@@ -217,6 +217,8 @@ export default function CozyMap({
   locked,
   now,
   onCity,
+  onAlliance,
+  onPortal,
   feedback,
   initialTarget,
 }: Props) {
@@ -325,8 +327,7 @@ export default function CozyMap({
       disabled={locked || !data.state.cities.length || Boolean(reason)}
       onClick={()=>void act({type:"explore",q:coord.q,r:coord.r,...(onQueue?{queue:true}:{})})}>
       <Compass size={16}/><span>{onQueue ? "Adicionar à fila" : label}</span>
-      <span className={styles.actionQuote}><ResourceCost amount={cost} kind="supplies"/>
-        <CozySymbol name="time" size={18}/>{remaining(arrivesAt,now)}</span>
+      <CrownActionQuote amount={cost} kind="supplies" duration={remaining(arrivesAt,now)} durationLabel="Chegada em"/>
     </ActionButton>
     {reason && <small role="status">{reason}</small>}
     {onQueue && !reason && <small>{exploration.orders.length+1}ª viagem · parte em {remaining(exploration.startsAt,now)}</small>}</>;
@@ -368,6 +369,7 @@ export default function CozyMap({
     setView("territory");
   };
   const matching = useMemo(() => mapDestinations(data,mapFilter,search), [data,mapFilter,search]);
+  const seasonLabel = seasonPhaseLabel(data.world,data.computed);
   return (
     <section
       ref={mapRef}
@@ -375,8 +377,8 @@ export default function CozyMap({
       aria-label="Mapa do mundo"
     >
       <header className={styles.toolbar}>
-        <div>
-          <span>MUNDO</span>
+        <div className={seasonLabel ? mapStyles.mapSeason : undefined}>
+          <span>{seasonLabel ?? "MUNDO"}</span>
           <strong>
             <Compass size={15} /> {Math.round(center.q)}, {Math.round(center.r)}
           </strong>
@@ -396,7 +398,10 @@ export default function CozyMap({
           <Search size={19} />
           <span>Localizar</span>
         </button>
-        
+        <button type="button" onClick={onAlliance}>
+          <Handshake size={19} />
+          <span>Aliança</span>
+        </button>
       </header>
       <CozyMapScene data={data} center={center} onCenter={setCenter} onSelect={select} onUnknown={coord=>{setSelectedId(null);setUnknownCoord(coord);setView("unknown");}} onEmpires={()=>setView("empires")} onChoose={tiles=>{setCandidates(tiles);setView("choose");}} selectedId={selectedId} unknownCoord={view==="unknown"?unknownCoord:null} selectionOpen={view==="territory"||view==="unknown"} scale={zoom} onScaleChange={setZoom} now={now}/>
       {view==="empires"&&<MapSheet title="Reinos conhecidos" closeLabel="Fechar reinos" onClose={()=>setView(null)}><div className={styles.discoveryList}>{Array.from(new Set(data.tiles.filter(t=>t.revealed).flatMap(t=>(t.ownerId??t.territoryOwnerId)?[t.ownerId??t.territoryOwnerId!]:[]))).sort().map(id=>{const tile=data.tiles.find(t=>t.revealed&&t.ownerId===id&&t.kind==='city')??data.tiles.find(t=>t.revealed&&t.territoryOwnerId===id)!;const player=data.players.find(p=>p.playerId===id);return <button key={id} data-map-realm={id} onClick={()=>{setCenter(tile);setZoom(.55);setSelectedId(null);setView(null);}}><CozyMapEmblem ownerId={id} crest={data.shared.realmCrests?.[id]}/><span><strong>{player?.playerName??'Outro reino'}</strong><small>{mapOwnership(tile,data)}</small></span><ChevronRight size={18}/></button>;})}</div></MapSheet>}
@@ -484,6 +489,7 @@ export default function CozyMap({
                   <label htmlFor="player-conquest-hero">Herói para ocupar</label><select id="player-conquest-hero" value={selectedHero} disabled={locked||!freeHeroes.length} onChange={event=>setHeroId(event.target.value)}>{!freeHeroes.length&&<option value="">Nenhum herói livre</option>}{freeHeroes.map(hero=><option value={hero.id} key={hero.id}>{hero.name}</option>)}</select>
                   <ActionButton disabled={locked||attacking||campaignTooLate||!selectedHero||data.state.cities.length>=10||data.computed.armyPower<=0||data.state.resources.supplies<(campaign?.supplies??selected.exploreCost)} onClick={()=>void act({type:'attack_player',q:selected.q,r:selected.r,conquest:true,heroId:selectedHero})}><Flag size={16}/>Atacar e tentar ocupar</ActionButton>
                   {campaignTooLate&&<small>Não há tempo para concluir a investida antes do fim da temporada.</small>}
+                  {data.world.persistent&&<small>A última cidade de cada reino pode sofrer saque e dano, mas continua com o dono.</small>}
                   <details><summary>Condições de ocupação</summary><p>A chegada inclui 12 horas de preparação e o deslocamento. A investida só libera outro ataque após a volta. Seu exército continua defendendo o reino. O vencedor recebe saque limitado dos recursos do perdedor. Ocupar exige integridade zerada, 25% de margem sobre a defesa e um herói livre. Pode exigir várias investidas. Aliados não podem ser atacados.</p></details>
                 </div>:<div className={styles.inlineNotice}>
                   <CozySymbol name="alliance" size={18}/>
@@ -631,6 +637,9 @@ export default function CozyMap({
                 </div>
                 {selected.area && <p>{selected.area.owners.length ? `Posse da área: ${selected.area.owners.map(id=>data.players.find(p=>p.playerId===id)?.playerName??id).join(", ")}.` : "Área ainda não anexada."}</p>}
                 {selected.area&&selected.area.owners.includes(data.state.playerId)&&!selected.area.canCollect&&<p>O acesso compartilhado exige uma aliança vigente com o primeiro anexante.</p>}
+                {data.world.cityBuildings && selected.area?.canCollect && selected.deposit.surveys>=3 && selected.deposit.remaining>0 && <p>
+                  Esta coleta traz {number(resourceCollectionAmount(data.state,data.world,selected,selected.deposit.resource,selected.deposit.remaining))} {selected.deposit.resource==="gold"?"de ouro":"materiais"}.
+                </p>}
                 {selected.area?.canAnnex && <ActionButton disabled={locked} onClick={()=>void act({type:"area_annex",q:selected.q,r:selected.r})}><Flag size={16}/>{selected.area.owners.length ? "Compartilhar em aliança" : "Anexar área"}</ActionButton>}
                 {selected.deposit.surveys < 3 ? explorationAction(selected,"Reconhecer área") : (
                   <ActionButton
@@ -655,7 +664,10 @@ export default function CozyMap({
             )}
             {selected.kind === "portal" && (
               <div className={styles.mapActionBlock}>
-                <p>{data.world.persistent?"Um marco antigo do mundo. Acompanhe a meta de Ascensão em Conquistas.":"Um marco antigo do mundo. O Selo de Vitória é conquistado ao alcançar 1.500 de influência."}</p>
+                <p>{data.world.persistent?"Um marco antigo do mundo. Acompanhe a meta de Ascensão no Legado.":
+                  data.world.cityBuildings?`${data.computed.readOnly ? "A temporada terminou." : data.computed.portalOpen ? "O Portal Central está aberto." : portalOpeningLabel(data.world,data.computed)} A travessia exige 1.500 de influência.`:
+                  "Um marco antigo do mundo. O Selo de Vitória é conquistado ao alcançar 1.500 de influência."}</p>
+                {data.world.cityBuildings&&!data.world.persistent&&<ActionButton onClick={()=>{setView(null);onPortal();}}>Ver travessia</ActionButton>}
               </div>
             )}
           </div>

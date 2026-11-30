@@ -9,15 +9,16 @@ import CozySymbol from "./CozySymbol";
 import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
 import {ArrowRight,CheckCircle2,Crown,Plus,Shield,Users,ChevronRight,Sparkles} from 'lucide-react';
 import {SECTORS} from '@/lib/cozy/catalog';
+import {activeHordeMission,missionChance,usesOptionalHordes} from '@/lib/cozy/mini-missions';
 import {ALLIANCE_LIMIT,ALLIANCE_PROJECTS,projectTotals} from '@/lib/cozy/alliances';
 import type {CozyAllianceProjectKind,CozyResources} from '@/lib/cozy/types';
 import type {CrownPanelProps} from './CozyCrownUI';
 import {crownNumber as number,crownRemaining as remaining} from './CozyCrownUI';
 import CozyArt from './CozyArt';
-import CozyScene from './CozyScene';
 import {entryNotice,invitationNotice,isNewNotice,supportNotice,unreadAllianceGifts} from '@/lib/cozy/notices';
 import {CozyNovelty,VisibleNotice} from './CozyNovelty';
 import CozyAllianceGifts from './CozyAllianceGifts';
+import CozyAllianceTrades from './CozyAllianceTrades';
 import styles from './cozy-alliance.module.css';
 
 const resources={gold:{name:'ouro'},materials:{name:'materiais'},supplies:{name:'suprimentos'}};
@@ -42,10 +43,12 @@ export default function CozyAlliance({data,act,locked,now}:CrownPanelProps){
  const previousProject=useRef<string|undefined>(current?.id),benefitTarget=useRef<HTMLElement|null>(null);
  useEffect(()=>{if(previousProject.current&&!current)benefitTarget.current?.scrollIntoView({block:'nearest'});previousProject.current=current?.id;},[current?.id]);
  const requests=shared.support.filter(s=>s.allianceId===alliance?.id&&s.arrivesAt>now).sort((a,b)=>a.arrivesAt-b.arrivesAt);
- const mine=requests.find(s=>s.requesterId===me&&s.waveDay===computed.nextHorde?.day),myRequest=!!mine;
+ const mission=activeHordeMission(state,now);
+ const mine=requests.find(s=>s.requesterId===me&&(mission?s.missionId===mission.id:!s.missionId&&s.waveDay===computed.nextHorde?.day)),myRequest=!!mine;
  const waiting=requests.filter(r=>r.supporterId===null&&r.requesterId!==me),confirmed=requests.filter(r=>r.supporterId!==null);
  const hasNewHelp=waiting.some(request=>unseen(supportNotice(request.id)));
  const hasNewGift=data.world.persistent && unreadAllianceGifts(state).length>0;
+ const hasTradeToAnswer=data.allianceTrades?.some(trade=>trade.recipientId===me&&trade.expiresAt>now);
  const horde=computed.nextHorde,totalDefense=computed.defensePower+(horde?.supportPower??0),defenseGap=Math.max(0,(horde?.power??0)-totalDefense);
  const requiredResources=current?(Object.keys(resources) as (keyof CozyResources)[]).filter(r=>ALLIANCE_PROJECTS[current.kind].cost[r]>0).length:0;
  const metResources=current?(Object.keys(resources) as (keyof CozyResources)[]).filter(r=>ALLIANCE_PROJECTS[current.kind].cost[r]>0&&projectTotals(current)[r]>=ALLIANCE_PROJECTS[current.kind].cost[r]).length:0;
@@ -62,7 +65,6 @@ export default function CozyAlliance({data,act,locked,now}:CrownPanelProps){
  const projectCopy=(kind:CozyAllianceProjectKind)=>`+${number(ALLIANCE_PROJECTS[kind].bonus*100)}% ${kind==='defense'?'de defesa contra hordas':'de produção de suprimentos'}`;
  return <section ref={rootRef} className={styles.root} aria-label="Aliança do reino">
   <header className={styles.banner} data-unaffiliated={!alliance || undefined} data-compact={!!alliance&&tab!=='overview'||undefined}>
-   {(!alliance||tab==='overview')&&<CozyScene src="/images/cenas-cozy/alianca.jpg" position="center 45%" />}
    <span className={styles.crest}><CozySymbol name="alliance" size={56}/></span>
    <div><h1>{alliance?.name??'Nenhuma aliança'}</h1><p>{alliance?<><span className={styles.slots}>{alliance.members.length}/{ALLIANCE_LIMIT} reinos</span>{leader?'Você lidera':'Você faz parte'}</>:'Até 5 reinos'}</p></div>
    <span className={styles.bannerHelp}></span>
@@ -72,31 +74,35 @@ export default function CozyAlliance({data,act,locked,now}:CrownPanelProps){
   {alliance?<>
    <div className={styles.tabs} role="tablist" aria-label="Aliança">
     {tabs.map(([id,label],i)=>{
-     const novel=id==='overview'?hasNewHelp||hasNewGift:id==='members'?hasNewEntry:false;
+     const novel=id==='overview'?hasNewHelp||hasNewGift||hasTradeToAnswer:id==='members'?hasNewEntry:false;
      return <button key={id} ref={node=>{tabRefs.current[i]=node;}} id={`alliance-${id}-tab`} role="tab" aria-selected={tab===id} aria-controls={`alliance-${id}`} aria-description={novel?"Novidade":undefined} tabIndex={tab===id?0:-1} onClick={()=>setTab(id)} onKeyDown={event=>moveTab(event,i)}>{label}{data.world.persistent?novel&&<CozyNovelty/>:<>{id==='overview'&&waiting.length>0&&<span>{waiting.length}</span>}{id==='projects'&&active.length>0&&<span className={styles.bonusDot} aria-label={`${active.length} bônus ativo${active.length===1?'':'s'}`}>{active.length}</span>}{id==='members'&&leader&&!!alliance.requests?.length&&<span>{alliance.requests.length}</span>}</>}</button>;
     })}
    </div>
    <section role="tabpanel" id={`alliance-${tab}`} aria-labelledby={`alliance-${tab}-tab`} className={styles.content}>
     {tab==='overview'&&<>
      {data.world.persistent&&<CozyAllianceGifts data={data} act={act} locked={locked} now={now}/>}
+     {data.world.persistent&&<CozyAllianceTrades data={data} act={act} locked={locked} now={now}/>}
      {(shared.sanctuaryPacts??[]).filter(p=>p.allianceId===alliance.id&&(computed.sanctuaryThreats?.some(t=>t.pactId===p.id)||p.raids?.waves.some(w=>!!w.outcome))).slice(-2).map(p=><CozySanctuaryDefense key={p.id} pact={p} data={data} act={act} locked={locked} now={now}/>)}
      <section className={styles.helpSection} aria-labelledby="alliance-help-title">
       <div className={styles.sectionTitle}><h2 id="alliance-help-title">Pedidos de apoio</h2><span>{waiting.length?`${waiting.length} para ajudar`:'Todos acompanhados'}</span></div>
       <p className={styles.hint} id="alliance-support-help" role="status">{computed.readOnly?'A temporada terminou. Os registros continuam disponíveis.':!computed.started?'Os pedidos ficam disponíveis quando a temporada começar.':cooling?`Você poderá apoiar outro aliado em ${remaining(nextSupportAt,now)}. O apoio já enviado continua registrado.`:'Você pode apoiar um aliado por dia de jogo. Nenhuma tropa sai do seu reino.'}</p>
       {waiting.map(request=><article key={request.id} className={`${styles.card} ${styles.helpCard}`}>
        <div className={styles.requestHead}><span className={styles.requestIcon}><CozyArt src="/icons/action-defend.png" size={32}/></span><div><small>Um aliado precisa de você</small><h3>{playerName(request.requesterId)} <VisibleNotice id={unseen(supportNotice(request.id))} act={act}/></h3></div></div>
-       <p className={styles.arrival}><CozySymbol name="time" size={18}/>Horda do dia {request.waveDay} · em {remaining(request.arrivesAt,now)}</p>
+       <p className={styles.arrival}><CozySymbol name="time" size={18}/>{request.missionId?"Missão do Conselho":`Horda do dia ${request.waveDay}`} · em {remaining(request.arrivesAt,now)}</p>
        <div className={styles.supportOffer}><span><small>Seu apoio acrescenta</small><strong>+{number(computed.supportOffer)} <small>de defesa</small></strong></span><button disabled={locked||cooling} aria-label={`Apoiar ${playerName(request.requesterId)}`} aria-describedby="alliance-support-help" onClick={()=>void act({type:'support_send',requestId:request.id})}><CozySymbol name="alliance" size={18}/>{cooling?'Aguarde':'Ajudar'}</button></div>
-       <p className={styles.micro}>Sem custo de recursos · reconhecido após a horda usar o apoio.</p>
+       <p className={styles.micro}>{request.missionId?"Sem custo de recursos. Aumenta a chance de sucesso da missão.":"Sem custo de recursos · reconhecido após a horda usar o apoio."}</p>
       </article>)}
       {!waiting.length&&<div className={styles.calmState}><CozyArt src="/icons/status-success.png" size={35}/><div><strong>Nenhum aliado aguardando ajuda</strong></div></div>}
       {confirmed.length>0&&<details className={styles.confirmedSupport} open={waiting.length===0}><summary><CheckCircle2 size={16}/>Apoios confirmados <span>{confirmed.length}</span></summary>{confirmed.map(request=><div key={request.id} className={styles.supportReceipt}><strong>{playerName(request.requesterId)}</strong><span className={styles.success}><CheckCircle2 size={14}/><strong>Apoiado</strong> · +{number(request.power)} de defesa</span><p>{playerName(request.supporterId!)} · horda do dia {request.waveDay}</p></div>)}</details>}
      </section>
      {active.length>0&&<section aria-label="Bônus da aliança" className={styles.overviewBonuses}><div className={styles.sectionTitle}><h2>Seu reino está recebendo</h2><Sparkles size={18}/></div>{active.map(p=><button key={p.id} className={styles.bonusShortcut} onClick={()=>setTab('projects')}><CozyArt src={p.kind==='defense'?'/icons/action-defend.png':'/icons/recursos.png'} size={32}/><span><strong>{projectCopy(p.kind)}</strong><small>Ativo por mais {remaining(p.until!,now)}</small></span><ChevronRight size={17}/></button>)}</section>}
      <article className={`${styles.card} ${styles.hordeCard}`} aria-label="Proteção do seu reino">
-      <div className={styles.row}><CozyArt src="/icons/action-defend.png" size={30}/><h2>{horde?`Horda do dia ${horde.day}`:'Fronteiras em paz'}</h2></div>
+      <div className={styles.row}><CozyArt src="/icons/action-defend.png" size={30}/><h2>{mission?.miniMission?.title??(horde?`Horda do dia ${horde.day}`:'Fronteiras em paz')}</h2></div>
       {horde?<><p className={styles.arrival}><CozySymbol name="time" size={18}/>Chega em {remaining(horde.arrivesAt,now)}</p><div className={styles.metrics}><span>Sua defesa<strong>{number(computed.defensePower)}</strong></span><span>Apoio aliado<strong>+{number(horde.supportPower)}</strong></span><span>Força da horda<strong>{number(horde.power)}</strong></span></div><p className={styles.defenseStatus} data-ready={defenseGap===0}>{defenseGap?`Faltam ${number(defenseGap)} de defesa na força atual.`:'Sua defesa atual cobre a previsão da horda.'}</p>{computed.allianceDefenseBonus>0&&<p className={styles.hint}>Sua defesa já inclui +{number(computed.allianceDefenseBonus)} do projeto da aliança.</p>}</>:<p>As últimas defesas continuam no histórico abaixo.</p>}
-      <button className={styles.fullButton} disabled={locked||!horde||myRequest} onClick={()=>void act({type:'support_request'})}><Shield size={17}/>{mine?.supporterId?'Proteção confirmada':myRequest?'Apoio solicitado':'Pedir proteção'}</button>
+      {mission?.miniMission && <p>
+        Chance de sucesso {missionChance(mission.miniMission.successPercent!,mission.miniMission.enemyPower,mine?.power??0)}% · retorno em {remaining(mission.arrivesAt,now)}.
+      </p>}
+      {(!usesOptionalHordes(data.world)||mission)&&<button className={styles.fullButton} disabled={locked||(!horde&&!mission)||myRequest} onClick={()=>void act({type:'support_request'})}><Shield size={17}/>{mine?.supporterId?'Proteção confirmada':myRequest?'Apoio solicitado':'Pedir proteção'}</button>}
       {mine&&!mine.supporterId&&<p className={styles.hint}>Seu pedido está visível aos aliados. Aguarde um aceite antes da chegada.</p>}
      </article>
      <article className={`${styles.card} ${styles.projectShortcut}`}><div className={styles.sectionTitle}><h2>Objetivo compartilhado</h2><CozySymbol name="alliance" size={19}/></div><h3>{current?ALLIANCE_PROJECTS[current.kind].name:active.length?'Benefícios conquistados':'Um projeto para unir os reinos'}</h3><p>{current?`${metResources}/${requiredResources} metas de recursos completas. Cada ajuda aproxima o grupo do bônus.`:leader?'Escolha o próximo projeto para os reinos.':'O líder escolhe o projeto; cada reino ajuda como puder.'}</p><button className={styles.quiet} onClick={()=>setTab('projects')}>{current?'Ver o que falta e contribuir':'Ver projetos e bônus'}<ArrowRight size={15}/></button></article>

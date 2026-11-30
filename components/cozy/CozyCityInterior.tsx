@@ -2,15 +2,19 @@
 
 
 
-import {cityDecisionStory} from "@/lib/cozy/decision-presentation";
+import {cityDecisionStory,cityDecisionWeight} from "@/lib/cozy/decision-presentation";
+import type {CityLifeView,CityOutcome} from "@/lib/cozy/city-life";
 import {cityNotice,isNewNotice} from "@/lib/cozy/notices";
 import {cityTerritoryCells} from "@/lib/cozy/city-territory";
 import CozySymbol from "./CozySymbol";
-import {cityUpgradePreview} from "@/lib/cozy/upgrade-preview";
-import {cityWorksPreview} from "@/lib/cozy/city-works";
-import DecisionEffects,{resourceEffects} from "./DecisionEffects";
+import { CrownActionQuote } from "./CozyCrownUI";
+import CozyModalBack from "./CozyModalBack";
+import {cityUpgradeReadout} from "@/lib/cozy/upgrade-preview";
+import CozyPresentValue from "./CozyPresentValue";
+import {cityWorkQuote} from "@/lib/cozy/city-works";
+import DecisionEffects,{resourceEffects,type DecisionEffect} from "./DecisionEffects";
 import CozyPlans from './CozyPlans';
-import { orderExpectedLevel, orderQueued } from "@/lib/cozy/order-presentation";
+import { orderExpectedLevel, orderQueued, orderStartsAt } from "@/lib/cozy/order-presentation";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
@@ -22,24 +26,22 @@ import {
   Pencil,
   Plus,
   Sparkles,
-  X,
-  ChevronDown,
 } from "lucide-react";
 import {
-  HERO_ROLES,
-  SECTORS,
-  getCityDevelopment,
+  HERO_ROLES, HERO_CITY_SPECIALTIES,
+  cityBuiltLevels, cityReadyForMonument, cityStructureLimit, cityStructures,
   CITY_TYPES, getCityAppearance,
   getCityInfrastructure,
-  getCozyUpgradeDurationMs,
   planningCapacity,
-  upgradeCost,
 } from "@/lib/cozy/catalog";
 import type { CozyPayload, CozySector } from "@/lib/cozy/types";
+import type { CozyRoyalOrder } from "@/lib/cozy/royal-orders";
 import type { CozyCommand } from "./useCozyWorld";
 import CozyArt from "./CozyArt";
+import { cityBuildingArt } from "./cozy-building-art";
 import CozyMapArt from "./CozyMapArt";
 import styles from "./cozy-interior.module.css";
+import craft from "./cozy-craft.module.css";
 import {CozyNovelty,useNoticeVisible} from "./CozyNovelty";
 import {heroPortraits} from "./cozy-portraits";
 
@@ -52,6 +54,9 @@ type Props = {
   cityId: string;
   initialEntry?: CozyCityEntry;
   feedback?: ReactNode;
+  onBack?: () => void;
+  confirmedAction?: CozyCommand;
+  isWorkPending: (cityId: string, sector: CozySector) => boolean;
   onGovernment: () => void;
 };
 const art: Record<CozySector, string> = {
@@ -59,12 +64,24 @@ const art: Record<CozySector, string> = {
   economy: "/buildings/fazenda.png",
   society: "/buildings/habitacao.png",
   recruitment: "/buildings/quartel.png",
-  defense: "/icons/building-wall.png",
+  defense: "/images/cozy-interface/torre.webp",
 };
 const number = (value: number) =>
   new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 }).format(
     Math.floor(value),
   );
+
+function cityOutcomeEffects(outcome: CityOutcome, life: CityLifeView): DecisionEffect[] {
+  const satisfaction = Math.max(-life.contentment, Math.min(100-life.contentment,outcome.contentment));
+  const repair = Math.min(outcome.integrityRestore ?? 0, 100-life.integrity);
+  return [
+    ...resourceEffects({...outcome.rewards,materials:(outcome.rewards?.materials??0)+(outcome.materialsReward??0)}),
+    ...(satisfaction ? [{key:"trust",label:"Satisfação nesta cidade",icon:"/icons/influence-society.png",value:`${satisfaction>0?"+":""}${number(satisfaction)}`,negative:satisfaction<0}] : []),
+    ...(outcome.loyalty ? [{key:"loyalty",label:"Lealdade da cidade",icon:"/icons/influence-legacy.png",value:`${outcome.loyalty>0?"+":""}${outcome.loyalty}`,negative:outcome.loyalty<0}] : []),
+    ...(repair > 0 ? [{key:"repair",label:"Integridade das estruturas",icon:"/icons/building-wall.png",value:`+${number(repair)}%`}] : []),
+    ...(outcome.productionBonus ? [{key:"production",label:"Eficiência-base por 2 dias de jogo",icon:"/icons/building-production.png",value:`+${outcome.productionBonus}%`}] : []),
+  ];
+}
 const remaining = (at: number, now: number) => {
   const minutes = Math.max(0, Math.ceil((at - now) / 60_000));
   if (!minutes) return "Concluindo…";
@@ -80,14 +97,22 @@ function SectorSheet({
   children,
   onClose,
   tone,
+  closeLabel = "Fechar setor",
 }: {
   tone?: CozySector;
+  closeLabel?: string;
   title: string;
   children: ReactNode;
   onClose: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const page = useRef<HTMLElement>(null);
   useEffect(() => {
+    if (tone) {
+      page.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      page.current?.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+      return;
+    }
     const dialog = ref.current;
     const trigger = document.activeElement;
     dialog?.showModal();
@@ -102,11 +127,17 @@ function SectorSheet({
           trigger.focus({ preventScroll: true });
       });
     };
-  }, []);
+  }, [tone]);
+  if (tone) return (
+    <section ref={page} className={`${styles.workshop} ${craft.workshop}`} data-city-workspace data-sector={tone} aria-label={title}>
+      <CozyModalBack label={closeLabel} onClick={onClose} back inline />
+      {children}
+    </section>
+  );
   return (
     <dialog
       ref={ref}
-      className={styles.sheet}
+      className={`${styles.sheet} kw-floating-modal`}
       data-sector={tone}
       aria-label={title}
       onCancel={(event) => {
@@ -114,29 +145,14 @@ function SectorSheet({
         onClose();
       }}
       onClick={(event) => {
-        if (event.target !== event.currentTarget) return;
-        const rect = event.currentTarget.getBoundingClientRect();
-        if (
-          event.clientX < rect.left ||
-          event.clientX > rect.right ||
-          event.clientY < rect.top ||
-          event.clientY > rect.bottom
-        )
-          onClose();
+        if (event.target === event.currentTarget) onClose();
       }}
     >
-      <header className={styles.sheetHeader}>
-        <span>{title}</span>
-        <button
-          type="button"
-          aria-label="Fechar setor"
-          onClick={onClose}
-          autoFocus
-        >
-          <X size={21} />
-        </button>
-      </header>
-      <div className={styles.sheetBody}>{children}</div>
+      <CozyModalBack label={closeLabel} onClick={onClose} back />
+      <div className="kw-modal-pane">
+        <header className={styles.sheetHeader}><span>{title}</span></header>
+        <div className={styles.sheetBody}>{children}</div>
+      </div>
     </dialog>
   );
 }
@@ -149,35 +165,67 @@ export default function CozyCityInterior({
   cityId,
   initialEntry = "sectors",
   feedback,
+  onBack,
+  confirmedAction,
+  isWorkPending,
   onGovernment,
 }: Props) {
   const [localPick,setLocalPick]=useState<{decisionId:string;optionId:string}|null>(null);
+  const [savingDecision, setSavingDecision] = useState(false);
+  const [royalPick,setRoyalPick]=useState<CozyRoyalOrder | null>(null);
   const [tab, setTab] = useState<"sectors" | "decisions">(initialEntry === "decisions" ? "decisions" : "sectors");
   const [selected, setSelected] = useState<CozySector | null>(initialEntry === "sectors" || initialEntry === "decisions" ? null : initialEntry);
   const [renaming, setRenaming] = useState(false);
-  const [batch, setBatch] = useState<ReturnType<typeof cityWorksPreview> | null>(null);
   const [name, setName] = useState("");
   const [typeOpen,setTypeOpen]=useState(false);
   const [candidate,setCandidate]=useState<keyof typeof CITY_TYPES|null>(null);
-  const benefits={neutral:"Sem especialização",metropole:"+5% de materiais nesta cidade",celeiro:"+5% de suprimentos nesta cidade",bastiao:"+5% à força das muralhas desta cidade",posto_avancado:"+10 vagas no exército do reino"};
   const [heroPicker,setHeroPicker]=useState(false);
   const [chosenHero, setChosenHero] = useState("");
   const nameInput = useRef<HTMLInputElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const interior = useRef<HTMLDivElement>(null);
+  const lastSector = useRef(selected);
   const id = useId();
+  useEffect(() => {
+    const previous = lastSector.current;
+    lastSector.current = selected;
+    if (selected || !previous) return;
+    const target = tab === "sectors" ? interior.current?.querySelector<HTMLButtonElement>(`button[data-sector="${previous}"]`) : tabRefs.current[1];
+    target?.focus({ preventScroll: true });
+  }, [selected, tab]);
   useEffect(() => {
     if (renaming) nameInput.current?.focus({ preventScroll: true });
   }, [renaming]);
   const { state, computed } = data;
   const life = computed.cityLife[cityId];
+  const cityEvents = new Set<string>(life?.royalEvents?.map(event=>event.name));
+  if (life?.event) cityEvents.add(life.event);
+  if (data.world.cityBuildings && computed.playerThreats?.some(attack=>attack.cityId===cityId)) cityEvents.add("Ataque a caminho");
+  const royalQuote = life?.royalOrders?.find(quote=>quote.id===royalPick);
   const author = life?.decision?.author;
   const noticeId = data.world.persistent && life?.decision ? cityNotice(life.decision.id) : undefined;
   const unseen = Boolean(noticeId && isNewNotice(state,noticeId));
   const noticeRef = useNoticeVisible(unseen && tab==="decisions" && !selected && !heroPicker && !typeOpen && !renaming ? noticeId : undefined,act);
   const city = state.cities.find((entry) => entry.id === cityId);
   if (!city) return <p>Escolha outra cidade do seu reino.</p>;
+  const decisionAction = confirmedAction?.type === "city_decision" && confirmedAction.cityId === cityId ? confirmedAction : undefined;
+  const resolvedDecision = decisionAction && state.reports.find(report => report.cityDecision
+    ? report.cityDecision.id === decisionAction.decisionId && report.cityDecision.optionId === decisionAction.optionId
+    : report.kind === "council" && report.title === `${city.name}: decisão concluída` &&
+      (!report.location || report.location.q === city.q && report.location.r === city.r));
+  const receiptAuthor = resolvedDecision?.decisionAuthor;
+  const setback = resolvedDecision?.cityDecision?.succeeded === false;
+  async function confirmLocalDecision(decisionId: string, optionId: string) {
+    setSavingDecision(true);
+    try { await act({type:"city_decision", cityId, decisionId, optionId}); }
+    finally { setSavingDecision(false); }
+  }
+
+  const benefits={neutral:"Sem especialização",metropole:"+5% de materiais nesta cidade",celeiro:"+5% de suprimentos nesta cidade",
+    bastiao:city.cityBuildings?"+5% à defesa do Quartel":"+5% à força das muralhas desta cidade",
+    posto_avancado:"+10 vagas no exército do reino"};
   const territory=cityTerritoryCells(state,data.shared,city.id);
-  const infrastructure=computed.influenceDetails.cities[city.id]??getCityInfrastructure(city);
+  const infrastructure = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 }).format(computed.influenceDetails.cities[city.id] ?? getCityInfrastructure(city));
   const hero = state.heroes.find((entry) => entry.id === city.heroId);
   const cityOrders = state.orders.filter(entry => entry.kind === "upgrade" && entry.cityId === city.id)
     .sort((a, b) => a.arrivesAt - b.arrivesAt);
@@ -185,7 +233,12 @@ export default function CozyCityInterior({
   const waiting = cityOrders.filter(orderQueued);
   const allowsPlans = data.world.mode === "express" || data.world.economyVersion === 3;
   const addToQueue = allowsPlans && cityOrders.length > 0;
-  const development = getCityDevelopment(city);
+  const structures = cityStructures(city);
+  const maxLevel = cityStructureLimit(city);
+  const monumentReady = cityReadyForMonument(city);
+  const rulerGoverns = Boolean(data.world.foundingOnboarding && city.cityBuildings && city.capital);
+  const structureName = city.cityBuildings ? "edifício" : "setor";
+  const structureArt = (key: CozySector) => city.cityBuildings ? cityBuildingArt[key] : art[key];
   const appearance = getCityAppearance(city);
   const freeHeroes = state.heroes.filter(
     (entry) =>
@@ -205,35 +258,36 @@ export default function CozyCityInterior({
       : locked
         ? "Aguarde a confirmação da ação."
         : "";
-  const works = data.world.persistent && computed.started && !computed.readOnly
-    ? cityWorksPreview(state,city,computed.dayMs,now) : null;
-  const sector = SECTORS.find((entry) => entry.id === selected);
-  const level = selected ? city.sectors[selected] +
-    (addToQueue ? cityOrders.filter(entry => entry.sector === selected).length : 0) : 0;
-  const preview = selected ? cityUpgradePreview(data, cityId, selected, level) : null;
-  const cost = selected && level < 10 ? upgradeCost(state, level) : 0;
   const startsAt = addToQueue ? Math.max(now, ...cityOrders.map(entry => entry.arrivesAt)) : now;
-  const duration = selected
-    ? getCozyUpgradeDurationMs(state, { ...city, sectors: { ...city.sectors, [selected]: level } }, selected, computed.dayMs)
+  const queueFull = addToQueue && waiting.length >= planningCapacity(state);
+  const upgradeQuote = (key: CozySector) => {
+    const level = city.sectors[key] + (addToQueue ? cityOrders.filter(entry => entry.sector === key).length : 0);
+    const { materials: cost, duration } = level < maxLevel
+      ? cityWorkQuote(state, city, key, level, computed.dayMs) : { materials: 0, duration: 0 };
+    const reason = lockReason || (
+      level >= maxLevel ? city.sectors[key] >= maxLevel ? "Nível máximo." : `O nível ${maxLevel} já está previsto.`
+      : queueFull ? "Fila cheia."
+      : order && !allowsPlans ? order.sector === key ? `Em evolução · ${remaining(order.arrivesAt, now)}`
+        : "Conclua a obra atual desta cidade para iniciar outra."
+      : computed.endsAt !== null && startsAt + duration > computed.endsAt ? "Não há tempo para concluir antes do fim da temporada."
+      : state.resources.materials < cost ? `Faltam ${number(Math.ceil(cost - state.resources.materials))} materiais.` : ""
+    );
+    return { level, cost, arrivesAt: startsAt + duration, reason };
+  };
+  const sector = structures.find((entry) => entry.id === selected);
+  const isEconomy = selected === "economy";
+  const detailQuote = selected ? upgradeQuote(selected) : null;
+  const preview = selected && detailQuote ? cityUpgradeReadout(data, cityId, selected, detailQuote.level) : null;
+  const workProgress = order
+    ? Math.max(0, Math.min(1, (now - orderStartsAt(order)) / Math.max(1, order.arrivesAt - orderStartsAt(order)))) * 100
     : 0;
-  const noTime = computed.endsAt !== null && startsAt + duration > computed.endsAt;
-  const reason =
-    lockReason ||
-    (level >= 10
-      ? city.sectors[selected!] >= 10 ? "Nível máximo." : "O nível 10 já está previsto."
-      : addToQueue && waiting.length >= planningCapacity(state)
-        ? "Fila cheia."
-      : order && !allowsPlans
-        ? order.sector === selected
-          ? `Em evolução · ${remaining(order.arrivesAt, now)}`
-          : "Conclua a obra atual desta cidade para iniciar outra."
-        : noTime
-          ? "Não há tempo para concluir antes do fim da temporada."
-          : state.resources.materials < cost
-            ? `Faltam ${number(Math.ceil(cost - state.resources.materials))} materiais.`
-            : "");
   const sectorBenefit = (key: CozySector) => {
     if (!life) return null;
+    if (city.cityBuildings) {
+      if (key === "administration") return <span>{rulerGoverns ? "Bônus do soberano" : "Especialidade do herói"}</span>;
+      if (key === "economy") return <><CozySymbol name="materials" size={21}/><b>{number(life.production.materials)}</b><span>materiais/dia</span></>;
+      if (key === "defense") return <><b>{number(life.loyalty ?? 0)}%</b><span>lealdade</span></>;
+    }
     if (key === 'administration') return <><CozySymbol name="materials" size={21}/><b>+{number(life.administrationMaterials)}</b><span>/dia por nível</span></>;
     if (key === 'economy') return <><CozySymbol name="materials" size={21}/><b>{number(life.production.materials)}</b><CozySymbol name="supplies" size={21}/><b>{number(life.production.supplies)}</b><span>/dia</span></>;
     if (key === 'society') return <><CozyArt src="/icons/influence-society.png" size={21}/><b>{number(life.contentment)}%</b><span>{life.status}</span></>;
@@ -244,18 +298,91 @@ export default function CozyCityInterior({
     ? HERO_ROLES.find((entry) => entry.id === hero.role)
     : null;
 
+  const monument = (
+    <article className={`${styles.decisionCard} ${styles.wonderCard}`}>
+            <div className={styles.decisionHeading}>
+              <CozyArt src="/buildings/maravilha.png" size={64} />
+              <div>
+                <h3>{city.cityBuildings ? "Monumento" : "Maravilha"}</h3>
+                <p>
+                  {city.wonder
+                    ? "Um marco na história da sua cidade."
+                    : !monumentReady
+                      ? "Disponível com os cinco setores no nível 10."
+                      : "Celebre o auge da sua cidade."}
+                </p>
+              </div>
+            </div>
+            {city.wonder ? (
+              <span className={styles.complete}>
+                <CheckCircle2 size={16} />
+                Construída
+              </span>
+            ) : (
+              monumentReady && (
+                <>
+                  {computed.influenceDetails.conquests.wonders>=2&&<p className={styles.notice}>A parcela de Conquistas por Maravilhas está completa. Esta obra não acrescenta pontos nessa parcela.</p>}
+                  <div className={styles.wonderAction}>
+                    <button
+                      type="button"
+                      className={`${styles.primary} ${craft.action} ${craft.upgradeAction}`}
+                      aria-label="Construir"
+                      aria-describedby={`${id}-monument-quote`}
+                      disabled={
+                        locked ||
+                        state.resources.materials < computed.wonderCost
+                      }
+                      onClick={() =>
+                        void act({ type: "wonder", cityId: city.id })
+                      }
+                    >
+                      <span>Construir</span>
+                      <CrownActionQuote amount={computed.wonderCost} id={`${id}-monument-quote`}/>
+                    </button>
+                  </div>
+                  {state.resources.materials < computed.wonderCost && (
+                    <p className={styles.notice}>
+                      Faltam{" "}
+                      {number(
+                        Math.ceil(
+                          computed.wonderCost - state.resources.materials,
+                        ),
+                      )}{" "}
+                      materiais.
+                    </p>
+                  )}
+                </>
+              )
+            )}
+          </article>
+  );
+
   return (
-    <div className={styles.interior}>
-      <header className={styles.cityHeader}>
+    <div className={styles.interior} ref={interior}>
+      <div hidden={Boolean(selected)}>
+      <header className={styles.cityHeader} data-from-panorama={Boolean(onBack) || undefined}>
+        {onBack && <CozyModalBack label="Voltar para o Reino" onClick={onBack} back inline />}
         <div className={styles.identity}>
           <h2>{city.name}</h2><button type="button" className={styles.editIdentity} aria-label="Editar cidade" onClick={()=>{setName(city.name);setRenaming(true);}}><Pencil size={17}/></button>
-          {data.world.persistent&&<button type="button" className={styles.cityHero} aria-label="Gerenciar herói da cidade" title={hero?.name}
+          {data.world.persistent&&!rulerGoverns&&<button type="button" className={styles.cityHero} aria-label="Gerenciar herói da cidade" title={hero?.name}
             onClick={()=>{setSelected(null);setTab("decisions");setHeroPicker(true);}}>
             {hero?<CozyArt src={heroPortraits[hero.role]} size={30}/>:<Plus size={18}/>}
           </button>}
-          <button type="button" className={styles.typeBadge} disabled={city.capital} onClick={()=>{setCandidate(null);setTypeOpen(true);}}>{city.capital?"Capital ♛":city.cityClass&&city.cityClass!=="neutral"?`${CITY_TYPES[city.cityClass]} · fixo`:"Escolher tipo ▾"}</button>
+          {city.capital
+            ? city.name.trim().toLocaleLowerCase("pt-BR") !== "capital" && <small className={styles.capitalBadge}>Capital</small>
+            : <button type="button" className={styles.typeBadge} onClick={()=>{setCandidate(null);setTypeOpen(true);}}>
+              {city.cityClass&&city.cityClass!=="neutral"?`${CITY_TYPES[city.cityClass]} · fixo`:"Escolher tipo ▾"}
+            </button>}
         </div>
-        <div className={styles.infraScore}><small>Infra do reino</small><strong aria-label={`Infraestrutura do reino: ${data.computed.influence.infrastructure} de 500`}>{data.computed.influence.infrastructure}/500</strong><small><span aria-label={`Influência desta cidade: ${infrastructure} pontos`}>{infrastructure} pts</span> · <span aria-label={`Território desta cidade: ${territory.length} hexágonos`}>{territory.length} hex</span></small></div>
+        <div className={styles.infraScore}>
+          {city.cityBuildings && <strong aria-label={`Nível da cidade: ${cityBuiltLevels(city)} de ${maxLevel * structures.length}`}>
+            <small>Nível </small>{cityBuiltLevels(city)}<small>/{maxLevel * structures.length}</small>
+          </strong>}
+          <span className={styles.infraCaption} aria-label={`Influência desta cidade: ${infrastructure} pontos`}>
+            {infrastructure} influência
+          </span>
+          {!city.cityBuildings && <small aria-label={`Território desta cidade: ${territory.length} hexágonos`}>{territory.length} hex</small>}
+        </div>
         
       </header>
       {data.world.combatMode==='competitive'&&state.capitalSelectionPending&&!state.defeat&&<div className={styles.construction} aria-label="Escolha da nova capital"><strong>{city.capital?'Capital provisória':city.name}</strong><button type="button" className={styles.primary} disabled={Boolean(lockReason)||(city.integrity??100)<=0} onClick={()=>void act({type:'capital_choose',cityId:city.id})}>Confirmar como capital</button></div>}
@@ -305,7 +432,7 @@ export default function CozyCityInterior({
       <div className={styles.tabs} role="tablist" aria-label="Áreas da cidade">
         {(
           [
-            ["sectors", "Setores"],
+            ["sectors", city.cityBuildings ? "Edifícios" : "Setores"],
             ["decisions", "Decisões"],
           ] as const
         ).map(([value, label], index) => (
@@ -316,7 +443,9 @@ export default function CozyCityInterior({
               tabRefs.current[index] = element;
             }}
             role="tab"
-            aria-description={value==="decisions" && unseen ? "Novidade" : undefined}
+            aria-label={label}
+            aria-description={value==="decisions" && (unseen || life?.decision || life?.attention?.length) ? "Há situações para acompanhar" :
+              value==="sectors" && city.cityBuildings && monumentReady ? "Monumento disponível" : undefined}
             id={`${id}-${value}`}
             aria-controls={`${id}-${value}-panel`}
             aria-selected={tab === value}
@@ -335,7 +464,7 @@ export default function CozyCityInterior({
             }}
           >
             {label}
-            {value==="decisions"&&unseen&&<> <CozyNovelty/></>}
+            {value==="decisions"&&(unseen || Boolean(life?.decision) || Boolean(life?.attention?.length))&&<> <CozyNovelty/></>}
           </button>
         ))}
       </div>
@@ -345,75 +474,66 @@ export default function CozyCityInterior({
           id={`${id}-sectors-panel`}
           aria-labelledby={`${id}-sectors`}
         >
-          {order&&!data.world.foundingOnboarding&&!computed.readOnly&&<aside className={styles.construction} aria-label="Obra em andamento"><CozyMapArt name={appearance.stage===1?"cityConstructionStage1":appearance.stage===2?"cityConstructionStage2":"cityConstructionStage3"} size={78}/><div><small>Obra em andamento</small><strong>{SECTORS.find(s=>s.id===order.sector)?.name??'Melhoria da cidade'}</strong><span><CozySymbol name="time" size={18}/>{remaining(order.arrivesAt,now)}</span></div><button type="button" onClick={()=>order.sector&&setSelected(order.sector)} aria-label="Ver detalhes da obra"><ChevronRight size={19}/></button></aside>}
-          {works && works.works.length > 1 && <button type="button" className={styles.batchLink}
-            disabled={locked} onClick={()=>setBatch(works)}>
-            <Hammer size={18} aria-hidden="true"/>Planejar obras <b>{works.works.length}</b><ChevronRight size={16} aria-hidden="true"/>
-          </button>}
-          <div className={styles.sectors}>
-            {SECTORS.map((item) => {
+          {order&&!data.world.foundingOnboarding&&!computed.readOnly&&<aside className={styles.construction} aria-label="Obra em andamento"><CozyMapArt name={appearance.stage===1?"cityConstructionStage1":appearance.stage===2?"cityConstructionStage2":"cityConstructionStage3"} size={78}/><div><small>Obra em andamento</small><strong>{structures.find(s=>s.id===order.sector)?.name??'Melhoria da cidade'}</strong><span><CozySymbol name="time" size={18}/>{remaining(order.arrivesAt,now)}</span></div><button type="button" onClick={()=>order.sector&&setSelected(order.sector)} aria-label="Ver detalhes da obra"><ChevronRight size={19}/></button></aside>}
+          <div className={`${styles.sectors} ${styles.townscape}`} data-city-buildings={city.cityBuildings || undefined}>
+            {structures.map((item) => {
               const active = order?.sector === item.id ? order : undefined;
               const position = waiting.findIndex(entry => entry.sector === item.id);
               const job = active ?? waiting[position];
               const target = job ? orderExpectedLevel(job, city.sectors[item.id]) + 1 : 0;
               const later = waiting.filter(entry => entry.sector === item.id).length - (active ? 0 : 1);
+              const quote = upgradeQuote(item.id);
+              const quoteId = `${id}-quick-upgrade-${item.id}`;
+              const waitingForConfirmation = isWorkPending(city.id, item.id);
               return (
-              <button
-                type="button"
-                key={item.id}
-                className={styles.sectorCard}
-                data-sector={item.id}
-                data-upgrading={order?.sector === item.id || undefined}
-                onClick={() => setSelected(item.id)}
-                aria-label={`Ver setor ${item.name}`}
-                aria-describedby={`${id}-level-${item.id}${job ? ` ${id}-work-${item.id}` : ""}`}
-              >
-                <span className={styles.sectorImage}>
-                  <CozyArt src={art[item.id]} size={100} />
-                </span>
-                <span
-                  className={styles.level}
-                  id={`${id}-level-${item.id}`}
-                  role="img"
-                  data-sector-level={city.sectors[item.id]}
-                  aria-label={`Nível ${city.sectors[item.id]} de 10`}
+              <div key={item.id} className={styles.sectorTile}>
+                <button
+                  type="button"
+                  className={styles.sectorCard}
+                  data-sector={item.id}
+                  data-upgrading={order?.sector === item.id || undefined}
+                  onClick={() => setSelected(item.id)}
+                  aria-label={`Ver ${structureName} ${item.name}`}
+                  aria-describedby={`${id}-level-${item.id}${job ? ` ${id}-work-${item.id}` : ""}`}
                 >
-                  <CozyArt
-                    src={`/icons/${String(city.sectors[item.id]).padStart(2, "0")}.png`}
-                    size={45}
-                  />
-                </span>
-                <span className={styles.sectorCopy}>
-                  <strong>{item.name}</strong>
-                  <small className={styles.sectorMetric}>{sectorBenefit(item.id)}</small>
-                  {job ? (
-                    <span className={styles.cardFoot} id={`${id}-work-${item.id}`}>
-                      <strong>{city.sectors[item.id]} → {target}</strong>
-                      {active ? <Hammer size={15} aria-hidden="true"/> : <CozySymbol name="time" size={15}/>}
-                      <span>{active ? new Date(job.arrivesAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : `${position + 1}ª na fila`}</span>
-                      {later > 0 && <span>+{later} na fila</span>}
-                    </span>
-                  ) : <span className={styles.sectorProgress} aria-hidden="true">{Array.from({length:10},(_,i)=><i key={i} data-filled={i<city.sectors[item.id]||undefined}/>)}</span>}
-                </span>
-              </button>
+                  <span className={styles.sectorImage}>
+                    <CozyArt src={structureArt(item.id)} size={100} />
+                  </span>
+                  <span
+                    className={styles.level}
+                    id={`${id}-level-${item.id}`}
+                    role="img"
+                    data-sector-level={city.sectors[item.id]}
+                    aria-label={`Nível ${city.sectors[item.id]} de ${maxLevel}`}
+                  >
+                    <span>{city.sectors[item.id]}</span>
+                  </span>
+                  <span className={styles.sectorCopy}>
+                    <strong>{item.name}</strong>
+                    <small className={styles.sectorMetric}>{sectorBenefit(item.id)}</small>
+                    {job ? (
+                      <span className={styles.cardFoot} id={`${id}-work-${item.id}`}>
+                        <span>{active ? `Obra · ${target}` : `Na fila · ${target}`}</span>
+                        {later > 0 && <span>+{later} na fila</span>}
+                      </span>
+                    ) : <span className={styles.sectorProgress} aria-hidden="true">{Array.from({length:maxLevel},(_,i)=><i key={i} data-filled={i<city.sectors[item.id]||undefined}/>)}</span>}
+                  </span>
+                </button>
+                {(!computed.readOnly && computed.started) && (quote.level < maxLevel ? <>
+                  <button type="button" className={styles.quickUpgrade} data-command-feedback
+                    aria-label={addToQueue ? `Agendar ${item.name}` : `Evoluir ${item.name}`}
+                    aria-describedby={`${quoteId}${quote.reason ? ` ${quoteId}-reason` : ""}`}
+                    disabled={Boolean(quote.reason) || waitingForConfirmation}
+                    onClick={() => void act({type:addToQueue ? "plan_upgrade" : "upgrade", cityId, sector:item.id, expectedLevel:quote.level})}>
+                    <span>{waitingForConfirmation ? "Confirmando…" : `${addToQueue ? "Agendar" : "Evoluir"} · ${quote.level + 1}`}</span>
+                    <CrownActionQuote id={quoteId} amount={quote.cost} duration={remaining(quote.arrivesAt, now)} />
+                  </button>
+                  {quote.reason && <span className={styles.quickReason} id={`${quoteId}-reason`}>{quote.reason}</span>}
+                </> : <small className={styles.quickStatus}>{city.sectors[item.id] >= maxLevel ? "Nível máximo" : "Último nível reservado"}</small>)}
+              </div>
             );})}
           </div>
-          {batch && <SectorSheet title="Planejar obras" onClose={()=>setBatch(null)}>
-            <ul className={styles.batchWorks} aria-label="Ordem das melhorias">
-              {batch.works.map(({sector,level})=><li key={sector}>
-                <CozyArt src={art[sector]} size={30}/><strong>{SECTORS.find(item=>item.id===sector)?.name}</strong>
-                <span>{level} <ArrowRight size={14} aria-label="para"/> {level+1}</span>
-              </li>)}
-            </ul>
-            <div className={styles.upgradeSummary}>
-              <span aria-label={`Custo: ${number(batch.materials)} materiais`}><CozySymbol name="materials" size={24}/><strong>{number(batch.materials)}</strong></span>
-              <span aria-label={`Última obra em ${remaining(batch.arrivesAt,now)}`}><CozySymbol name="time" size={22}/><strong>{remaining(batch.arrivesAt,now)}</strong></span>
-            </div>
-            <button type="button" className={styles.primary} disabled={Boolean(lockReason)} onClick={async()=>{
-              await act({type:"plan_city_works",cityId,works:batch.works});
-              setBatch(current=>current===batch?null:current);
-            }}>Reservar {batch.works.length} obras</button>
-          </SectorSheet>}
+          {city.cityBuildings && (city.wonder || monumentReady) && monument}
         </section>
       ) : (
         <section
@@ -422,45 +542,94 @@ export default function CozyCityInterior({
           aria-labelledby={`${id}-decisions`}
           className={styles.decisions}
         >
+          {life?.loyalty !== undefined && <div className={styles.cityWellbeing}>
+            <label>Satisfação <strong>{number(life.contentment)}%</strong><meter aria-label="Satisfação da cidade" min={0} max={100} value={life.contentment} /></label>
+            <label>Lealdade <strong>{number(life.loyalty)}%</strong><meter aria-label="Lealdade da cidade" min={0} max={100} value={life.loyalty} /></label>
+          </div>}
+          {cityEvents.size > 0 && <p className={styles.cityEvents} aria-label="Acontecimentos da cidade">
+            {[...cityEvents].map((event,index)=><span key={event}>{index>0&&<span aria-hidden="true"> · </span>}<span>{event}</span></span>)}
+          </p>}
           {lockReason && <p className={styles.notice}>{lockReason}</p>}
           {life&&life.contentment<60&&<aside className={styles.crisisNotice} role="status"><strong>{life.status} · satisfação {number(life.contentment)}%</strong><p>{life.daysToRupture!==null?`Recupere a satisfação para pelo menos 35%. Se a crise continuar por mais ${life.daysToRupture} dias de jogo, esta cidade pode se separar.`:"A confiança no governo precisa de atenção. As decisões locais ajudam a recuperar a cidade."}</p></aside>}
           {life&&life.integrity<100&&<aside className={styles.crisisNotice}><strong>Integridade das estruturas: {life.integrity}%</strong><p>Produção e defesa estão reduzidas. {data.world.persistent ? '' : city.capital?"A capital permanece no reino, mesmo após uma derrota.":"Novos ataques podem causar a perda desta colônia."} Os reparos preservam os níveis que você construiu.</p></aside>}
 
-          {(!city.renamedBy?.includes(state.playerId)||(!city.capital&&(!city.cityClass||city.cityClass==="neutral")))&&<div className={styles.firstChoices}>
-            {!city.renamedBy?.includes(state.playerId)&&<button type="button" onClick={()=>{setName(city.name);setRenaming(true);}}><Pencil size={20}/><span>Dar um nome à cidade</span><ArrowRight size={17}/></button>}
-            {!city.capital&&(!city.cityClass||city.cityClass==="neutral")&&<button type="button" onClick={()=>{setCandidate(null);setTypeOpen(true);}}><Sparkles size={20}/><span>Escolher especialização</span><ArrowRight size={17}/></button>}
-          </div>}
           {life&&<article className={styles.decisionCard} aria-label="Decisão local da cidade">
-            <div className={styles.localScene} data-sector={life.decision?.sector??'society'}
+            <div className={styles.localScene} data-quiet={!life.decision || undefined} data-sector={life.decision?.sector??'society'}
               data-scene={life.decision?.id.split(":").at(-1)} ref={noticeRef}>
               <span className={styles.localDay}>{life.decision?`Dia de jogo ${life.decision.day??computed.day} · Na cidade`:computed.readOnly?"Memórias da cidade":!computed.started?"Aguardando a abertura":"Por hoje, tudo cuidado"}</span>
+              {city.cityBuildings&&life.decision&&<span className={styles.localDay}>Peso {cityDecisionWeight(life.decision.id)}</span>}
               <h3>{life.decision?.title??(computed.readOnly?"Histórico da cidade":!computed.started?"Um novo começo":"Decisão registrada")}</h3>
             </div>
             {author&&<div className={styles.localAuthor}><CozyArt src={heroPortraits[author.role]} size={36}/><span><strong>{author.name}</strong><small>{city.name}</small></span></div>}
-            {life.decision?<p className={styles.localStory}>{cityDecisionStory(life.decision.id)}</p>:computed.started&&!computed.readOnly?<p className={styles.localStory}>Novas situações no próximo dia de jogo.</p>:null}
-            {life.decision?.options.map(option=>{const affordable=Object.entries(option.cost).every(([resource,cost])=>state.resources[resource as keyof typeof state.resources]>=cost!);return <div key={option.id} className={styles.localChoiceFrame} data-selected={localPick?.decisionId===life.decision?.id&&localPick.optionId===option.id||undefined}>
+            {rulerGoverns&&state.king?.alive&&<div className={styles.localAuthor}>
+              <CozyArt src="/icons/nav-empire.png" size={36}/><span><strong>{state.king.nickname}</strong><small>Governa a capital</small></span>
+            </div>}
+            {life.decision&&<p className={styles.localStory}>{cityDecisionStory(life.decision.id)}</p>}
+            {life.decision?.options.map(option=>{
+              const affordable=Object.entries(option.cost).every(([resource,cost])=>state.resources[resource as keyof typeof state.resources]>=cost!);
+              const cost=resourceEffects(option.cost,true);
+              const effects=cityOutcomeEffects(option,life);
+              const failure=option.chance ? cityOutcomeEffects(option.chance.failure,life) : [];
+              const chosen=localPick?.decisionId===life.decision?.id&&localPick.optionId===option.id;
+              return <div key={option.id} className={styles.localChoiceFrame} data-selected={chosen||undefined}>
             <button className={styles.localChoice} disabled={Boolean(lockReason)||!affordable} onClick={()=>state.progression?.balance?.unifiedRules?setLocalPick({decisionId:life.decision!.id,optionId:option.id}):void act({type:"city_decision",cityId:city.id,decisionId:life.decision!.id,optionId:option.id})} aria-pressed={state.progression?.balance?.unifiedRules?localPick?.decisionId===life.decision?.id&&localPick.optionId===option.id:undefined} aria-label={`${state.progression?.balance?.unifiedRules?'Escolher':'Decidir'}: ${option.label}`}>
               <strong>{option.label}</strong>
 
               {!affordable&&<small>Recursos insuficientes.</small>}
             </button>
-            <DecisionEffects flow label="Efeitos da decisão local" items={[
-              ...resourceEffects(option.cost,true),
-              ...resourceEffects({...option.rewards,materials:(option.rewards?.materials??0)+(option.materialsReward??0)}),
-              ...(option.contentment?[{key:'trust',label:'Satisfação nesta cidade',icon:'/icons/influence-society.png',value:`${option.contentment>0?'+':''}${number(option.contentment>0?Math.min(option.contentment,100-life.contentment):Math.max(option.contentment,-life.contentment))}`,negative:option.contentment<0}]:[]),
-              ...(option.integrityRestore?[{key:'repair',label:'Integridade das estruturas',icon:'/icons/building-wall.png',value:`+${number(Math.min(option.integrityRestore,100-life.integrity))}%`}]:[]),
-              ...(option.productionBonus?[{key:'production',label:'Eficiência-base por 2 dias de jogo',icon:'/icons/building-production.png',value:`+${option.productionBonus}%`}]:[]),
-            ]}/>
-            {option.chance&&<div className={styles.localRisk}><details><summary>{option.chance.successPercent}% de sucesso</summary><small>O custo é gasto também se falhar.</small></details><span>Se falhar</span><DecisionEffects label="Se a decisão local falhar" items={[
-              ...resourceEffects(option.chance.failure.rewards??{}),
-              ...(option.chance.failure.contentment?[{key:'trust',label:'Satisfação nesta cidade',icon:'/icons/influence-society.png',value:String(option.chance.failure.contentment),negative:true}]:[]),
-            ]}/></div>}
+            {option.chance ? <div className={styles.localRisk}>
+              <strong>{option.chance.successPercent}% de sucesso</strong>
+              {cost.length>0&&<div><span>Custo em qualquer resultado</span><DecisionEffects label="Custo da decisão com risco" items={cost}/></div>}
+              <div><span>Se der certo</span>{effects.length>0 ? <DecisionEffects label="Se a decisão local der certo" items={effects}/> : <small>Sem efeito adicional.</small>}</div>
+              <div><span>Se falhar</span>{failure.length>0 ? <DecisionEffects label="Se a decisão local falhar" items={failure}/> : <small>Sem efeito adicional.</small>}</div>
+            </div> : <DecisionEffects flow label="Efeitos da decisão local" items={[...cost,...effects]}/>}
+            {state.progression?.balance?.unifiedRules&&chosen&&localPick&&<button type="button"
+              className={`${styles.localConfirm} ${craft.action}`} disabled={Boolean(lockReason)||!affordable}
+              onClick={()=>void confirmLocalDecision(localPick.decisionId, option.id)}>
+              <Check size={18}/>Confirmar decisão
+            </button>}
 </div>;})}
-            {state.progression?.balance?.unifiedRules&&life.decision&&<button type="button" className={styles.localConfirm} disabled={Boolean(lockReason)||!life.decision.options.some(option=>localPick?.decisionId===life.decision!.id&&localPick.optionId===option.id&&Object.entries(option.cost).every(([key,cost])=>state.resources[key as keyof typeof state.resources]>=cost))} onClick={()=>localPick&&void act({type:'city_decision',cityId:city.id,decisionId:localPick.decisionId,optionId:localPick.optionId})}><Check size={18}/>Confirmar decisão</button>}
+            {savingDecision && !life.decision && !resolvedDecision && <p className={styles.localStory} role="status">Registrando decisão…</p>}
+            {resolvedDecision && !life.decision && <aside className={styles.localReceipt} data-setback={setback || undefined} role="status" aria-label="Resultado da decisão local">
+              {setback ? <Hammer size={20} aria-hidden="true" /> : <CheckCircle2 size={20} aria-hidden="true" />}
+              <div>
+                <strong>{resolvedDecision.cityDecision ? setback ? "O plano falhou" : "O plano deu certo" : "Decisão concluída"}</strong>
+                {receiptAuthor && receiptAuthor.kind !== "counselor" && <small>{receiptAuthor.name}</small>}
+                <p>{resolvedDecision.body}</p>
+              </div>
+            </aside>}
             {life.effectEndsAt&&<p className={styles.description}>Produção com {life.efficiency}% de eficiência · {remaining(life.effectEndsAt,now)} restantes.</p>}
           </article>}
+          {life?.royalOrders && !computed.readOnly && <details className={styles.royalOrders}>
+            <summary>Ordens do rei</summary>
+            <div className={styles.royalOrderChoices} role="group" aria-label="Escolher ordem do rei">
+              {life.royalOrders.map(quote=><button type="button" key={quote.id} aria-pressed={royalPick===quote.id}
+                onClick={()=>setRoyalPick(quote.id)}>
+                <strong>{quote.name}</strong>
+                {quote.readyAt!==null && quote.readyAt>now && <small>Em {remaining(quote.readyAt,now)}</small>}
+              </button>)}
+            </div>
+            {royalQuote && <div className={styles.royalOrderPreview}>
+              <p>{royalQuote.description}</p>
+              <DecisionEffects label="Custos e efeitos da ordem" items={[
+                ...resourceEffects(royalQuote.cost,true),
+                ...(royalQuote.satisfaction?[{key:"satisfaction",label:"Satisfação",icon:"/icons/influence-society.png",value:`+${royalQuote.satisfaction}`}]:[]),
+                ...(royalQuote.loyalty?[{key:"loyalty",label:"Lealdade",icon:"/icons/influence-legacy.png",value:`+${royalQuote.loyalty}`}]:[]),
+              ]}/>
+              <button type="button" className={styles.primary}
+                disabled={Boolean(lockReason)||!state.king?.profileId||!state.king.alive||(royalQuote.readyAt??0)>now||
+                  Object.entries(royalQuote.cost).some(([resource,cost])=>state.resources[resource as keyof typeof state.resources]<cost)}
+                onClick={async()=>{if(await act({type:"city_royal_order",cityId,order:royalQuote.id}))setRoyalPick(null);}}>
+                Confirmar ordem
+              </button>
+            </div>}
+          </details>}
+          {(!city.renamedBy?.includes(state.playerId)||(!city.capital&&(!city.cityClass||city.cityClass==="neutral")))&&<div className={styles.firstChoices}>
+            {!city.renamedBy?.includes(state.playerId)&&<button type="button" onClick={()=>{setName(city.name);setRenaming(true);}}><Pencil size={20}/><span>Dar um nome à cidade</span><ArrowRight size={17}/></button>}
+            {!city.capital&&(!city.cityClass||city.cityClass==="neutral")&&<button type="button" onClick={()=>{setCandidate(null);setTypeOpen(true);}}><Sparkles size={20}/><span>Escolher especialização</span><ArrowRight size={17}/></button>}
+          </div>}
 
-          {!data.world.persistent&&<button type="button" className={styles.heroSlot} onClick={()=>setHeroPicker(true)} aria-label="Gerenciar herói da cidade"><CozyArt src="/icons/influence-government.png" size={42}/><span><strong>{hero?.name??"+"}</strong><small>{heroRole?.name??"Designar herói"}</small></span></button>}
+          {!data.world.persistent&&!rulerGoverns&&<button type="button" className={styles.heroSlot} onClick={()=>setHeroPicker(true)} aria-label="Gerenciar herói da cidade"><CozyArt src="/icons/influence-government.png" size={42}/><span><strong>{hero?.name??"+"}</strong><small>{heroRole?.name??"Designar herói"}</small></span></button>}
           {heroPicker&&          <SectorSheet title="Herói da cidade" onClose={()=>setHeroPicker(false)}> 
             <div className={styles.decisionHeading}>
               <CozyArt src="/icons/influence-government.png" size={42} />
@@ -474,7 +643,7 @@ export default function CozyCityInterior({
               </div>
             </div>
             {heroRole && (
-              <p className={styles.description}>{heroRole.description}</p>
+              <p className={styles.description}>{city.cityBuildings ? HERO_CITY_SPECIALTIES[heroRole.id] : heroRole.description}</p>
             )}
             {nextHero ? (
               <>
@@ -556,107 +725,78 @@ export default function CozyCityInterior({
             )}
           </SectorSheet>}
 
-          <article className={`${styles.decisionCard} ${styles.wonderCard}`}>
-            <div className={styles.decisionHeading}>
-              <CozyArt src="/buildings/maravilha.png" size={64} />
-              <div>
-                <h3>Maravilha</h3>
-                <p>
-                  {city.wonder
-                    ? "Um marco no história da sua cidade."
-                    : development < 100
-                      ? "Disponível com os cinco setores no nível 10."
-                      : "Celebre o auge da sua cidade."}
-                </p>
-              </div>
-            </div>
-            {city.wonder ? (
-              <span className={styles.complete}>
-                <CheckCircle2 size={16} />
-                Construída
-              </span>
-            ) : (
-              development >= 100 && (
-                <>
-                  {computed.influenceDetails.conquests.wonders>=2&&<p className={styles.notice}>A parcela de Conquistas por Maravilhas está completa. Esta obra não acrescenta pontos nessa parcela.</p>}
-                  <div className={styles.wonderAction}>
-                    <span>{number(computed.wonderCost)} materiais</span>
-                    <button
-                      type="button"
-                      className={styles.primary}
-                      disabled={
-                        locked ||
-                        state.resources.materials < computed.wonderCost
-                      }
-                      onClick={() =>
-                        void act({ type: "wonder", cityId: city.id })
-                      }
-                    >
-                      <Sparkles size={15} />
-                      Construir
-                    </button>
-                  </div>
-                  {state.resources.materials < computed.wonderCost && (
-                    <p className={styles.notice}>
-                      Faltam{" "}
-                      {number(
-                        Math.ceil(
-                          computed.wonderCost - state.resources.materials,
-                        ),
-                      )}{" "}
-                      materiais.
-                    </p>
-                  )}
-                </>
-              )
-            )}
-          </article>
+          {!city.cityBuildings && monument}
         </section>
       )}
-      {sector && selected && (
-        <SectorSheet tone={selected} title={sector.name} onClose={() => setSelected(null)}>
+      </div>
+      {sector && selected && detailQuote && (
+        <SectorSheet tone={selected} title={sector.name} closeLabel={`Fechar ${structureName}`} onClose={() => setSelected(null)}>
+          <div className={craft.scene}>
+            <div className={`${styles.upgradeHero} ${craft.hero}`} data-sector={selected}
+              data-working={order?.sector === selected || undefined}>
+              <div className={`${styles.detailArt} ${craft.art}`}>
+                {isEconomy
+                  ? <CozyArt src="/images/cozy-interface/forja-de-ferro.webp" size={420} priority />
+                  : <CozyArt src={structureArt(selected)} size={148} />}
+              </div>
+              <div className={`${styles.upgradeIdentity} ${craft.identity}`}>
+                <div className={craft.title}>
+                  <span className={styles.detailCity}>{city.name}</span>
+                  <h3 className={styles.detailTitle} tabIndex={-1}>{sector.name}</h3>
+                </div>
+                <div className={craft.level}>
+                  <CozyPresentValue label="Nível" current={city.sectors[selected]} />
+                </div>
+              </div>
+            </div>
+            <div className={`${craft.ledger} ${craft.glass}`}>
+              {preview&&<section className={`${styles.upgradePreview} ${craft.metrics}`} aria-label="Prévia da evolução" title="Atributos atuais e estimativa após a obra.">
+                {preview.metrics.map(metric=>{
+                  const suffix = metric.percent ? "%" : "";
+                  return <div key={metric.key}>
+                    {metric.key==="materials" ? <CozyArt src="/icons/upgrade-materials.svg" size={26}/>
+                      : metric.key==="supplies" ? <CozySymbol name="supplies" size={26}/> : <CozyArt src={metric.icon} size={26}/>}
+                    <CozyPresentValue label={metric.label} current={number(metric.before)+suffix}
+                      future={metric.after===undefined ? undefined : `→ ${number(metric.after)}${suffix}`} />
+                  </div>;
+                })}
+                <div><CozyArt src="/icons/upgrade-influence.svg" size={26}/>
+                  <CozyPresentValue label="Influência total" current={number(preview.influenceBefore)}
+                    future={preview.influenceAfter===undefined ? undefined : `→ ${number(preview.influenceAfter)}`} />
+                </div>
+              </section>}
+
+              {isEconomy && life && <p className={craft.efficiency}>
+                Eficiência <strong>{number(life.efficiency)}%</strong>
+              </p>}
+              <div className={styles.upgradeCommit}>
+                {order?.sector === selected && <div className={craft.workStatus}>
+                  <span role="status">Obra em andamento</span><span>{remaining(order.arrivesAt,now)}</span>
+                  <div className={craft.workProgress} role="progressbar" aria-label="Progresso da obra"
+                    aria-valuenow={Math.floor(workProgress)}>
+                    <span style={{ width: `${workProgress}%` }} />
+                  </div>
+                </div>}
+                {detailQuote.reason && city.sectors[selected] < maxLevel && <p className={styles.notice} role="status">{detailQuote.reason}</p>}
+                {detailQuote.level < maxLevel ? <button type="button" data-command-feedback className={`${styles.primary} ${styles.upgradeButton} ${craft.action} ${craft.upgradeAction}`}
+                  aria-label={addToQueue ? `Adicionar ${sector.name} à fila` : `Evoluir ${sector.name}`} disabled={!!detailQuote.reason || isWorkPending(city.id, selected)}
+                  aria-describedby={`${id}-upgrade-quote`}
+                  onClick={()=>void act({type:addToQueue ? 'plan_upgrade' : 'upgrade',cityId:city.id,sector:selected,expectedLevel:detailQuote.level})}>
+                  <span>{addToQueue ? "Adicionar à fila" : "Evoluir"} - {detailQuote.level + 1}</span>
+                  <CrownActionQuote id={`${id}-upgrade-quote`} level={detailQuote.level + 1}
+                    amount={detailQuote.cost} duration={remaining(detailQuote.arrivesAt, now)}/>
+                </button>:city.sectors[selected] >= maxLevel && <span className={styles.complete}><CheckCircle2 size={19}/>Nível máximo</span>}
+              </div>
+            </div>
+          </div>
           {feedback}
-          <div className={styles.upgradeHero} data-sector={selected}>
-            <div className={styles.detailArt}>
-              <CozyArt src={art[selected]} size={148} />
-            </div>
-            <div className={styles.upgradeIdentity}>
-              <span className={styles.detailCity}>{city.name}</span>
-              <h3 className={styles.detailTitle}>{sector.name}</h3>
-              <span className={styles.levelJourney} aria-label={`Nível ${level} de 10`}>
-                <b>{level}</b>{level<10?<><ArrowRight size={17}/><strong>{level+1}</strong></>:<CheckCircle2 size={22}/>}
-              </span>
-              <small>{level < 10 ? (addToQueue ? "Após as obras deste setor" : "Próximo nível") :
-                city.sectors[selected] >= 10 ? "Desenvolvimento completo" : "Nível 10 previsto"}</small>
-            </div>
-          </div>
-          <details className={styles.detailMore}><summary>Função do setor <ChevronDown size={15}/></summary><p>{sector.description}</p></details>
-          {preview&&<section className={styles.upgradePreview} aria-label="Prévia da evolução" title="Estimativa ao concluir, nas condições atuais do reino.">
-            <h4 className={styles.previewTitle}>Com a melhoria</h4>
-            {preview.metrics.map(metric=><div key={metric.key}>{metric.key==='materials'||metric.key==='supplies'?<CozySymbol name={metric.key} size={26}/>:<CozyArt src={metric.icon} size={26}/>}<span><small>{metric.label}</small><b>{number(metric.before)}{metric.percent?"%":""} <ArrowRight size={14}/> <strong>{number(metric.after)}{metric.percent?"%":""}</strong></b></span></div>)}
-            <div><CozyArt src="/icons/influence-infrastructure.png" size={26}/><span><small>Influência total ao concluir</small><b>{number(preview.influenceBefore)} <ArrowRight size={14}/> <strong>{number(preview.influenceAfter)}</strong></b></span><em>+{number(preview.influenceAfter-preview.influenceBefore)}</em></div>
+          {life&&selected==="society"&&<section className={`${styles.localIndicators} ${craft.indicators}`} aria-label={`Indicadores de ${sector.name}`}>
+            <div><strong>Satisfação local</strong><span>{number(life.contentment)}%</span></div>
+            <meter min={0} max={100} value={life.contentment} aria-label="Satisfação da cidade"/>
+            <p>{life.status}. {data.world.persistent ? 'As decisões locais podem melhorar a confiança.' : city.capital?"A capital permanece no reino. Cuide da confiança e da recuperação da cidade.":"Abaixo de 35%, uma crise persistente pode levar à separação. Decisões locais e escolhas do Conselho afetam a confiança."}</p>
           </section>}
 
-          <div className={styles.upgradeCommit}>
-            {level < 10 && <div className={styles.upgradeSummary}>
-              <span aria-label={`Custo: ${number(cost)} materiais`}><CozySymbol name="materials" size={25}/><strong>{number(cost)}</strong></span>
-              <span aria-label={`Conclusão em ${remaining(startsAt + duration, now)}`}><CozySymbol name="time" size={22}/><strong>{remaining(startsAt + duration, now)}</strong></span>
-            </div>}
-            {reason && <p className={styles.notice} role="status">{reason}</p>}
-            {level < 10 ? <button type="button" className={`${styles.primary} ${styles.upgradeButton}`}
-              aria-label={addToQueue ? `Adicionar ${sector.name} à fila` : `Evoluir ${sector.name}`} disabled={!!reason}
-              onClick={async()=>{if(await act({type:addToQueue ? 'plan_upgrade' : 'upgrade',cityId:city.id,sector:selected,expectedLevel:level}))setSelected(null);}}>
-              <Plus size={19}/><span>{addToQueue ? "Adicionar à fila" : "Evoluir"}</span>
-            </button>:city.sectors[selected] >= 10 && <span className={styles.complete}><CheckCircle2 size={19}/>Nível máximo</span>}
-          </div>
-          {life&&(selected==="economy"||selected==="society")&&<section className={styles.localIndicators} aria-label={`Indicadores de ${sector.name}`}>
-            <div><strong>{selected==="economy"?"Eficiência":"Satisfação local"}</strong><span>{selected==="economy"?life.efficiency:number(life.contentment)}%</span></div>
-            <meter min={0} max={selected==="economy"?105:100} value={selected==="economy"?life.efficiency:life.contentment} aria-label={selected==="economy"?"Eficiência de produção":"Satisfação da cidade"}/>
-            {selected==="economy"?<div className={styles.productionRates} aria-label="Produção diária da cidade"><span aria-label={`${number(life.production.materials)} materiais por dia`}><CozySymbol name="materials" size={22}/><strong>{number(life.production.materials)}</strong><small>/dia</small></span><span aria-label={`${number(life.production.supplies)} suprimentos por dia`}><CozySymbol name="supplies" size={22}/><strong>{number(life.production.supplies)}</strong><small>/dia</small></span></div>:<p>{life.status}. {data.world.persistent ? 'As decisões locais podem melhorar a confiança.' : city.capital?"A capital permanece no reino. Cuide da confiança e da recuperação da cidade.":"Abaixo de 35%, uma crise persistente pode levar à separação. Decisões locais e escolhas do Conselho afetam a confiança."}</p>}
-            <button className={styles.textButton} onClick={()=>{setSelected(null);setTab("decisions");}}>Ver decisões da cidade <ArrowRight size={15}/></button>
-          </section>}
-
-          {life&&selected==="defense"&&<section className={styles.localIndicators}><div><strong>Integridade das estruturas</strong><span>{life.integrity}%</span></div><meter min={0} max={100} value={life.integrity} aria-label="Integridade da cidade"/><button className={styles.textButton} onClick={()=>{setSelected(null);setTab("decisions");}}>Ver reparos e decisões <ArrowRight size={15}/></button></section>}
+          {life&&selected==="defense"&&!city.cityBuildings&&<section className={styles.localIndicators}><div><strong>Integridade das estruturas</strong><span>{life.integrity}%</span></div><meter min={0} max={100} value={life.integrity} aria-label="Integridade da cidade"/><button className={styles.textButton} onClick={()=>{setSelected(null);setTab("decisions");}}>Ver reparos e decisões <ArrowRight size={15}/></button></section>}
           {(data.world.mode==="express"||data.world.economyVersion===3)&&<details className={styles.optionalPlans}><summary>Fila automática</summary><CozyPlans data={data} act={act} locked={locked} now={now} cityId={city.id} sector={selected}/></details>}
         </SectorSheet>
       )}

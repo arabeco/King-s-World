@@ -1,11 +1,23 @@
 import {modernCityDecision,type CityDecisionContext} from './city-decisions';
-import {citySocialStatus,SOCIAL_RUPTURE_DAYS} from "./city-crisis";
+import {cityLoyalty,citySocialStatus,SOCIAL_RUPTURE_DAYS} from "./city-crisis";
 import type {CozyCity,CozyHeroRole,CozyResources} from './types';
-export type CityOutcome={contentment:number;productionBonus:number;integrityRestore?:number;materialsReward?:number;rewards?:Partial<CozyResources>};
+import type {cityRoyalEvents,royalOrderQuotes} from './royal-orders';
+export type CityOutcome={contentment:number;loyalty?:number;productionBonus:number;integrityRestore?:number;materialsReward?:number;rewards?:Partial<CozyResources>;communityCare?:true};
 export type CityChoice=CityOutcome&{id:string;label:string;cost:Partial<CozyResources>;chance?:{successPercent:number;failure:CityOutcome}};
 export type CityDecision={id:string;title:string;sector:'society'|'economy';options:CityChoice[];day?:number;author?:{name:string;role:CozyHeroRole}};
-export type CityLifeView={contentment:number;status:string;unrestDays:number;daysToRupture:number|null;integrity:number;efficiency:number;production:{materials:number;supplies:number};administrationMaterials:number;recruitmentCapacity:number;fortification:number;effectEndsAt:number|null;decision:CityDecision|null};
-export function cityEfficiency(city:CozyCity,at:number){return (100+(city.life?.productionEffect&&city.life.productionEffect.endsAt>at?city.life.productionEffect.bonus:0))*(city.integrity??100)/100;}
+export type CityLifeView={contentment:number;loyalty?:number;status:string;unrestDays:number;daysToRupture:number|null;integrity:number;efficiency:number;production:{materials:number;supplies:number};administrationMaterials:number;recruitmentCapacity:number;fortification:number;effectEndsAt:number|null;decision:CityDecision|null;event?:string|null;attention?:string[];royalOrders?:ReturnType<typeof royalOrderQuotes>;royalEvents?:ReturnType<typeof cityRoyalEvents>};
+export const loyaltyProtection = (city:CozyCity,role?:CozyHeroRole) =>
+ city.sectors.defense * (city.cityBuildings && role==='sage' ? 0.15 : 0.1);
+export function cityLoyaltyDelta(city:CozyCity,delta:number,role?:CozyHeroRole){
+ if(!city.cityBuildings||!delta)return 0;
+ const loyalty=cityLoyalty(city);
+ const adjusted=delta<0?-Math.floor(-delta*(1-loyaltyProtection(city,role))):delta;
+ return Math.max(-loyalty,Math.min(100-loyalty,adjusted));
+}
+export function cityEfficiency(city:CozyCity,at:number){
+ const contentment=city.cityBuildings ? 1-Math.max(0,70-(city.life?.contentment??70))/100 : 1;
+ return (100+(city.life?.productionEffect&&city.life.productionEffect.endsAt>at?city.life.productionEffect.bonus:0))*(city.integrity??100)/100*contentment;
+}
 export function cityDecision(city:CozyCity,day:number,context?:CityDecisionContext):CityLifeView['decision']{
  if(day<1||city.life?.lastDecisionDay===day)return null;
  if(context)return modernCityDecision(city,day,context);

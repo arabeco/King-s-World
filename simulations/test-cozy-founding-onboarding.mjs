@@ -67,3 +67,22 @@ for (const mode of ["classic", "express"]) {
   assert.equal(legacy.founding, undefined);
   console.log(`PASS ${mode}: saved hire, collision, capital, first decree and legacy isolation`);
 }
+{
+  const world={id:"capital-with-ruler",mode:"classic",status:"open",startsAt:null,
+    economyVersion:3,influenceVersion:2,foundingOnboarding:true,cityBuildings:true};
+  let state=engine.createCozyState(world,"ruler","Soberana",now);
+  let shared=engine.createCozyShared(world);
+  const act=action=>({state,shared}=engine.applyCozyAction(state,shared,world,action,now));
+  act({type:"king_choose",profileId:"builder",nickname:"Soberana"});
+  act({type:"counselor",slot:0,counselorId:"helena"});
+  act({type:"counselor",slot:1,counselorId:"bento"});
+  assert.throws(()=>act({type:"hire",role:"engineer"}),/depois da fundação/);
+  const site=engine.getCozyTiles(state,shared,world).find(tile=>tile.foundation?.canFound);
+  const gold=state.resources.gold;
+  act({type:"found_capital",name:"Vale Verde",q:site.q,r:site.r});
+  assert.equal(state.resources.gold,gold);
+  assert.equal(state.heroes.length,0);
+  assert.equal(state.cities[0].heroId,null);
+  assert.equal(state.cities[0].cityBuildings,true);
+  console.log("PASS nova fundação: soberano governa a capital sem contratar herói");
+}

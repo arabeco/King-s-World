@@ -1,5 +1,6 @@
 import type {CozyDecree,CozyDecreeEffects,CozyResources,CozyState} from './types';
 import {realmCareCity} from './council-context';
+import {cityMaterialsBase} from './catalog';
 
 type Option=CozyDecree['options'][number];
 /** Realm choices use finite exchanges. Cost is paid for both successful and failed ventures. */
@@ -71,7 +72,7 @@ export function modernCouncilDecision(state:CozyState,decreeDay:number,day:numbe
   }else{
    key='craft';title='As oficinas pedem uma direção';body='O reino pode investir em produção ou atender às necessidades imediatas.';
    const eligible=state.cities.filter(city=>!city.life?.productionEffect||city.life.productionEffect.endsAt<=now||city.life.productionEffect.bonus<5);
-   const investment=Math.max(30,Math.round(eligible.reduce((sum,city)=>sum+120+city.sectors.economy*85+city.sectors.administration*15,0)*.06));
+   const investment=Math.max(30,Math.round(eligible.reduce((sum,city)=>sum+cityMaterialsBase(city),0)*.06));
    options=[
     ...(eligible.length?[certain('care','Organizar o trabalho nas cidades','Aumenta a eficiência-base da produção em 5% por dois dias de jogo.',{materials:investment},effects(0,{productionBonus:5}))]:[certain('care','Cuidar dos bairros','Atende às famílias enquanto as oficinas já trabalham com bônus.',{supplies:100},effects(5))]),
     certain('invest','Comprar mantimentos','Reforça o estoque de suprimentos, sem afetar a satisfação.',{gold:35},effects(0,{supplies:200})),

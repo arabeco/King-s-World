@@ -1,6 +1,8 @@
 import type {CozyCity,CozyInfluence,CozyShared,CozyState} from './types';
-import {getCityInfrastructure,QUESTS} from './catalog';
+import {assignedCityHero,cityStructureLimit,getCityInfrastructure,QUESTS} from './catalog';
 import {militaryVictoryProgress} from "./frontier-progress";
+import {PORTAL_RITE_LEGACY} from "./portal-rites";
+import {BOOK_CHAPTER_REWARDS} from "./kingdom-book";
 
 /** Provisional weights, centralized for later balancing. No economy/timer constants here. */
 export const PROGRESSION = {
@@ -10,9 +12,14 @@ export const PROGRESSION = {
   wonder:60,wonderLimit:2,cooperationMax:80,survey:4,collectionStep:500,collectionCredit:4,support:12,project:12,
 } as const;
 const clamp=(n:number,max=500)=>Math.max(0,Math.min(max,n));
+const PALACE_POINTS=[0,3,7,11];
+const TEMPLE_POINTS=[0,1,3,5];
 export const hasZeroProgression=(state:CozyState)=>state.progression?.version===2;
 export const usesMobileReviewRules = (state:CozyState) =>
   hasZeroProgression(state) && (state.finalizedAt === null || state.progression?.mobileReviewRules === true);
+export const usesFullAreaScoring = (state:CozyState) =>
+  Boolean(state.progression?.balance?.unifiedRules && state.cities.some(city=>city.cityBuildings) &&
+    (state.finalizedAt === null || state.progression.fullAreaScoring));
 export const newProgressionBalance=(expressEconomy=false)=>({militaryDivisor:90,militaryVictoryMax:200,councilExpansionDamping:true,...(expressEconomy?{militaryDivisor:75,materialsProductionMultiplier:4,suppliesProductionMultiplier:1,expressEconomy:true,constructionGrowth:1.36,councilMeaningfulDecrees:true,councilContinuity:true,plannedCapacity:12,infrastructureRanked:true,infrastructureWeights:[...INFRASTRUCTURE_WEIGHTS],councilSourceCaps:{decree:160,local:140,stable:200},councilMerit:{decree:4,local:6,stable:8}}:{})});
 export const unifiedProgressionBalance=()=>({unifiedRules:true as const,militaryDivisor:90,militaryVictoryMax:200,councilExpansionDamping:true,materialsProductionMultiplier:1,suppliesProductionMultiplier:1,constructionGrowth:1.42,plannedCapacity:12,infrastructureRanked:false,councilMeaningfulDecrees:true,councilContinuity:true,councilSourceCaps:{decree:160,local:140,stable:200},councilMerit:{decree:8,local:6,stable:4}});
 export function bindWorldBalance(shared:CozyShared,existing:CozyState[],expressEconomy=false,unified=false){
@@ -25,6 +32,7 @@ export function createProgression(state:CozyState,militaryBaseline:number,expres
   council:{merit:0,episodes:[],careSince:{},selfHarm:{}},feats:{wonders:[],surveys:[],collected:{},supports:[]}};
 }
 function infrastructureLevels(state:CozyState,city:CozyCity){
+ if(city.cityBuildings)return city.sectors.economy*PROGRESSION.cityMax/cityStructureLimit(city);
  // Legacy seasons use the original five-sector rule. Current infrastructure
  // belongs to the city and counts its actual levels, including retained ones.
  if(!state.progression)return getCityInfrastructure(city);
@@ -39,9 +47,13 @@ export function infrastructureContribution(state:CozyState,city:CozyCity){
  const weights=state.progression.balance.infrastructureWeights??HISTORICAL_INFRASTRUCTURE_WEIGHTS;
  return position<0?0:Math.floor(ranked[position].levels/50*(weights[position]??0));
 }
+export function satisfactionProtection(state:CozyState,city:CozyCity){
+ const explorer=city.cityBuildings&&assignedCityHero(state,city)?.role==='explorer';
+ return Math.min(.3,city.sectors.society*PROGRESSION.societyResistancePerLevel*(explorer?1.5:1));
+}
 export function localTrustDelta(state:CozyState,city:CozyCity,delta:number){
  if(!hasZeroProgression(state)||delta>=0)return delta;
- return -Math.ceil(-delta*(1-Math.min(.3,city.sectors.society*PROGRESSION.societyResistancePerLevel)));
+ return -Math.ceil(-delta*(1-satisfactionProtection(state,city)));
 }
 export function councilStability(state:CozyState){
  if(!state.cities.length)return 0;
@@ -61,7 +73,7 @@ export function councilCredit(state:CozyState,id:string,points:number){
  if(!council||council.episodes.includes(id)||council.merit>=PROGRESSION.councilMax)return;
  const source=id.startsWith('decree:')?'decree':id.startsWith('local:')?'local':id.startsWith('stable:')?'stable':null;
  points=(source&&state.progression?.balance?.councilMerit?.[source])??points;
- const localEpisode=id.startsWith('local:')||id.startsWith('stable:');
+ const localEpisode=source==='local'||(source==='stable'&&!usesFullAreaScoring(state));
  const credit=localEpisode&&state.progression?.balance?.councilExpansionDamping?Math.max(1,Math.floor(points/Math.sqrt(Math.max(1,state.cities.length)))):points;
  const amount=credit*(state.progression?.balance?.expressEconomy?4:1);
  const caps=state.progression?.balance?.councilSourceCaps;
@@ -109,17 +121,27 @@ export function progressionBreakdown(state:CozyState,army:number,walls:number){
  const divisor=p?.balance?.militaryDivisor??PROGRESSION.militaryDivisor;
  const early=revised?Math.min(50,military):0;
  const readiness=clamp(Math.floor(early/5)+Math.floor((military-early)/divisor),500-victories.max);
- return {model:p?'zero-v1' as const:'legacy' as const,cities,government:{heroes:(revised?Math.min(10,state.heroes.length):assigned)*(p?PROGRESSION.hero:50),research:p?research*PROGRESSION.researchLevel:0},
+ const wonderPoints=wonders*(revised?100:PROGRESSION.wonder);
+ const cooperationPoints=revised?0:cooperation;
+ const awards=state.kingdomBook?.chaptersClaimed;
+ const bookPoints=(awards?.growth?BOOK_CHAPTER_REWARDS.growth:0)+(awards?.glory?BOOK_CHAPTER_REWARDS.glory:0);
+ const buildingCities=usesFullAreaScoring(state)?state.cities.filter(city=>city.cityBuildings):[];
+ const palaces=buildingCities.reduce((sum,city)=>sum+(PALACE_POINTS[city.sectors.administration]??0),0);
+ const temples=buildingCities.reduce((sum,city)=>sum+(TEMPLE_POINTS[city.sectors.defense]??0),0);
+ const ritePoints=Math.min(PORTAL_RITE_LEGACY,Math.max(0,500-missions-wonderPoints-cooperationPoints-bookPoints-temples));
+ return {model:p?'zero-v1' as const:'legacy' as const,cities,government:{heroes:(revised?Math.min(10,state.heroes.length):assigned)*(p?PROGRESSION.hero:50),research:p?research*PROGRESSION.researchLevel:0,...(buildingCities.length?{palaces}:{})},
   council:{merit:p?.council.merit??0,stability:councilStability(state),episodes:p?.council.episodes.length??0},
-  conquests:{missions,wonders,wonderPoints:wonders*(revised?100:PROGRESSION.wonder),cooperation:revised?0:cooperation,surveySteps:p?.feats.surveys.length??0,collectedUnits:collected,supports:p?.feats.supports.length??0,projects:p?.feats.projects?.length??0},
+  conquests:{missions,wonders,wonderPoints,cooperation:cooperationPoints,surveySteps:p?.feats.surveys.length??0,collectedUnits:collected,supports:p?.feats.supports.length??0,projects:p?.feats.projects?.length??0,
+    ...(bookPoints?{bookPoints}:{}),...(buildingCities.length?{temples}:{}),...(state.portalPath&&state.portalCrossedAt!==null?{portalRite:ritePoints}:{})},
   military:{baseline:p?.militaryBaseline??0,capacity:army+walls,earned:military,readiness,victories}};
 }
 export function zeroInfluence(state:CozyState,army:number,walls:number):CozyInfluence{
  const d=progressionBreakdown(state,army,walls);
- const infrastructure=clamp(Object.values(d.cities).reduce((a,b)=>a+b,0));
- const government=clamp(d.government.heroes+d.government.research);
+ // Keep fractional building weights until the realm total. Saved scores are integers.
+ const infrastructure=clamp(Math.round(Object.values(d.cities).reduce((a,b)=>a+b,0)));
+ const government=clamp(d.government.heroes+d.government.research+(d.government.palaces??0));
  const military=clamp(d.military.readiness+d.military.victories.points);
  const society=clamp(Math.round(d.council.merit*d.council.stability));
- const legacy=clamp(d.conquests.missions+d.conquests.wonderPoints+d.conquests.cooperation);
+ const legacy=clamp(d.conquests.missions+d.conquests.wonderPoints+d.conquests.cooperation+(d.conquests.bookPoints??0)+(d.conquests.temples??0)+(d.conquests.portalRite??0));
  return {infrastructure,government,military,society,legacy,total:infrastructure+government+military+society+legacy};
 }

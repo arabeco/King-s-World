@@ -46,7 +46,8 @@ try{
   await tap(page.getByRole('button',{name:'Ver cidade Capital',exact:true}));await guide('Como cuidar da sua cidade');
   await tap(page.getByRole('button',{name:'Ver setor Economia',exact:true}));
   const planner=page.getByRole('region',{name:'Planejar fila',exact:true});
-  await planner.getByText('Economia · nível 1 → 3',{exact:true}).waitFor();await planner.getByText('Pagamento agora',{exact:true}).waitFor();
+  await planner.getByText('Nível',{exact:true}).locator('..').getByText('1',{exact:true}).waitFor();
+  await planner.getByText('Planejar - 3',{exact:true}).waitFor();
   await shot('first-use-02a-sector-action-360');await planner.scrollIntoViewIfNeeded();await shot('first-use-02-plan-preview-360');
   const before=await data();const after=await command('plan_upgrade',()=>tap(planner.getByRole('button',{name:'Planejar 2 níveis de Economia',exact:true})));
   const orders=after.state.orders.filter(o=>o.kind==='upgrade');assert.equal(orders.length,2);assert.equal(orders.reduce((v,o)=>v+o.planned.cost.materials,0),481);

@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, CheckCheck, ChevronDown, Search, X } from "lucide-react";
-import Image from "next/image";
 import type { CozyPayload, CozyReport } from "@/lib/cozy/types";
 import type { CozyCommand } from "./useCozyWorld";
 import {COUNSELORS} from "@/lib/cozy/catalog";
 import {isUnreadReport,reportNotice} from "@/lib/cozy/notices";
-import {CozyNovelty,VisibleNotice} from "./CozyNovelty";
+import {CozyNovelty} from "./CozyNovelty";
 import {counselorPortraits,heroPortraits} from "./cozy-portraits";
 import CozyArt from "./CozyArt";
-import CozyScene from "./CozyScene";
 import CozyBattleResult from './CozyBattleResult';
 
 import styles from "./cozy-reports.module.css";
@@ -45,18 +43,6 @@ const reportKinds: Record<CozyReport["kind"], { label: string; art: string }> = 
   portal: { label: "Vitória", art: "/icons/action-enter-world.png" },
   season: { label: "Temporada", art: "/icons/influence-legacy.png" },
 };
-
-function reportScene(report: CozyReport) {
-  if (report.allianceGift) return "/images/cenas-cozy/alianca.jpg";
-  if (report.completedWork || report.title === "Setor concluído") return "/images/cenas-cozy/obra.jpg";
-  if (report.title === "Pesquisa concluída") return "/images/cenas-cozy/pesquisa.jpg";
-  if (report.title === "Caravana comercial voltou") return "/images/cenas-cozy/caravana.jpg";
-  if (report.title === "Expedição retornou" && report.positive) return "/images/cenas-cozy/chegada.jpg";
-  if (report.kind === "exploration" && report.positive) return "/images/cenas-cozy/descoberta.jpg";
-  if (report.kind === "horde" && report.positive) return "/images/cenas-cozy/defesa.jpg";
-  if (report.title === "Capital fundada") return "/images/cenas-cozy/fundacao.jpg";
-  return null;
-}
 
 function matchesCategory(report: CozyReport, category: Category) {
   if (category === "all") return true;
@@ -111,31 +97,26 @@ export default function CozyReports({
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const [category, setCategory] = useState<Category>("all");
   const [search, setSearch] = useState("");
-  const [expanded,setExpanded] = useState<string[]>([]);
+  const readInSession = useRef(new Set<string>());
+  const [opened, setOpened] = useState<Set<string>>(() => new Set());
+  const [readingAll, setReadingAll] = useState(false);
+  const [readError, setReadError] = useState(false);
+  const inFlight = useRef(false);
   const focusReport = useRef<HTMLDetailsElement|null>(null);
   const persistent = data.world.persistent;
   const searchInput = useRef<HTMLInputElement>(null);
-  const reading=useRef(false),mounted=useRef(true),retryTimer=useRef<number|null>(null);
-  const attempts=useRef({latest:0,count:0});
-  const [readRetry,setReadRetry]=useState(0);
-  const latest=data.state.reports.reduce((n,r)=>Math.max(n,r.at),0);
-  useEffect(()=>{
-    mounted.current=true;
-    const online=()=>{attempts.current.count=0;if(retryTimer.current!==null){window.clearTimeout(retryTimer.current);retryTimer.current=null;}setReadRetry(n=>n+1);};
-    window.addEventListener('online',online);
-    return()=>{mounted.current=false;window.removeEventListener('online',online);if(retryTimer.current!==null)window.clearTimeout(retryTimer.current);};
-  },[]);
-  useEffect(()=>{
-    if(persistent||busy||latest<=data.state.readAt||reading.current||retryTimer.current!==null)return;
-    if(attempts.current.latest!==latest)attempts.current={latest,count:0};
-    if(attempts.current.count>=3)return;
-    attempts.current.count++;reading.current=true;
-    void act({type:"read_reports"}).then(ok=>{
-      reading.current=false;if(!mounted.current)return;
-      if(ok){setReadRetry(n=>n+1);return;}
-      retryTimer.current=window.setTimeout(()=>{retryTimer.current=null;setReadRetry(n=>n+1);},2000*attempts.current.count);
-    });
-  },[latest,data.state.readAt,busy,act,readRetry,persistent]);
+
+  async function markAll() {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setReadingAll(true);
+    setReadError(false);
+    if (await act({type:"read_reports"})) { readInSession.current.clear(); setOpened(new Set()); }
+    else setReadError(true);
+    inFlight.current = false;
+    setReadingAll(false);
+  }
+
   useEffect(() => {
     if (!focusReportId || !focusReport.current) return;
     const cityGroup=focusReport.current.closest<HTMLDetailsElement>("details[data-completed-works]");
@@ -145,14 +126,14 @@ export default function CozyReports({
   },[focusReportId]);
 
   const searchText = search.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-  const isUnread = (report:CozyReport) => isUnreadReport(data.state,report,persistent);
+  const isUnread = (report:CozyReport) => !readInSession.current.has(report.id) && isUnreadReport(data.state,report,persistent);
   const unreadCount = data.state.reports.filter(
     isUnread,
   ).length;
   const reports = data.state.reports
     .filter(
       (report) =>
-        (filter === "all" || isUnread(report) || expanded.includes(report.id)) &&
+        (filter === "all" || isUnread(report) || opened.has(report.id)) &&
         matchesCategory(report, category) &&
         (!searchText || `${report.title} ${report.body}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").includes(searchText)),
     )
@@ -173,25 +154,19 @@ export default function CozyReports({
   return (
     <section className={styles.reports} aria-label="Relatos do reino">
       <header className={styles.header}>
-        <CozyScene src="/images/cenas-cozy/livro-legado.jpg" position="center 58%" />
-        <CozyArt src="/images/cenas-cozy/carta.png" size={52} />
-        <div>
-          <h2>Relatos do reino</h2>
-          <p>
-            {unreadCount === 0
-              ? "Em dia"
-              : `${unreadCount} ${unreadCount === 1 ? "novo" : "novos"}`}
-          </p>
-        </div>
-        
-
+        <h2>Relatos</h2>
+        <button type="button" className={styles.markRead} disabled={busy || readingAll || !data.state.reports.some(report => isUnreadReport(data.state, report, persistent))}
+          onClick={() => void markAll()}>
+          <CheckCheck size={18} aria-hidden="true" />{readingAll ? "Marcando…" : "Marcar todos como lidos"}
+        </button>
       </header>
+      {readError && <p role="alert">Não foi possível marcar os relatos. Tente novamente.</p>}
 
       <div className={styles.filters} aria-label="Filtrar relatos">
         <button
           type="button"
           aria-pressed={filter === "all"}
-          onClick={() => setFilter("all")}
+          onClick={() => { if (filter !== "all") setOpened(new Set()); setFilter("all"); }}
         >
           Todos <span>{data.state.reports.length}</span>
         </button>
@@ -207,37 +182,22 @@ export default function CozyReports({
       <div className={styles.tools}>
         <div className={styles.search} role="search" aria-label="Buscar nas crônicas">
           <Search size={17} aria-hidden="true" />
-          <input ref={searchInput} type="search" aria-label="Buscar relatos" placeholder="Buscar nas crônicas" value={search} maxLength={120} onChange={event=>setSearch(event.target.value)} />
+          <input ref={searchInput} type="search" aria-label="Buscar relatos" placeholder="Buscar relatos" value={search} maxLength={120} onChange={event=>setSearch(event.target.value)} />
           {search && <button type="button" aria-label="Limpar busca de relatos" onClick={()=>{setSearch("");searchInput.current?.focus();}}><X size={17}/></button>}
         </div>
-        <label>
-          <span>Assunto</span>
-          <select
+        <select
             aria-label="Assunto dos relatos"
             value={category}
             onChange={(event) => setCategory(event.target.value as Category)}
           >
-            <option value="all">Todos os assuntos</option>
+            <option value="all">Assunto</option>
             <option value="discoveries">Descobertas</option>
             <option value="battles">Batalhas</option>
             <option value="kingdom">Reino</option>
             <option value="alliance">Aliança</option>
-          </select>
-        </label>
+        </select>
 
       </div>
-
-      <p className={styles.resultCount} role="status">
-        {reports.length} {reports.length === 1 ? "relato" : "relatos"}
-        {filter === "unread"
-          ? reports.length === 1
-            ? " não lido"
-            : " não lidos"
-          : ""}
-        {category !== "all" ? " neste assunto" : ""}
-        {searchText ? " na busca" : ""}
-        {reports.length > 0 && <span>Toque para ler</span>}
-      </p>
 
       {Array.from(groups, ([day, entries]) => (
         <section className={styles.dayGroup} key={day} aria-label={day}>
@@ -247,19 +207,39 @@ export default function CozyReports({
               const rendered=row.map((report) => {
                 const unread = isUnread(report);
                 const author = report.decisionAuthor;
-                const portrait = author?.kind === "hero" ? heroPortraits[author.role] : author ? counselorPortraits[author.id] : undefined;
-                const authorName = author?.kind === "hero" ? author.name : author ? COUNSELORS.find(person=>person.id===author.id)?.name : undefined;
+                const portrait = author?.kind === "hero" ? heroPortraits[author.role] :
+                  author?.kind === "counselor" ? counselorPortraits[author.id] : author ? "/icons/nav-empire.png" : undefined;
+                const authorName = author?.kind === "counselor" ? COUNSELORS.find(person=>person.id===author.id)?.name : author?.name;
                 const kind = reportKinds[report.kind];
                 const next=followUp(report);
-                const scene=reportScene(report);
                 return (
                   <details
                     key={report.id}
                     ref={report.id===focusReportId ? focusReport : undefined}
-                    onToggle={persistent ? event => {
-                      const open=event.currentTarget.open;
-                      setExpanded(ids=>open ? ids.includes(report.id) ? ids : [...ids,report.id] : ids.filter(id=>id!==report.id));
-                    } : undefined}
+                    onToggle={event => {
+                      const id = report.id;
+                      if (!event.currentTarget.open) {
+                        setOpened(ids => {
+                          if (!ids.has(id)) return ids;
+                          const next = new Set(ids);
+                          next.delete(id);
+                          return next;
+                        });
+                        return;
+                      }
+                      if (!unread || readInSession.current.has(id)) return;
+                      readInSession.current.add(id);
+                      setOpened(ids => new Set(ids).add(id));
+                      void act({type:"notice_seen",id:reportNotice(id)}).then(ok => {
+                        if (ok) return;
+                        readInSession.current.delete(id);
+                        setOpened(ids => {
+                          const next = new Set(ids);
+                          next.delete(id);
+                          return next;
+                        });
+                      });
+                    }}
                     className={styles.report}
                     data-unread={unread}
                     data-positive={report.positive}
@@ -273,7 +253,7 @@ export default function CozyReports({
                         <span className={styles.metadata}>
                           <span>{kind.label}</span>
                           <time dateTime={new Date(report.at).toISOString()}>
-                            {calendarDate(report.at)} · {time(report.at)}
+                            {time(report.at)}
                           </time>
                           {unread && (persistent ? <CozyNovelty/> : <span className={styles.unread}>Novo</span>)}
                         </span>
@@ -286,8 +266,6 @@ export default function CozyReports({
                       />
                     </summary>
                     <div className={styles.body}>
-                      {expanded.includes(report.id)&&<VisibleNotice id={unread ? reportNotice(report.id) : undefined} act={act} quiet/>}
-                      {scene&&<Image className={styles.reportScene} src={scene} alt="" width={900} height={600} sizes="(max-width: 540px) 90vw, 500px"/>}
                       {portrait&&authorName&&<div className={styles.metadata}><CozyArt src={portrait} size={28}/><strong>{authorName}</strong></div>}
                       {report.battle?<><CozyBattleResult battle={report.battle}/><details className={styles.battleDetails}><summary>Detalhes do combate</summary><p>{report.body}</p></details></>:<p>{report.body}</p>}
                       {next&&<button type="button" className={styles.followUp} onClick={()=>onFollowUp(next.target,report)}>{report.battle?'Ver local da batalha':next.label}<ArrowRight size={16}/></button>}

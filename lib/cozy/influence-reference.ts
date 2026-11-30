@@ -1,5 +1,6 @@
 import type {CozyPayload} from './types';
 import {INFLUENCE_REFERENCE_DATA} from './influence-reference-data';
+import {usesFullAreaScoring} from './progression';
 export type InfluenceReference={low:number;high:number;progress:number;samples:number;model:string};
 function sameRules(a:unknown,b:unknown):boolean{
  if(a===b)return true;
@@ -10,7 +11,7 @@ function sameRules(a:unknown,b:unknown):boolean{
 /** A descriptive simulated band. It never contributes points or changes game rules. */
 export function influenceReference(data:Pick<CozyPayload,'state'|'computed'|'world'>,now:number):InfluenceReference|null{
  const {state,computed,world}=data;
- if(!state.progression||!computed.started||world.startsAt===null||computed.endsAt===null||!Number.isFinite(now)||computed.endsAt<=world.startsAt)return null;
+ if(!state.progression||usesFullAreaScoring(state)||!computed.started||world.startsAt===null||computed.endsAt===null||!Number.isFinite(now)||computed.endsAt<=world.startsAt)return null;
  const model=state.progression.balance?.unifiedRules?'unified-v3':state.progression.balance?.expressEconomy?'economic-v2':'classic-v2';
  const reference=INFLUENCE_REFERENCE_DATA.models[model];
  if(!sameRules(reference.balance,state.progression.balance))return null;

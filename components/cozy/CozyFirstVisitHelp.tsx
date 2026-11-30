@@ -1,7 +1,8 @@
 import {useContext,useEffect,useRef,useState} from "react";
+import CozyModalBack from "./CozyModalBack";
 import {createPortal} from 'react-dom';
 import {CozyHelpAnchor} from './CozyHelpAnchor';
-import {Info,X,ArrowRight} from "lucide-react";
+import {Info,ArrowRight} from "lucide-react";
 import CozyArt from "./CozyArt";
 import styles from "./cozy-help.module.css";
 const seenThisSession=new Set<string>();
@@ -38,14 +39,15 @@ export default function CozyFirstVisitHelp({helpId,enabled,title,steps,compact=t
  const trigger=<button type="button" className={styles.trigger} data-compact={compact||undefined} title={title} aria-label={title} onClick={()=>{setStep(0);setOpen(true);}}><Info size={17}/>{!compact&&"Ajuda"}</button>;
  return <>
   {inHeader&&(anchor||fallback)?createPortal(trigger,(anchor||fallback)!):<span ref={placeholder}>{trigger}</span>}
-  {open&&<dialog ref={dialog} className={styles.dialog} aria-label={title} onCancel={event=>{event.preventDefault();event.stopPropagation();close();}}>
-   <header><span>{title}</span><button type="button" aria-label="Fechar ajuda" onClick={close}><X size={20}/></button></header>
+  {open&&<dialog ref={dialog} className={`${styles.dialog} kw-floating-modal`} aria-label={title} onCancel={event=>{event.preventDefault();event.stopPropagation();close();}}>
+   <CozyModalBack label="Fechar ajuda" onClick={close} />
+   <div className="kw-modal-pane"><header><span>{title}</span></header>
    <div className={styles.body}>
     <CozyArt src={current.art} size={88}/>
     <h3>{current.title}</h3><p>{current.text}</p>
     <div className={styles.dots} aria-label={`Passo ${step+1} de ${steps.length}`}>{steps.map((_,index)=><span key={index} data-current={index===step}/>)}</div>
    </div>
-   <footer>{step<steps.length-1&&<button type="button" className={styles.skip} onClick={close}>Pular</button>}<button type="button" className={styles.next} autoFocus onClick={()=>step<steps.length-1?setStep(index=>Math.min(steps.length-1,index+1)):close()}>{step<steps.length-1?"Próximo":"Entendi"}<ArrowRight size={17}/></button></footer>
-  </dialog>}
+   <footer>{step<steps.length-1&&<button type="button" className={styles.skip} onClick={close}>Pular</button>}<button type="button" className={styles.next} onClick={()=>step<steps.length-1?setStep(index=>Math.min(steps.length-1,index+1)):close()}>{step<steps.length-1?"Próximo":"Entendi"}<ArrowRight size={17}/></button></footer>
+  </div></dialog>}
  </>;
 }

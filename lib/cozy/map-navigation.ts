@@ -1,3 +1,4 @@
+import { mapPoint } from "./map-presentation";
 import {MAP_MAX_ZOOM} from "./map-zoom";
 import type {CozyCoord, CozyOrder, CozyPayload, CozyTile} from "./types";
 
@@ -15,6 +16,23 @@ export function mapCaption(name: string, max = 16): string {
 export function journeyOrigin(cities: CozyCoord[], target: CozyCoord): CozyCoord | null {
   const distance = (city: CozyCoord) => Math.max(Math.abs(city.q-target.q),Math.abs(city.r-target.r),Math.abs(city.q+city.r-target.q-target.r));
   return [...cities].sort((a,b)=>distance(a)-distance(b))[0] ?? null;
+}
+
+/** Draw the same bends the exploration covers and locate the marker along that trail. */
+export function mapJourneyTrail(origin: CozyCoord, target: CozyCoord, waypoints: CozyCoord[], progress: number) {
+  const points = [origin, ...waypoints, target].map(mapPoint);
+  const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+  let remaining = lengths.reduce((total, length) => total + length, 0) * Math.max(0, Math.min(1, progress));
+  let marker = points[0];
+  for (const [index, length] of lengths.entries()) {
+    if (!length) continue;
+    const from = points[index], to = points[index + 1];
+    const portion = Math.min(1, remaining / length);
+    marker = { x: from.x + (to.x - from.x) * portion, y: from.y + (to.y - from.y) * portion };
+    if (remaining <= length) break;
+    remaining -= length;
+  }
+  return { marker, path: points.map(({x,y}, i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") };
 }
 
 /** Presentation only: never recover unknown terrain from a search or a cached view. */

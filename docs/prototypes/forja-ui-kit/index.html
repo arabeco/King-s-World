@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="kit.css">
+  <script src="messages.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main class="workbench">
+    <section class="game" data-label="screen">
+      <img class="scene" src="assets/courtyard.webp" alt="">
+      <div class="stage">
+        <img class="building" src="assets/forge.webp" alt="">
+        <header class="identity">
+          <button type="button" class="back" id="back" data-label="back">
+            <span aria-hidden="true"></span>
+          </button>
+          <div class="identity-title">
+            <p data-copy="capital"></p>
+            <h1 data-copy="factory"></h1>
+          </div>
+          <div class="level frame" aria-live="polite">
+            <strong id="level"></strong>
+            <span data-copy="currentLevel"></span>
+          </div>
+        </header>
+      </div>
+      <section class="ledger frame" data-label="improvement">
+        <div class="metrics">
+          <div class="metric">
+            <img class="icon" src="../../../public/icons/upgrade-materials.svg" alt="">
+            <div><p data-copy="production"></p><div id="production" class="values"><strong data-value="current"></strong><span data-value="next"></span></div></div>
+          </div>
+          <div class="metric">
+            <img class="icon" src="../../../public/icons/upgrade-influence.svg" alt="">
+            <div><p data-copy="influence"></p><div id="influence" class="values"><strong data-value="current"></strong><span data-value="next"></span></div></div>
+          </div>
+        </div>
+        <div class="requirements">
+          <p><img class="icon" src="../../../public/icons/upgrade-materials.svg" data-alt="materials" alt=""> <span id="cost"></span></p>
+          <p><img class="icon" src="../../../public/icons/upgrade-time.svg" data-alt="time" alt=""> <span id="duration"></span></p>
+        </div>
+        <button class="action" id="upgrade" type="button"><span class="spinner" aria-hidden="true"></span><span id="action-text"></span></button>
+        <p class="feedback" id="feedback" role="status"></p>
+      </section>
+    </section>
+    <aside class="controls frame">
+      <h2 data-copy="preview"></h2>
+      <label for="locale" data-copy="language"></label>
+      <select id="locale">
+        <option lang="pt-BR" value="pt-BR">Português</option>
+        <option lang="en" value="en">English</option>
+        <option lang="es" value="es">Español</option>
+      </select>
+      <label for="materials" data-copy="balance"></label>
+      <input id="materials" type="number" min="0" max="9999999" step="1" value="600" inputmode="numeric">
+      <label for="state" data-copy="buttonState"></label>
+      <select id="state">
+        <option value="live" data-copy="live"></option>
+        <option value="normal" data-copy="normal"></option>
+        <option value="pressed" data-copy="pressed"></option>
+        <option value="disabled" data-copy="disabled"></option>
+        <option value="loading" data-copy="loading"></option>
+      </select>
+      <button type="button" class="reset" id="reset" data-copy="reset"></button>
+    </aside>
+  </main>
+</body>
+</html>

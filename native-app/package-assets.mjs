@@ -31,6 +31,7 @@ async function gameFiles(source, prefix = "") {
 // Limits follow the actual use of the artwork, with larger budgets for zoom and full scenes.
 function pixels(path) {
   if (path.startsWith("icons/")) return 192;
+  if (path.startsWith("images/cozy-interface/paisagens/")) return 1700;
   if (path.startsWith("buildings/") || path.startsWith("rewards/")) return 256;
   if (path.startsWith("landmarks/")) return 720;
   if (path.startsWith("cities/")) return path.includes("-icon.") ? 256 : 640;

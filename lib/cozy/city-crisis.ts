@@ -1,6 +1,7 @@
 import {releaseCityTerritory} from './city-territory';
 import type {CozyCity,CozyShared,CozyState} from './types';
 export const SOCIAL_RUPTURE_DAYS=7;
+export const cityLoyalty = (city:CozyCity) => city.life?.loyalty ?? 70;
 export function citySocialStatus(city:CozyCity){
  const trust=city.life?.contentment??70,days=city.life?.unrestDays??0;
  return trust>=60?'Estável':trust>=35?'Em tensão':days>=3?'Movimento separatista':'Em crise';
