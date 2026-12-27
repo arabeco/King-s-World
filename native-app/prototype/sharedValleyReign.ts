@@ -1,5 +1,5 @@
 import { sampleRoad, type RoadPoint, type TerritoryRoad } from "./territorialRoads";
-import { foundationCost, newCampaign, spend, pavementCost, luxuryOrder, roadUnlock } from "./campaign";
+import { newCampaign, spend, realmEconomy, foundationQuote, foundationCostFor, foundationResidents, pavementCost, luxuryOrder, roadUnlock } from "./campaign";
 import { buildingRule } from "./buildingCatalog";
 import { contains, type City } from "./cities";
 import { registerCity } from "./reignHistory";
@@ -99,7 +99,10 @@ export function sharedEconomyMap(geo:SharedGeography,slot:number):EconomyMap {
     found(checkpoint,cell,label) {
       const error=geo.canFound(slot,cell,places(checkpoint));
       if(error)return error;
-      const paid=spend(checkpoint.campaign,foundationCost);
+      const expansion=foundationQuote(checkpoint.campaign,realmEconomy({...checkpoint,places:places(checkpoint),mapRules:{roadValid:()=>true,siteError}}));
+      if(!expansion.prepared)return "foundation_unprepared";
+      if(!expansion.affordable)return "insufficient_resources";
+      const paid=spend(checkpoint.campaign,foundationCostFor(places(checkpoint).length));
       if(!paid)return "insufficient_resources";
       const city=sharedCity(cell.x,cell.y,label);
       const {id}=city;
@@ -113,7 +116,7 @@ export function sharedEconomyMap(geo:SharedGeography,slot:number):EconomyMap {
       const starter:Piece[]=[{x:cell.x+1,y:cell.y+1,kind:"hall",facing:0},{x:cell.x-2,y:cell.y-2,kind:"house",facing:0}];
       return {...checkpoint,pieces:[...checkpoint.pieces,...starter],roads:[...checkpoint.roads,{id,material:"earth",points}],
         campaign:registerCity({...paid,foundations:[...paid.foundations,{...cell,name:label}],
-          residents:{...paid.residents,[id]:{population:3,satisfaction:72}}},id,3)};
+          residents:foundationResidents(paid,id)},id,3)};
     },
   };
 }

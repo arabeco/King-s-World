@@ -25,3 +25,7 @@ Leia antes de mexer na campanha 2.5D, na interface da Coroa ou no Vale compartil
 - Para uma nova história, responder quem age, qual condição real a inicia, qual é a escolha, onde o efeito aparece e quando o assunto termina. Reutilizar Conselho, mapa, Livro e salas.
 
 Fontes no projeto incluem [influência](../native-app/prototype/RealmInfluence.tsx), [campanha](../native-app/prototype/campaign.ts), [expedições](../native-app/prototype/expeditions.ts) e [governo](../native-app/prototype/governance.ts).
+
+## Decisão — trilha e vocações
+
+Afonso pediu objetivos com motivo para construir, segunda cidade mais preparada sem exigir Próspero e diferença clara entre tipos de cidade. Implementação, cotas por família e tratamento de partidas antigas estão em [Trilha e vocações](REINADO_TRILHA_E_VOCACOES.md). Mantidos cinco cidades, cinco áreas de 500, um governador por cidade, recursos e todos os assets. A publicação no Supabase foi explicitamente deixada pendente por Afonso após 403.

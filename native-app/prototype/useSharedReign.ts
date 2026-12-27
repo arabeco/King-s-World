@@ -44,6 +44,7 @@ function readLocal(account:string,world:string):Local|null{
   return null;
 }
 export const sharedMessages:Record<string,string>={
+  foundation_unprepared:"Prepare a Capital e as cidades atuais antes de fundar. Confira a trilha do reino.",
   army_unavailable:"Ordem militar indisponível. Confira moradores, vagas, provisões e tropas ocupadas.",
   invalid_army:"Confira a cidade, a ordem e a quantidade de militares.",
   invalid_specialty:"Esta cidade não pode trocar de tipo.",invalid_policy:"Governador indisponível.",

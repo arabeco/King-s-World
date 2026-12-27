@@ -4,7 +4,7 @@ import {mkdir,writeFile,readFile} from "node:fs/promises";
 import {applySharedIntent} from "../supabase/functions/vale-pilot/pilot.generated.mjs";
 const dir="reports/kw-cidades-aparencia";
 await mkdir(dir,{recursive:true});
-await build({stdin:{contents:["campaign","valeEconomy","foundation","architecture","governance"].map(name=>
+await build({stdin:{contents:["campaign","valeEconomy","foundation","architecture","governance","cityType"].map(name=>
   'export * from "./native-app/prototype/'+name+'";').join("\n")+'\nexport {territoryError} from "./native-app/prototype/cities";export {withValleyGeography} from "./native-app/prototype/valley";',resolveDir:process.cwd()},
   bundle:true,platform:"node",format:"esm",outfile:dir+"/game.mjs",define:{"import.meta.env":"{}"}});
 const g=await import("../"+dir+"/game.mjs");
@@ -73,7 +73,16 @@ const physical=JSON.parse(await readFile("reports/kw-25d-consolidacao-final/rein
 g.withValleyGeography(physical.valleySeed,()=>{
   const places=g.campaignPlaces(physical.campaign.foundations);
   assert.equal(places.length,5);
+  // This QA witness comes from an older unlimited fixture. Trim excess only in
+  // this isolated test scenario to prove 2500 without relying on grandfathered works.
+  const counts=new Map();
+  physical.pieces=physical.pieces.filter(piece=>{
+    const city=places.find(city=>g.cityDistricts.some(d=>g.districtUsage(city,d,[piece])>0));
+    const district=g.districtFor(piece.kind);if(!city||!district)return true;
+    const key=city.id+":"+district.id,n=(counts.get(key)??0)+1;counts.set(key,n);return n<=g.districtLimit(city,district);
+  });
   const add=(city,kind)=>{
+    assert.equal(g.cityBuildingError(city,kind,physical.pieces),"","Respeitar limite de "+kind);
     for(let y=city.bounds.min.y;y<=city.bounds.max.y;y++)for(let x=city.bounds.min.x;x<=city.bounds.max.x;x++){
       const piece={kind,x,y,facing:0,stage:"prosperous",luxury:"imperial"};
       if(!g.territoryError(piece,physical.pieces,places)){
@@ -104,6 +113,7 @@ g.withValleyGeography(physical.valleySeed,()=>{
   }
   ensure(places[0],"barracks",s=>s.barracks);
   physical.campaign={...physical.campaign,rank:"imperial",army:Object.fromEntries(places.map(city=>[city.id,{soldiers:8,trained:8,reports:1,supplied:true}])),history:state.history,adventure:state.adventure};
+  for(const city of places)for(const district of g.cityDistricts)assert.ok(g.districtUsage(city,district,physical.pieces)<=g.districtLimit(city,district),city.name+" / "+district.name);
   const economy=g.realmEconomy({...physical,places});
   assert.ok(economy.every(city=>city.connected));
   const result=g.realmInfluence(physical.campaign,economy);

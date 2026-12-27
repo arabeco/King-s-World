@@ -13,7 +13,7 @@ state.stock={food:300,materials:300,gold:300};
 const city=g.cities[0];
 const realm={places:[city],pieces:[],roads:[],council:{}};
 const [base]=g.realmEconomy(realm);
-assert.deepEqual(g.foundationInfluence(state,[base]).changes,[{id:"infrastructure",gain:43},{id:"society",gain:6}]);
+assert.deepEqual(g.foundationInfluence(state,[base]).changes,[{id:"infrastructure",gain:43}]);
 assert.equal(g.foundationInfluence(state,[{...base,connected:false}]),undefined);
 const house={kind:"house",...city.center,facing:0};
 const score=stats=>g.realmInfluence(state,stats).total;

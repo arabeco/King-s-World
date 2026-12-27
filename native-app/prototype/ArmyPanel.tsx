@@ -21,8 +21,8 @@ export function ArmyPanel({towns,state,score,projects,onOrder,onFortify,children
  const [count,setCount]=useState(1);
  const submitted=useRef(false);
  const town=towns.find(t=>t.stats.city.id===selected)??towns[0],city=town.stats.city;
- const post=armyAt(state,city.id),capacity=armyCapacity(town.status.population,town.stats.barracks);
- const config={id:city.id,population:town.status.population,barracks:town.stats.barracks,connected:town.stats.connected,governor:town.stats.governor};
+ const post=armyAt(state,city.id),capacity=armyCapacity(town.status.population,town.stats.barracks,city.specialty);
+ const config={id:city.id,population:town.status.population,barracks:town.stats.barracks,specialty:city.specialty,connected:town.stats.connected,governor:town.stats.governor};
  const quote=pending?armyQuote(state,config,pending,count):undefined;
  const total=towns.reduce((sum,t)=>sum+armyAt(state,t.stats.city.id).soldiers,0);
  const trained=towns.reduce((sum,t)=>sum+armyAt(state,t.stats.city.id).trained,0);
@@ -92,7 +92,7 @@ export function ArmyPanel({towns,state,score,projects,onOrder,onFortify,children
     <div className="army-defense-cities">{towns.map(t=><article key={t.stats.city.id}><img src={townTypes[townType(t.stats)].icon} alt=""/>
       <h4>{t.stats.city.name}</h4><span data-ready={t.stats.tower}><Shield/>{t.stats.tower?"Torre ativa":"Sem torre"}</span>
       <span data-ready={t.stats.barracks}><Swords/>{t.stats.barracks?"Quartel ativo":"Guarda local"}</span>
-      <small>{armyCapacity(t.status.population,t.stats.barracks)} vagas militares</small>
+      <small>{armyCapacity(t.status.population,t.stats.barracks,t.stats.city.specialty)} vagas militares</small>
       {!t.stats.tower&&<button disabled={!buildingUnlocked("watchtower",state.rank)} onClick={()=>onFortify(t.stats.city,"watchtower")}><Shield/>Construir torre</button>}
       {!t.stats.barracks&&<button disabled={!buildingUnlocked("barracks",state.rank)} onClick={()=>onFortify(t.stats.city,"barracks")}><Swords/>{buildingUnlocked("barracks",state.rank)?"Construir quartel":"Quartel · Nobre"}</button>}
       </article>)}</div>

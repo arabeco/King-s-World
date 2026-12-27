@@ -2,12 +2,12 @@ import {orderArmy,type ArmyOrder} from "./army";
 import {settleLocals} from "./encounters";
 import {applyResidentOrder} from "./residentLife";
 import {decideRiver} from "./riverStory";
-import { isSpecialty, localPrice, specialize } from "./cityType";
+import { cityBuildingError, isSpecialty, localPrice, specialize } from "./cityType";
 import { replyToCouncil } from "./councilDesk";
 import { completeUrbanInvestment } from "./urbanInvestment";
 import { planUrbanEdit, urbanCells, urbanMaterials, urbanUnlocked, type UrbanMaterial } from "./urbanEditor";
 import type { ValleySeed } from "./valleyGeography";
-import { approveMandate, buildingCosts, buildingUnlocked, capacities, celebrateAscension, decisionKinds, dedicateLegacy, foundationCost,
+import { approveMandate, buildingCosts, buildingUnlocked, capacities, celebrateAscension, decisionKinds, dedicateLegacy, foundationCostFor, foundationQuote, foundationResidents,
   luxuryCost, luxuryOrder, newCampaign, pavementCost, realmEconomy, resources, roadUnlock, settleCampaign, spend, stageOrder,
   takeCouncilOffer, workCost, type Campaign, type Realm } from "./campaign";
 import { cityAt, clearNaturalGrowth, territoryError, withinWall, type City } from "./cities";
@@ -75,7 +75,8 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
   const refuse=(error:string):Outcome=>({checkpoint:settled,error});
   const {campaign,pieces,roads,council}=settled;
   const places=map?.places(settled)??campaignPlaces(campaign.foundations);
-  const geometryFor=map?.placement??territoryError;
+  const geometryFor=(piece:Piece,land:Piece[],towns:City[],reposition=false)=>
+    (!reposition&&cityBuildingError(cityAt(piece,towns),piece.kind,land))||(map?.placement??territoryError)(piece,land,towns);
   const realm={...settled,places,mapRules:map?.rules};
   const city=places.find(place=>place.id===intent.city);
   const outcome=(next:Campaign|null,error="action_unavailable"):Outcome=>
@@ -176,7 +177,7 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
       const stats=realmEconomy(realm).find(item=>item.city.id===city.id);
       if(!stats)return refuse("invalid_city");
       return outcome(orderArmy(campaign,{id:city.id,population:campaign.residents[city.id]?.population??0,
-        barracks:stats.barracks,connected:stats.connected,governor:stats.governor},intent.order as ArmyOrder,intent.count as number),"army_unavailable");
+        barracks:stats.barracks,specialty:stats.city.specialty,connected:stats.connected,governor:stats.governor},intent.order as ArmyOrder,intent.count as number),"army_unavailable");
     }
     case "crew": return own(crews,intent.crew)?outcome(recruitCrew(campaign,realm,intent.crew)):refuse("invalid_crew");
     case "launch": {
@@ -225,6 +226,9 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
   const cell=readCell(intent,map?.inside);
   if(!cell)return refuse("invalid_cell");
   if(intent.type==="found") {
+    const expansion=foundationQuote(campaign,realmEconomy(realm));
+    if(!expansion.prepared)return refuse("foundation_unprepared");
+    if(!expansion.affordable)return refuse("insufficient_resources");
     const label=typeof intent.name==="string"?intent.name.trim():"";
     if(label.length<2||label.length>32||places.some(city=>city.name.toLowerCase()===label.toLowerCase()))return refuse("city_name");
     if(map) {
@@ -250,11 +254,11 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
     const record={...cell,name:label};
     const found=planFoundation(record,places,pieces,roads);
     if("error" in found)return refuse(found.error);
-    const paid=spend(campaign,foundationCost);
+    const paid=spend(campaign,foundationCostFor(places.length));
     if(!paid)return refuse("insufficient_resources");
     const id=found.city.id;
     const next=registerCity({...paid,foundations:[...paid.foundations,record],
-      residents:{...paid.residents,[id]:{population:3,satisfaction:72}}},id,3);
+      residents:foundationResidents(paid,id)},id,3);
     return {checkpoint:{...settled,pieces:found.pieces,roads:[...roads,found.road],campaign:next}};
   }
   const disconnects=(next:Piece[])=>{
@@ -305,7 +309,7 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
     piece={...piece,...to,facing:intent.facing,...(to.x!==prior.x||to.y!==prior.y?{natural:undefined}:{})};
     const land=clearNaturalGrowth(piece,others,places);
     moved=[...land,piece];
-    if(geometryFor(piece,land,places)||disconnects(moved))return refuse("invalid_piece");
+    if(geometryFor(piece,land,places,cityAt(prior,places)?.id===cityAt(piece,places)?.id)||disconnects(moved))return refuse("invalid_piece");
   } else if(intent.type==="stage"&&hasDevelopment(prior.kind)&&oneOf(stageOrder,intent.stage)) {
     if(stageOrder.indexOf(intent.stage)!==stageOrder.indexOf(prior.stage??"rustic")+1)return refuse("invalid_stage");
     piece={...piece,stage:intent.stage,appearanceStage:prior.appearanceStage??prior.stage??"developed"};

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { decisionReceipt } from "../../lib/cozy/decision-receipt";
 import { ArrowLeft, ArrowRight, ArrowUp, Check, Coins, Crown, Route, ScrollText, Sparkles, Wheat, X } from "lucide-react";
 import { canApproveMandate, canPay, capacities, cityNetwork, cityStatus, costLabel, councilOffer, decisionTitle, harvestChoice, storyReason,
-  foundationCost, legacyCandidates, luxuryCost, offlineLimitHours, resources, type Campaign, type mandateProposals, type realmEconomy, type developmentAdvice } from "./campaign";
+  foundationQuote, legacyCandidates, luxuryCost, offlineLimitHours, resources, type Campaign, type mandateProposals, type realmEconomy, type developmentAdvice } from "./campaign";
 import { governorsFor } from "./governance";
 import { ResourceMark, RealmStock, ResourceCost } from "./ResourceMark";
 import { NewCityBenefits } from "./BuildingBenefits";
@@ -78,7 +78,9 @@ export function CampaignPanel({state,economy,cityLimit,proposals,works,castleLux
   const events=state.decisions.slice(-8).reverse();
   const discoveries=state.history.events.slice(-7).reverse();
   const cityName=(id:Proposal["cityId"])=>economy.find(stats=>stats.city.id===id)?.city.name??"uma cidade do vale";
-  const canFound=economy.length<cityLimit&&canPay(state.stock,foundationCost);
+  const expansion=foundationQuote(state,economy);
+  const foundationCost=expansion.cost;
+  const canFound=economy.length<cityLimit&&expansion.available;
   const canRefine=castleLuxury&&castleLuxury!==state.rank&&canPay(state.stock,luxuryCost(state.rank));
   const network=cityNetwork(state,economy);
   const marketPartners=featured?.kind==="market"?network.cities.filter(({stats,status,balance})=>

@@ -1,3 +1,4 @@
+import {prepareExpansion} from "../simulations/lib/expansion-fixture.mjs";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 const {outputFiles:[source]}=await build({stdin:{contents:["valley","valleyGeography","cities","foundation","valeEconomy","territorialRoads"].map(name=>
@@ -23,6 +24,8 @@ for(let i=0;i<16;i++){
     const legal=sites.find(([x,y])=>!("error" in planFoundation({x,y,name:"Aurora"},places,realm.pieces,realm.roads)));
     assert.ok(legal,"fundação disponível para "+seed.seed);
 
+    assert.equal(game.applyEconomyIntent(checkpoint,{type:"found",x:legal[0],y:legal[1],name:"Aurora"},now).error,"foundation_unprepared");
+    checkpoint=prepareExpansion(checkpoint);
     const open=game.applyEconomyIntent(checkpoint,{type:"found",x:legal[0],y:legal[1],name:"Aurora"},now);
     assert.equal(open.error,undefined);
     if(i===0){

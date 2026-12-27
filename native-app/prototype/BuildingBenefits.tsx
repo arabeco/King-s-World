@@ -24,7 +24,7 @@ function benefits(kind:Kind,stage?:Stage):Benefit[]{
     port:[[Ship,"Comércio"],[Waves,"Rio"]],temple:[care(2)],cathedral:[care(2),heritage],
     university:[[GraduationCap,"Governadores"],heritage],library:[care(2),heritage],
     hospital:[[Users,12*level+" pacientes"]],infirmary:[care(3+level)],tavern:[[PartyPopper,"Feiras"]],
-    theater:[care(2),heritage],barracks:[[Compass,"Expedições"]],watchtower:[[Shield,"Rotas"],["gold","+1/h"]],
+    theater:[care(2),heritage],barracks:[[Shield,"Recrutamento"]],watchtower:[[Shield,"Rotas"],["gold","+1/h"]],
     plaza:[[Store,"Feira"],["gold","−2"]],fountain:[care(2),[Droplets,"Água"]],
     "marble-fountain":[care(2),heritage],garden:[care(2)],"formal-garden":[care(2),heritage],
     monument:[heritage],"bronze-statue":[heritage],well:[care(1),[Droplets,"Água"]],

@@ -86,7 +86,7 @@ export const buildingRules: Record<BuildingKind,BuildingRules> = {
   infirmary:{unlock:"rustic",materials:23,gold:6,effect:"Serviço local de saúde. Adiciona 4 pontos de cuidado."},
   tavern:{unlock:"prosperous",materials:23,gold:8,effect:"Amplia o efeito temporário das feiras na cidade."},
   theater:{unlock:"noble",materials:41,gold:16,effect:"Serviço de cultura e marco de realização pública."},
-  barracks:{unlock:"noble",materials:38,gold:14,effect:"Prepara destacamentos para expedições com heróis da Corte."},
+  barracks:{unlock:"noble",materials:38,gold:14,effect:"Permite recrutar até 8 soldados; 12 no Posto Avançado. Exige moradores e abastecimento."},
   watchtower:{unlock:"prosperous",materials:27,gold:6,effect:"Apoia o comércio de rotas de cascalho ou melhor com +1 ouro/h em cidades com comércio."},
   plaza:{unlock:"prosperous",materials:18,gold:5,effect:"Espaço de convivência. Reduz o custo da feira da cidade de 8 para 6 ouro."},
   fountain:{unlock:"rustic",materials:14,gold:5,effect:"2 pontos de cuidado. Conta como serviço de água."},

@@ -31,7 +31,40 @@ const decisionHistoryLimit = 300;
 const keys = Object.keys(resources) as Resource[];
 const hour = 3600000;
 const zero: Stock = {food:0,materials:0,gold:0};
-export const foundationCost: Stock = {food:24,materials:48,gold:0};
+export const foundationCostFor=(cities:number):Stock=>({food:60+20*Math.max(1,cities),materials:85+35*Math.max(1,cities),gold:40+20*Math.max(1,cities)});
+export const foundationCost:Stock=foundationCostFor(1);
+export type FoundationCheck={id:"housing"|"people"|"governor"|"water"|"council"|"supply"|"routes"|"colony"|"storage";building?:"granary"|"warehouse"|"bank";label:string;why:string;ready:boolean;city?:City["id"];current?:number;target?:number};
+export function foundationQuote(state:Campaign,economy:ReturnType<typeof realmEconomy>){
+ const capital=economy.find(t=>t.city.id==="capital");
+ const count=economy.length,cost=foundationCostFor(count);
+ const population=capital?cityStatus(state,capital).population:0;
+ const civilians=population-armyAt(state,"capital").soldiers;
+ const linked=economy.filter(t=>t.connected);
+ const surplus=linked.reduce((sum,t)=>{const p=cityStatus(state,t);return sum+p.food-p.demand},0);
+ const answered=!!state.riverPath?.length||state.decisions.some(d=>!d.delegated)||
+   !!state.councilLog?.some(d=>d.answer!=="later");
+ const colony=economy.find(t=>t.city.id!=="capital"&&(!t.governor||!t.waterService||cityStatus(state,t).population<6));
+ const checks:FoundationCheck[]=[
+  {id:"housing",label:"16 vagas na Capital",why:"Acolher famílias antes de enviar colonos.",ready:(capital?.housing??0)>=16,city:"capital",current:capital?.housing??0,target:16},
+  {id:"people",label:"12 moradores e 3 civis para partir",why:"Três moradores mudam para a nova cidade; ao menos quatro civis ficam.",ready:population>=12&&civilians>=7,city:"capital",current:Math.floor(population),target:12},
+  {id:"governor",label:"Um governador na Capital",why:"A Capital precisa continuar governada enquanto o reino cresce.",ready:!!capital?.governor,city:"capital"},
+  {id:"water",label:"Água para a Capital",why:"Serviços permanentes sustentam a satisfação e a chegada de moradores.",ready:!!capital?.waterService,city:"capital"},
+  {id:"council",label:"Uma decisão atendida",why:"Conheça a Mesa e escolha o rumo do reino antes de expandir.",ready:answered,city:"capital"},
+  {id:"supply",label:"Excedente de 2 alimentos por hora",why:"A rede precisa alimentar a nova cidade sem esvaziar a despensa.",ready:surplus>=2-1e-7,current:Math.round(surplus*10)/10,target:2},
+  {id:"routes",label:"Todas as cidades conectadas",why:"Uma cidade isolada não recebe as reservas do reino.",ready:linked.length===count},
+ ];
+ if(count>1)checks.push({id:"colony",label:colony?"Consolidar "+colony.city.name:"Cidades com governo, água e seis moradores",
+   why:"Cuide dos povoados já fundados antes de abrir outra frente.",ready:!colony,city:colony?.city.id});
+ const budget={food:cost.food+state.reserve.food,materials:cost.materials+state.reserve.materials,gold:cost.gold+state.reserve.gold};
+ const capacity=capacities(economy),missingStorage=keys.find(key=>capacity[key]+1e-7<budget[key]);
+ checks.push({id:"storage",label:missingStorage?"Ampliar reserva de "+resources[missingStorage].toLocaleLowerCase("pt-BR"):"Espaço para as provisões",why:missingStorage?"A reserva comporta "+capacity[missingStorage]+", mas a partida precisa de "+budget[missingStorage]+" incluindo segurança. Amplie o estoque para não esperar por um valor impossível.":"A caravana e a reserva de segurança cabem nos estoques atuais.",ready:!missingStorage,city:"capital",building:missingStorage==="materials"?"warehouse":missingStorage==="gold"?"bank":"granary"});
+ const prepared=checks.every(c=>c.ready),affordable=canPay(state.stock,budget);
+ return {count,cost,budget,checks,prepared,affordable,available:count<5&&prepared&&affordable,surplus,settlers:3};
+}
+export function foundationResidents(state:Campaign,id:City["id"]):Campaign["residents"]{
+ const home=state.residents.capital;
+ return {...state.residents,...(home?{capital:{...home,population:Math.max(0,home.population-3)}}:{}),[id]:startingResidents()};
+}
 export const startingResidents=()=>({population:3,satisfaction:72});
 export const legacyCost: Stock = {food:0,materials:60,gold:40};
 export const buildingCosts: Partial<Record<Kind,Stock>> = {
@@ -811,7 +844,7 @@ export function foundationInfluence(state:Campaign,economy:Economy){
   const city=foundedCity({x:0,y:0,name:""});
   const town={city,connected:true,routeQuality:1,commercialBonus:0,
     ...cityEconomy(city,foundationPieces(city.center),defaultPolicy)};
-  const next={...state,residents:{...state.residents,[city.id]:startingResidents()}};
+  const next={...state,residents:foundationResidents(state,city.id)};
   return influenceChange(realmInfluence(state,economy),realmInfluence(next,[...economy,town]));
 }
 

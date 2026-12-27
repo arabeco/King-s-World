@@ -1,10 +1,11 @@
+import {ProgressionTrail} from "./ProgressionTrail";
 import type {ArmyOrder} from "./army";
 import {RiverStory,goals,riverScenes} from "./RiverAudience";
 import {riverStory,type RiverChoice} from "./riverStory";
 import {isCityRequest} from "./councilDesk";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, ChevronRight, ArrowLeft, ArrowRight, Coins, Compass, Crown, Flag, Hammer, Handshake, Landmark, Map, Route, ScrollText, Shield, Store, UsersRound, Wheat, type LucideIcon } from "lucide-react";
-import { ascensionQuote, canApproveMandate, canPay, costLabel, decisionTitle, storyReason, formatProduction, foundationCost, legacyCandidates, legacyCost, resources, type Campaign, type cityNetwork, type developmentAdvice, type mandateProposals, type mandateProspect, type Resource } from "./campaign";
+import { ascensionQuote, canApproveMandate, canPay, costLabel, decisionTitle, storyReason, formatProduction, foundationQuote, legacyCandidates, legacyCost, resources, type Campaign, type cityNetwork, type developmentAdvice, type mandateProposals, type mandateProspect, type Resource } from "./campaign";
 import { crews, discoveries, exhibitEffects, expeditionSites, journeyIds, journeys, type Journey } from "./expeditions";
 import { governorAvailable, governorsFor, priorities, type Council, type Governor, type Policy, type Priority } from "./governance";
 import { CrestMark, type RealmIdentity, type ReignSection } from "./ReignHud";
@@ -179,7 +180,9 @@ export function ReignHome({onArmy,onPeople,onRiver,citiesFromMap,onWellbeing,onR
   const proposal=proposals[0];
   const route=works.find(work=>work.kind==="route");
   const localWork=works.find(work=>work.kind==="works");
-  const canFound=cities.length<5&&canPay(state.stock,foundationCost);
+  const expansion=foundationQuote(state,cities.map(t=>t.stats));
+  const foundationCost=expansion.cost;
+  const canFound=expansion.available;
   const expedition=state.adventure.order;
   const discovered=journeyIds.filter(id=>state.adventure.discoveries[id])
     .sort((a,b)=>state.adventure.discoveries[b]!.at-state.adventure.discoveries[a]!.at);
@@ -547,7 +550,17 @@ export function ReignHome({onArmy,onPeople,onRiver,citiesFromMap,onWellbeing,onR
             </div>
             {constructionReceipt}
           </div>
-          <RealmChoices cards={cards}/>
+          <ProgressionTrail art={cityArt} state={state} economy={cities.map(t=>t.stats)} soloInfluence={soloInfluence} onAction={goal=>{
+            const place=cities.find(t=>t.stats.city.id===goal.city)?.stats.city??cities[0]?.stats.city;
+            if(goal.action==="found"||goal.action==="storage"){onFound();return;}
+            if(goal.action==="ascend"){navigate("legacy");return;}
+            if(goal.action==="army"){navigate("expedition");return;}
+            if(goal.action==="council"){river.current&&!river.goal?readRiver(true):navigate("court");return;}
+            if(goal.action==="governor"){goal.city&&goal.city!=="capital"?onCities(place):navigate("court");return;}
+            if(goal.action==="economy"||goal.action==="routes"){navigate("world");return;}
+            if(place&&(goal.action==="housing"||goal.action==="water"||goal.action==="supply")){guide.build(place,goal.action==="housing"?"house":goal.action==="water"?"well":"crop");return;}
+            onCities(place);
+          }}><RealmChoices cards={cards}/></ProgressionTrail>
         </>}
         {page==="society"&&<Society council={council} onPolicy={onPolicy} onOffice={onOffice} onPeople={onPeople} towns={cities} score={score} wellbeing={onWellbeing}
           seats={seats} state={state} onReply={onReply} sync={replySync}

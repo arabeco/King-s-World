@@ -1,3 +1,4 @@
+import {prepareExpansion} from "./lib/expansion-fixture.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { createPilotFixture, accounts } from "./lib/vale-pilot-fixture.mjs";
@@ -71,8 +72,11 @@ try {
   const grassRegion=sharedRegion(roadStart);
   const grassPublic=await state("guest",{regions:{[grassRegion]:-1}});
   assert.ok(grassPublic.regions[grassRegion].pieces[host.slot].some(p=>p.kind==="grass"&&p.x===roadStart.x&&p.y===roadStart.y));
-  const candidates=geo.seatsFor(host.slot,map.places(turn.checkpoint));
-  const site=candidates.find(point=>!applySharedIntent(turn.checkpoint,{type:"found",...point,name:"Cedral"},
+  assert.equal((await command("host",{type:"found",x:0,y:0,name:"Too soon"})).error,"foundation_unprepared");
+  const ready=prepareExpansion((await state("host")).checkpoint,map);
+  await fixture.db.query("update vale_pilot.members set checkpoint=$3::jsonb where world=$1 and account=$2",[world,accounts.host,JSON.stringify(ready)]);
+  const candidates=geo.seatsFor(host.slot,map.places(ready));
+  const site=candidates.find(point=>!applySharedIntent(ready,{type:"found",...point,name:"Cedral"},
     Date.now(),map).error);
   assert.ok(site);
   assert.equal((await command("host",{type:"found",...site,name:"Cedral"})).error,undefined);

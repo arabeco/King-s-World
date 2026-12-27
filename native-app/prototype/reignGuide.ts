@@ -1,4 +1,4 @@
-import { buildingUnlocked, canPay, foundationCost, mandateProspect, resources,
+import { buildingUnlocked, canPay, foundationQuote, mandateProspect, resources,
   type ascensionQuote, type Campaign, type cityNetwork } from "./campaign";
 import type { City } from "./cities";
 import { luxuryLevels } from "./valley";
@@ -78,9 +78,12 @@ export function nextObjective(options:Options):NextStep|undefined {
     purpose:"ascension",label:"Revisar ascensão",run:objectives,
   },ascent.cost,state.stock,economy);
   if(network.cities.length<ascent.cities){
+    const expansion=foundationQuote(state,network.cities.map(t=>t.stats));
+    if(!expansion.prepared)return {title:"Prepare a expansão",detail:expansion.checks.find(c=>!c.ready)?.why??"",
+      building:"foundation",label:"Ver preparativos",run:found};
     return withBudget({title:network.cities.length===1?"Funde a segunda cidade":"Funde outra cidade",
-      detail:"",building:"foundation",
-      label:"Procurar terrenos",run:found},foundationCost,state.stock,economy);
+      detail:"Três moradores partirão da Capital.",building:"foundation",
+      label:"Procurar terrenos",run:found},expansion.budget,state.stock,economy);
   }
   const progress=ascent.qualified<ascent.cities?ascent.cityProgress.find(item=>!item.ready):undefined;
   const town=network.cities.find(entry=>entry.stats.city.id===progress?.city.id);

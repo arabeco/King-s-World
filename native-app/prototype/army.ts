@@ -1,3 +1,4 @@
+import type {Specialty} from "./cityType";
 import type {Campaign,Stock} from "./campaign";
 import type {City} from "./cities";
 import {competency} from "./cityAffinity";
@@ -14,7 +15,7 @@ export function readArmy(value:unknown,ids:string[]):Army{
  if(!value||typeof value!=="object")return army;
  for(const [id,raw] of Object.entries(value)){
   if(!ids.includes(id)||!raw||typeof raw!=="object")continue;
-  const p=raw as ArmyPost;if(!integer(p.soldiers,8)||!integer(p.trained,8)||p.trained>p.soldiers)continue;
+  const p=raw as ArmyPost;if(!integer(p.soldiers,12)||!integer(p.trained,12)||p.trained>p.soldiers)continue;
   const post:ArmyPost={soldiers:p.soldiers,trained:p.trained,reports:integer(p.reports,10000)?p.reports:0,supplied:p.supplied!==false};
   for(const kind of ["training","patrol"] as const){
    const task=p[kind];if(task&&integer(task.count)&&task.count>0&&Number.isFinite(task.readyAt)&&task.readyAt>=0&&
@@ -25,11 +26,11 @@ export function readArmy(value:unknown,ids:string[]):Army{
  return army;
 }
 export const armyAt=(state:Pick<Campaign,"army">,id:City["id"])=>state.army?.[id]??emptyPost();
-export const armyCapacity=(population:number,barracks:boolean)=>Math.max(0,Math.min(barracks?8:2,Math.floor(population*.4),Math.floor(population)-4));
+export const armyCapacity=(population:number,barracks:boolean,specialty?:Specialty)=>Math.max(0,Math.min(barracks?(specialty==="posto_avancado"?12:8):2,Math.floor(population*.4),Math.floor(population)-4));
 export const armyUpkeep=(soldiers:number)=>({food:soldiers*.12,gold:soldiers*.08});
-export function armyQuote(state:Campaign,city:{id:City["id"];population:number;barracks:boolean;connected:boolean;governor?:Governor|null},order:ArmyOrder,count:number){
+export function armyQuote(state:Campaign,city:{id:City["id"];population:number;barracks:boolean;specialty?:Specialty;connected:boolean;governor?:Governor|null},order:ArmyOrder,count:number){
  const post=armyAt(state,city.id),cost:Stock={food:0,materials:0,gold:0};
- const capacity=armyCapacity(city.population,city.barracks);
+ const capacity=armyCapacity(city.population,city.barracks,city.specialty);
  const command=city.governor?competency(city.governor,"command"):0;
  let reason="",hours=0;
  if(!integer(count,8)||count<1)reason="Escolha de 1 a 8 moradores.";

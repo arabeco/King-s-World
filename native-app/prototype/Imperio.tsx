@@ -1,3 +1,4 @@
+import {ExpansionPanel} from "./ExpansionPanel";
 import {orderArmy} from "./army";
 import {useNativeBack} from "./nativeBack";
 import {applyResidentOrder,type ResidentOrder} from "./residentLife";
@@ -24,7 +25,7 @@ import { capitalLuxury, showcaseArchitecture, showcaseChapters, showcaseLayout, 
 import { isEnvironmentProof, isFinishProof, isGameplay, isLandscapeProof, isLaboratory, isLiveShowcase, isTerritoryStudy, isUrbanProof, previewSeed, showcaseMode, territoryStudy, territoryStudies, shiftCityPoint } from "./territoryStudy";
 import { doorHeightMeters,lotMeters } from "./assetScale";
 import { ArchitecturePanel } from "./ArchitecturePanel";
-import { approveMandate, ascensionQuote, buildingCosts, buildingUnlocked, canPay, celebrateAscension, cityStatus, costLabel, dedicateLegacy, decisionTitle, foundationCost, luxuryCost, luxuryOrder, mandateProspect, pavementCost, roadUnlock,
+import { approveMandate, ascensionQuote, buildingCosts, buildingUnlocked, canPay, celebrateAscension, cityStatus, costLabel, dedicateLegacy, decisionTitle, foundationCostFor, foundationQuote, foundationResidents, luxuryCost, luxuryOrder, mandateProspect, pavementCost, roadUnlock,
   cityNetwork, developmentAdvice, formatProduction, housingCapacity, mandateProposals, newCampaign, readCampaign, realmEconomy, settleCampaign, simulateVisit, spend, takeCouncilOffer, workCost,
   resources, realmInfluence, buildingInfluence, influenceChange, startingResidents, type Campaign, type Realm, type Resource, type Stock } from "./campaign";
 import { campaignOpening, campaignPlaces, foundationCityLimit, planFoundation, planGateRoute, upgradeFoundations } from "./foundation";
@@ -38,7 +39,7 @@ import { AscensionScreen } from "./AscensionScreen";
 import { CrestMark, defaultIdentity, IdentityPanel, MobileReignDock, readIdentity, ReignDock, ReignHeader, type RealmIdentity, type ReignSection } from "./ReignHud";
 import { CityPanel } from "./CityPanel";
 import { CityDirectory, type DirectoryFocus } from "./CityDirectory";
-import { townType, townTypes, specialize, localPrice, getsDiscount, materialDiscount, type Specialty } from "./cityType";
+import { cityBuildingError, districtFor, districtLimit, districtUsage, townType, townTypes, specialize, localPrice, getsDiscount, materialDiscount, type Specialty } from "./cityType";
 import { SpecialtyButton } from "./TownSpecialty";
 import { CrownShortcuts, ReignHome, type ReignHomePage, type ReignInterface } from "./ReignHome";
 import { CityChronicle, CourtPanel } from "./CourtPanel";
@@ -594,12 +595,14 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
     const lots=inValley(()=>pieces.filter(piece=>!piece.natural).flatMap(cellsOf));
     return new Map(places.map(city=>[city.id,new Set(lots.filter(lot=>contains(city.bounds,lot)).map(key)).size]));
   },[layout.valleySeed,limits,pieces,places]);
+  const [expansionOpen,setExpansionOpen]=useState(false);
   const [lookingForSite, setLookingForSite] = useState(false);
   const [site, setSite] = useState<WallCircle | null>(null);
   const [survey, setSurvey] = useState<"idle"|"running"|"done">("idle");
   const [suggestedSites, setSuggestedSites] = useState<{cell:Cell;label:string;approach:string;length:number}[]>([]);
   const selectedSuggestion=suggestedSites.find(({cell})=>site?.x===cell.x&&site?.y===cell.y);
   const [foundationFromReign,setFoundationFromReign]=useState(false);
+  const foundationCost=foundationCostFor(places.length);
   const fullFoundation=campaign25D;
   const foundationTerritory=fullFoundation?{territory:"full" as const}:{};
   const founding=useMemo(()=>{
@@ -1745,6 +1748,8 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
     if(trayOpen&&!moving&&buildOriginId&&canBuildQuickly(piece.kind)&&placementCity(piece)?.id!==buildOriginId)
       return "Escolha um lote em "+catalogCity.name+".";
     const land=placementLand(piece,moving?pieces.filter(prior=>prior!==moving):pieces);
+    const quota=cityBuildingError(placementCity(piece),piece.kind,land);
+    if(guidedRealm&&quota&&(!moving||placementCity(moving)?.id!==placementCity(piece)?.id))return quota;
     const error=(sharedRules?.placement??territoryError)(piece,land,places);
     if (error) return error;
     const cost=moving?undefined:price(piece);
@@ -2189,6 +2194,8 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
   }
 
   function beginFoundation() {
+    if(campaign&&!foundationQuote(campaign,economy).available){setExpansionOpen(true);return false;}
+    setExpansionOpen(false);
     setMoment(null);
     setEditorOpen(false);
     choose("select");
@@ -2197,19 +2204,19 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
     setSurvey("idle");
     setSuggestedSites([]);
     setCityName("");
-    setFoundingType(undefined);
     setFoundingGovernor(undefined);
     if(campaign) flyTo(shared?focus(places[0].center,.31):valleyOverview(width,height));
+    return true;
   }
 
   function startFoundationSurvey(){
-    beginFoundation();
+    if(!beginFoundation())return;
     setFoundationFromReign(true);
     if(reignInterface&&fullFoundation)setSurvey("running");
   }
 
   function found() {
-    if(!campaign||!founding||"error" in founding||!site||!canPay(campaign.stock,foundationCost)) return;
+    if(!campaign||!founding||"error" in founding||!site||!foundationQuote(campaign,economy).available) return;
     const name=cityName.trim();
     if(name.length<2||places.some(city=>city.name.toLocaleLowerCase("pt-BR")===name.toLocaleLowerCase("pt-BR"))) {
       setMessage("Escolha um nome novo com pelo menos duas letras.");
@@ -2221,11 +2228,13 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
     const city={...founding.city,name,specialty};
     const accepted=changeLayout(old=>{
       if(!old.campaign||old.campaign.foundations.some(item=>item.x===record.x&&item.y===record.y))return old;
-      const paid=spend(old.campaign,foundationCost);
+      const eligibility=foundationQuote(old.campaign,realmEconomy(realmOf(old)));
+      if(!eligibility.available)return old;
+      const paid=spend(old.campaign,eligibility.cost);
       if(!paid) return old;
       const settlers=startingResidents();
       const founded=registerCity({...paid,foundations:[...paid.foundations,record],
-        residents:{...paid.residents,[city.id]:settlers}},city.id,settlers.population);
+        residents:foundationResidents(paid,city.id)},city.id,settlers.population);
       return {...old,pieces:founding.pieces,roads:[...old.roads,founding.road],
         council:governor?updatePolicy(old.council,city.id,{...defaultPolicy,governor},[...places,city]):old.council,
         campaign:governor?registerAppointment(inviteHero(founded,governor),city.id,governor):founded};
@@ -2770,7 +2779,7 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
       onReign={guidedRealm?()=>openCrownPage("today"):undefined}
       realmName={identity.name} announcement={announcement} onAscend={()=>advanceCouncil("ascend")} onLegacy={recordLegacy}
       onCouncil={()=>setCouncilTab("chronicle")} onClose={closeCouncil} onCity={campaign25D?openCity:undefined}
-      onFound={campaign25D&&canPay(campaign.stock,foundationCost)?crownContinuity?startFoundationSurvey:beginFoundation:undefined}
+      onFound={campaign25D?crownContinuity?startFoundationSurvey:beginFoundation:undefined}
       onNeighborhoods={campaign25D?()=>openArchitecture(places[0]):undefined}/> : announcement}
     {campaign3D&&!shared&&<iframe ref={map3D} className="campaign-map3d"
       src="/lab-maquete-3d/export-luxo/campanha-render.html" title="Renderização 3D do Vale"
@@ -2849,7 +2858,7 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
         const stats=realmEconomy(realmOf(old)).find(item=>item.city.id===city);
         if(!stats)return old;
         const next=orderArmy(old.campaign,{id:city,population:old.campaign.residents[city]?.population??0,
-          barracks:stats.barracks,connected:stats.connected,governor:stats.governor},order,count);
+          barracks:stats.barracks,specialty:stats.city.specialty,connected:stats.connected,governor:stats.governor},order,count);
         return next===old.campaign?old:{...old,campaign:next};
       },{type:"army",city,order,count})} key={crownCityFocus} panorama={panorama} quickPrice={(city,kind)=>price(newBuilding(kind,city.center))!} soloInfluence={soloInfluence} openInfluence={openInfluence} page={reignPage} citiesFromMap={citiesFromMap} onPage={next=>{setCitiesFromMap(false);setReignPage(next);}}
         accountStatus={shared?undefined:personalOwner?personalStatus:"Salvar na conta"} onWorlds={shared?onWorlds:undefined}
@@ -2974,6 +2983,20 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
         {campaign&&adventurePanel==="diplomacy"&&(shared?<SharedDiplomacy game={shared} identity={identity} onWorlds={onWorlds??(()=>{})} onVisit={city=>{setAdventurePanel(null);flyTo(focus(city.center,.58));}} onClose={closeLinkedRoom}/>: <DiplomacyPanel cloudSync={cloud} cooperation={cooperation} snapshot={visitSnapshot} identity={identity}
           onVisit={openVisit} onWorldChange={()=>{setSelected(null);setTool("select");flyTo(centerCamera(width,height));}}
           onClose={closeLinkedRoom}/>)}
+        {campaign&&expansionOpen&&<ExpansionPanel quote={foundationQuote(campaign,economy)} state={campaign} type={foundingType} onType={setFoundingType} onEconomy={()=>{setExpansionOpen(false);openCrownPage("world")}}
+          onClose={()=>setExpansionOpen(false)} onContinue={()=>{setExpansionOpen(false);startFoundationSurvey()}}
+          onPrepare={check=>{
+            setExpansionOpen(false);
+            const city=places.find(p=>p.id===check.city)??places[0];
+            if(check.id==="housing")offerConstruction(city,"house",true);
+            else if(check.id==="water")offerConstruction(city,"well",true);
+            else if(check.id==="supply")offerConstruction(city,"crop",true);
+            else if(check.id==="storage")offerConstruction(city,check.building??"granary",true);
+            else if(check.id==="governor"||check.id==="council")openCrownPage("court");
+            else if(check.id==="routes")openCouncil("network");
+            else if(check.id==="colony"||check.id==="people")openCity(city);
+            else openCrownPage("world");
+          }}/>}
         {campaign&&identityOpen&&<IdentityPanel identity={identity} cities={places} onClose={()=>setIdentityOpen(false)}
           onSave={identity=>{changeLayout(old=>({...old,identity}),shared?{type:"identity",identity}:undefined);setIdentityOpen(false);setMessage("Identidade do império salva.");}}/>}
         {campaign&&campaignOpen&&councilTab!=="ascension"&&<CampaignPanel guided={guidedRealm} refined={crownRefinement} onGovernor={(hero,proposal)=>{openLinkedRoom("court","council");setCouncilProposal(proposal);setCourtHero(hero);}} state={campaign} economy={economy}
@@ -3031,6 +3054,7 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
           <ul className="reign-foundation-price" aria-label="Custo da fundação">
             <li><ResourceMark resource="food"/>{foundationCost.food} alimentos</li>
             <li><ResourceMark resource="materials"/>{foundationCost.materials} materiais</li>
+            <li><ResourceMark resource="gold"/>{foundationCost.gold} ouro</li>
           </ul>
           {fullFoundation&&!configuringCity&&<div className="reign-foundation-survey">
             {survey==="idle"&&<button type="button" onClick={()=>setSurvey("running")}>Explorar terrenos</button>}
@@ -3409,7 +3433,9 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
         const items=reignCatalog[index].kinds;
         selectTrayKind(index===0?"house":items.find(item=>buildingUnlocked(item,campaign.rank)&&item!=="citadel")??items[0]);
       }}
-      city={catalogCity.name} specialty={catalogCity.specialty} state={campaign} shared={!!shared}
+      city={catalogCity.name} specialty={catalogCity.specialty} quota={kind=>{
+        const district=districtFor(kind);return district?{used:districtUsage(catalogCity,district,pieces),max:districtLimit(catalogCity,district)}:undefined;
+      }} state={campaign} shared={!!shared}
       price={kind=>price(newBuilding(kind,catalogCity.center))}
       influenceGain={kind=>buildingInfluence(campaign,realm,economy,catalogCity,newBuilding(kind,catalogCity.center))}
       thumbnail={kind=>pieceThumbnail(art,kind)} onPick={selectTrayKind} onClose={closeCatalog}
