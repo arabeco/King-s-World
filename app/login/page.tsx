@@ -140,6 +140,7 @@ export default function LoginPage() {
     >
       {/* Botões sociais */}
       <div className="form-stack">
+        {!process.env.NEXT_PUBLIC_KW_NATIVE_SHELL&&<a href="/jogar" className="primary-button auth-provider">Jogar sem conta</a>}
         <button
           type="button"
           disabled={busy}

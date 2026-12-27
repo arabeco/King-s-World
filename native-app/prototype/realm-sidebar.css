@@ -1,0 +1,67 @@
+/* Keep the same navigation in the campaign, city files and full-screen rooms. */
+.valley.reign {
+  --realm-nav:clamp(98px,11vw,148px);
+  --realm-offset:calc(var(--realm-nav) + env(safe-area-inset-left));
+}
+.valley.reign dialog.realm-stage[open]:has(>.realm-tabs),
+.valley.reign[data-interior] .ascension-screen[open]:has(>.realm-tabs) {
+  grid-template-rows:auto minmax(0,1fr);
+  padding-left:calc(var(--realm-offset) + 14px);
+  padding-right:max(14px,env(safe-area-inset-right));
+}
+.valley.reign .realm-stage>.realm-tabs,
+.valley.reign[data-interior] .realm-tabs {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:var(--realm-offset);
+  height:100%;
+  padding:max(5px,env(safe-area-inset-top)) 5px max(5px,env(safe-area-inset-bottom)) calc(5px + env(safe-area-inset-left));
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(7,minmax(0,1fr));
+  gap:3px;
+  z-index:30;
+  background:linear-gradient(90deg,#071c19,#122d27);
+  border-right:1px solid #c7aa6566;
+}
+.valley.reign nav.realm-tabs[aria-label]>button {
+  grid-column:auto;
+  flex-direction:column;
+  gap:2px;
+  border:1px solid transparent;
+  background:none;
+  box-shadow:none;
+  padding:1px 3px;
+  font-size:clamp(12px,1.32vw,17px);
+}
+.valley.reign nav.realm-tabs[aria-label]>button[aria-current] {
+  background:linear-gradient(90deg,var(--tint,#795123),#23392d);
+  border-color:var(--tone,#ffd57b);
+  box-shadow:inset 3px 0 var(--tone,#ffd57b);
+}
+.valley.reign nav.realm-tabs[aria-label] button .area-score img,
+.valley.reign nav.realm-tabs[aria-label] button>svg {
+  width:clamp(18px,6dvh,36px);
+  height:clamp(18px,6dvh,36px);
+}
+.valley.reign[data-interior] .valley-panel.valley-hall-layer[data-room] {
+  left:var(--realm-offset);
+  width:calc(100% - var(--realm-offset));
+  bottom:0;
+  height:100%;
+  max-height:100%;
+}
+@media(max-width:739px),(max-height:345px) {
+  .valley.reign {--realm-nav:52px}
+  .valley.reign nav.realm-tabs[aria-label] button .fitted-line {display:none}
+  .valley.reign nav.realm-tabs[aria-label] button .area-score img,
+  .valley.reign nav.realm-tabs[aria-label] button>svg {width:26px;height:26px}
+}
+
+.request-dot {
+  position:absolute;top:6px;right:6px;width:10px;height:10px;
+  border-radius:50%;background:#ffbf60;border:1px solid #ffe5a9;
+}
+@media(max-width:739px) {
+  .realm-tabs .council-total {width:17px;height:17px;font-size:10px}
+}

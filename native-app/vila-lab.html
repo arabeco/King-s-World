@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#152e27">
+  <link rel="stylesheet" href="/lab-vila/vila.css">
+  <title>King’s World · Vila do Remanso</title>
+</head>
+<body>
+  <canvas id="vila" aria-label="Vila isométrica editável à margem do rio"></canvas>
+  <header><h1>Vila do Remanso</h1>
+    <details id="options">
+      <summary aria-label="Opções da vila">•••</summary>
+      <nav aria-label="Vista e renderização">
+        <a data-village="remanso">Remanso</a><a data-village="clareira">Clareira</a><a data-example="largo">Largo da Fonte</a><a data-example="jardins">Jardins</a>
+        <a data-example="travessia">Travessia</a><a data-example="solo">Pátio da Ponte</a>
+        <a href="/vila-geometria.html">Câmera 40°–55°</a>
+        <button id="contemplate" type="button" aria-pressed="false">Contemplar</button>
+        <a data-engine="canvas">Canvas 2D</a><a data-engine="webgl">WebGL</a>
+        <div id="projection-options" hidden>
+          <div><a data-library="vale">Vale antigo</a><a data-library="artesanal">Artesanal</a></div>
+          <div><a data-angle="30">30°</a><a data-angle="39">39°</a><a data-angle="45">45°</a></div>
+        </div>
+      </nav>
+    </details>
+  </header>
+  <footer>
+    <output id="hint" aria-live="polite">Carregando a vila…</output>
+    <nav id="houses" aria-label="Telhado" hidden>
+      <button data-roof="casa" aria-pressed="true">Barro</button><button data-roof="casaAzul" aria-pressed="false">Ardósia</button><button data-roof="casaVerde">Verde</button>
+      <button data-roof="oficina">Loja</button>
+    </nav>
+    <nav id="details" aria-label="Peças de paisagismo" hidden>
+      <button data-detail="ponte">Ponte</button><button data-detail="muro">Muro</button>
+      <button data-detail="escada">Escada</button><button data-detail="canteiro">Canteiro</button>
+      <button data-detail="shrub">Arbusto</button><button data-detail="willow">Salgueiro</button>
+    </nav>
+    <nav id="selected" aria-label="Ações da peça" hidden>
+      <button id="move" type="button">Mover</button><button id="turn" type="button">Girar</button>
+      <button id="duplicate" type="button">Duplicar</button><button id="remove" type="button">Remover</button>
+    </nav>
+    <nav id="sprite-tools" aria-label="Ferramentas da vila">
+      <button data-tool="camera" aria-pressed="true">Passear</button>
+      <button data-tool="casa">Casa</button><button data-tool="oak">Árvore</button><button data-tool="fonte">Fonte</button>
+      <button data-tool="road">Caminho</button><button data-tool="patio">Pátio</button><button data-tool="garden">Jardim</button>
+      <button data-tool="details">Detalhes</button><button id="undo" aria-label="Desfazer" title="Desfazer" disabled>↶</button>
+    </nav>
+    <div class="zoom" aria-label="Zoom"><button id="out" aria-label="Afastar">−</button><button id="in" aria-label="Aproximar">+</button></div>
+  </footer>
+  <script type="module" src="/lab-vila/vila.ts"></script>
+</body>
+</html>

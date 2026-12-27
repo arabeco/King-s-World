@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "hall",
+    "tier": "noble",
+    "source": "native-app/lab-maquete-3d/architecture/cidade/luxo-autoral.glb",
+    "mesh": "Audiencia_2_0",
+    "occupiedLots": [2, 2],
+    "widthInLots": 3.25
+  },
+  {
+    "kind": "forge",
+    "tier": "rustic",
+    "source": "native-app/lab-maquete-3d/architecture/cidade/luxo-autoral.glb",
+    "mesh": "Oficina_0_0",
+    "occupiedLots": [2, 1],
+    "widthInLots": 2.44
+  }
+]

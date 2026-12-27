@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>King’s World · Vale Compartilhado</title>
+<style>
+:root{color-scheme:dark;font:14px system-ui,sans-serif;color:#f6edcf;background:#202f25}
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden}
+canvas{width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header,nav,aside{position:fixed;background:#17342cf5;border:1px solid #b39c6d88;box-shadow:0 5px 24px #15231b66;border-radius:10px}
+header{top:12px;left:12px;padding:10px 15px;pointer-events:none}
+h1{font:600 clamp(17px,2.4vw,25px) Georgia,serif;margin:0 0 3px}
+output{color:#ddd8b8;font-size:12px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:7px;bottom:12px;left:50%;transform:translateX(-50%);justify-content:center;width:max-content;max-width:calc(100vw - 24px)}
+button,select{background:#2b4a3b;color:inherit;font:inherit;min-height:35px;border:1px solid #ad946632;border-radius:5px;padding:4px 8px}
+button{cursor:pointer}button[aria-pressed=true]{background:#e4cb94;color:#21372c}button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #fce4a9}
+aside{top:12px;right:12px;padding:6px;display:flex;gap:5px}
+@media(max-width:650px){header{top:6px;left:6px}aside{right:6px;top:6px}nav{bottom:6px}button,select{min-height:32px;font-size:12px}}
+</style>
+<body>
+  <canvas tabindex="0" aria-label="Mapa do Vale. Arraste ou use as setas para mover. Use a roda do mouse, gesto de pinça ou os botões para aproximar."></canvas>
+  <header><h1>Vale Compartilhado</h1><output id="status">Preparando a paisagem…</output></header>
+  <aside aria-label="Câmera">
+    <button id="out" aria-label="Afastar">−</button><button id="in" aria-label="Aproximar">+</button><button id="atlas">Ver o Vale</button>
+  </aside>
+  <nav aria-label="Soberanos e ocupação">
+    <label><select id="count" aria-label="Soberanos ativos"><option value="1">1 soberano</option><option value="5">5 soberanos</option><option value="10" selected>10 soberanos</option></select></label>
+    <select id="realm" aria-label="Visitar soberano"></select>
+  </nav>
+  <script type="module" src="/prototype/sharedValleyPreview.ts"></script>
+</body>
+</html>

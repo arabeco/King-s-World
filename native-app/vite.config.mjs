@@ -11,6 +11,7 @@ const projectRoot = local("../");
 // Only public values reach the app bundle. Server secrets never do.
 const PUBLIC_ENV = [
   "NEXT_PUBLIC_SUPABASE_URL",
+  "NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY",
   "NEXT_PUBLIC_NATIVE_AUTH_DEBUG",

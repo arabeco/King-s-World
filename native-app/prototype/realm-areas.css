@@ -1,0 +1,136 @@
+/* Use the same shapes and colors on projects, progress and navigation. */
+[data-area=infrastructure] {--tone:#90dcff;--tint:#1a435d}
+[data-area=government] {--tone:#e2baff;--tint:#452c57}
+[data-area=military] {--tone:#ff9d8f;--tint:#592c28}
+[data-area=society] {--tone:#8df1b9;--tint:#194938}
+[data-area=legacy] {--tone:#ffca84;--tint:#593b23}
+.valley.reign .fitted-line {
+  display:block;min-width:0;width:100%;max-width:100%;white-space:nowrap;
+  overflow:hidden;line-height:1.18;letter-spacing:normal
+}
+.valley.reign .fitted-line>span {display:inline-block;width:max-content;font:inherit;letter-spacing:inherit;white-space:nowrap}
+.valley.reign .realm-stage .realm-choice {
+  grid-template-columns:25% minmax(0,1fr) 13px;column-gap:5px;padding:3px 7px
+}
+.valley.reign .realm-stage .realm-choice>* {min-width:0}
+.valley.reign .realm-choice .choice-copy {display:flex;flex-direction:column;justify-content:center;gap:3px;max-height:100%}
+.valley.reign .realm-choice .choice-detail {
+  display:flex;align-items:center;flex-wrap:nowrap;gap:6px;margin:0;font-size:clamp(12px,1.55vw,17px);
+}
+.valley.reign .realm-choice .choice-gain,.valley.reign .gain-area {
+  display:inline-flex;flex:none;align-items:center;gap:2px;white-space:nowrap;
+  font:700 clamp(12px,1.6vw,18px)/1.1 system-ui;color:var(--tone,#f3ddaf);
+}
+.valley.reign .realm-choice .choice-gain {color:#fff0cd}
+.valley.reign .gain-area img,.valley.reign .realm-choice .choice-gain img {
+  position:static;display:inline-block;width:1.42em;height:1.42em;object-fit:contain;margin:0;filter:drop-shadow(0 1px 1px #0009)
+}
+.valley.reign .realm-choice .realm-cost {line-height:1.1}
+.valley.reign .choice-detail .fitted-line {color:#f1d39e}
+.valley.reign .realm-overview .realm-power {width:clamp(250px,36vw,500px)}
+.valley.reign .realm-power .influence-badge img {width:clamp(64px,min(10vw,21vh),134px)}
+.valley.reign .realm-power .influence-badge .power-needed {
+  display:block;margin-top:3px;color:#ffe099;font:600 clamp(12px,1.55vw,18px)/1.22 system-ui
+}
+.valley.reign .realm-power .influence-badge>span>span:first-child {gap:8px}
+.valley.reign .realm-power .influence-badge>span>span:first-child strong {font-size:1.5em}
+.valley.reign .influence-index button[data-area] {color:var(--tone)}
+.valley.reign .influence-index button[data-area][aria-pressed=true] {background:var(--tint);border-color:var(--tone)}
+.valley.reign .influence-index button[data-area] progress::-webkit-progress-value {background:var(--tone)}
+.valley.reign .realm-tabs button,.valley.reign .realm-stage .realm-tabs button {
+  gap:2px;border:1px solid #c7b37c55;border-radius:9px;min-width:0;padding:2px 4px;
+  background:linear-gradient(180deg,var(--tint,#354333),#0c211e);color:#ffefd1
+}
+.valley.reign .realm-tabs button::before {content:none}
+.valley.reign .realm-tabs button[aria-current],.valley.reign .realm-stage .realm-tabs button[aria-current] {
+  border-color:var(--tone,#ffda86);box-shadow:inset 0 -3px var(--tone,#ffcc67);
+  background:linear-gradient(170deg,var(--tint,#795123),#162e24);
+}
+.valley.reign .realm-tabs button:hover {filter:brightness(1.2)}
+.valley.reign .realm-tabs .area-score {
+  display:flex;align-items:center;gap:4px;line-height:1;color:var(--tone);
+  font-size:clamp(15px,2.05vw,24px);font-variant-numeric:tabular-nums
+}
+.valley.reign .realm-tabs button .area-score img,.valley.reign .realm-tabs button>svg {
+  position:static;z-index:auto;object-fit:contain;width:clamp(21px,min(3.6vw,7vh),40px);
+  height:clamp(21px,min(3.6vw,7vh),40px);filter:drop-shadow(0 1px 2px #0005)
+}
+.valley.reign .realm-stage .stage-body[data-focus] {
+  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  align-items:safe center;align-content:safe center;gap:1.5vw;overflow:auto
+}
+.valley.reign .stage-body[data-focus] .stage-story {width:100%;min-width:0}
+.valley.reign .stage-body[data-focus] .stage-story h3 {font-size:clamp(25px,4.4vw,62px)}
+.valley.reign .stage-body[data-focus] .stage-actions {gap:6px;flex-wrap:wrap}
+.valley.reign .stage-body[data-focus] .stage-actions button {padding-inline:10px}
+.valley.reign .stage-body[data-focus] .reign-quick-receipt {grid-column:1/-1;justify-self:center}
+.area-path {
+  display:grid;gap:clamp(5px,1vh,12px);padding:clamp(9px,1.5vw,24px);
+  background:linear-gradient(125deg,var(--tint),#0c211ef7 70%);border-radius:14px;
+  box-shadow:0 6px 16px #0b17175c;border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);
+}
+.valley.reign .area-path>p {margin:0;color:#fff1d6;font:550 clamp(12px,1.6vw,19px)/1.33 system-ui}
+.valley.reign .area-path button {
+  width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:5px;
+  min-height:42px;padding:4px 7px;text-align:left
+}
+.valley.reign .area-path .area-summary {
+  background:none;border:0;box-shadow:none;min-height:36px;padding:0;color:var(--tone);
+  font:600 clamp(18px,2.5vw,34px)/1 Georgia,serif
+}
+.valley.reign .area-path .area-summary img {width:1.65em;height:1.65em}
+.valley.reign .area-summary strong,.area-project>span:first-child {margin-right:auto}
+.valley.reign .area-path button svg {flex:none;width:15px}
+.valley.reign .area-project>span:first-child {font-size:clamp(12px,1.7vw,18px)}
+@media(max-width:760px),(max-height:365px){
+  .valley.reign .realm-stage .realm-choice {padding:2px 4px;column-gap:4px;grid-template-columns:23% minmax(0,1fr) 12px}
+  .valley.reign .realm-choice .choice-copy {gap:2px}
+  .valley.reign .realm-choice .gain-area,.valley.reign .realm-choice .choice-gain,.valley.reign .realm-choice .realm-cost {font-size:12px}
+  .valley.reign .stage-body[data-focus] .stage-story .stage-actions button {font-size:12px;padding:5px 7px}
+  .valley.reign .area-path {gap:4px;padding:8px}
+  .valley.reign .area-path button {min-height:38px}
+}
+@media(max-width:620px){
+  .valley.reign .realm-tabs button .area-score img,.valley.reign .realm-tabs button>svg {width:19px;height:19px}
+  .valley.reign .realm-tabs button {gap:0}
+  .valley.reign .realm-tabs .area-score {font-size:14px}
+  .valley.reign .realm-stage .stage-body[data-focus] {display:flex;flex-direction:column;align-items:stretch;justify-content:safe center;gap:12px}
+  .valley.reign .realm-stage .stage-body[data-focus] .stage-story {width:100%}
+}
+@media(orientation:portrait) and (max-width:620px){
+  .valley.reign .realm-choice .gain-area,.valley.reign .realm-choice .choice-gain,.valley.reign .realm-choice .realm-cost {font-size:14px}
+  .valley.reign .realm-choice .choice-copy {gap:5px}
+}
+
+.valley.reign .build-benefits .gain-area {color:var(--tone,#f3ddaf)}
+.valley.reign .realm-stage .area-path .area-summary strong {color:var(--tone)}
+.valley.reign .realm-stage[data-scene=court] .area-path {align-self:end}
+.valley.reign .realm-stage[data-scene=court] .stage-body[data-focus] {align-content:stretch}
+.valley.reign .realm-stage .stage-body[data-focus] .area-path {min-width:0}
+@media(orientation:landscape) and (max-height:480px){
+  .valley.reign .realm-stage .stage-body[data-focus] .stage-story>select[aria-label="Escolher cidade"] {
+    float:right;width:40%;max-width:210px;margin:0 0 4px 6px;font-size:13px
+  }
+  .valley.reign .realm-stage .stage-body[data-focus] .town-housing {clear:both}
+}
+@media(orientation:landscape) and (max-width:620px) and (min-width:480px){
+  .valley.reign .realm-stage:has(.capital-panorama) {--tabs-height:46px;--rail:70px;--spacing:4px}
+  .valley.reign .realm-stage:has(.capital-panorama) .stage-top {flex-wrap:nowrap}
+  .valley.reign .realm-stage:has(.capital-panorama) .stage-top .realm-stock {flex-basis:auto}
+  .valley.reign .realm-tabs {grid-template-columns:repeat(7,minmax(0,1fr));height:46px}
+  .valley.reign .realm-tabs button:last-child {grid-column:auto}
+  .valley.reign .realm-tabs button {padding:2px}
+  .valley.reign .realm-stage button.realm-choice {flex-basis:calc((100% - var(--card-gap))/2)}
+  .valley.reign .realm-overview .realm-power {width:225px}
+  .valley.reign .realm-overview .reign-quick-receipt {max-width:50%}
+  .valley.reign .realm-overview .reign-quick-receipt button {font-size:11px;min-height:34px}
+}
+@media(min-width:621px) and (max-height:365px){
+  .valley.reign .realm-stage .realm-choice strong {font-size:15px}
+}
+@media(max-width:620px) and (orientation:portrait){
+  .valley.reign .realm-stage[data-scene=court] .area-path {align-self:stretch}
+  .valley.reign .realm-stage:has(.stage-body[data-focus])::before {
+    background:linear-gradient(0deg,#0b241ffd,#0c201dbe 65%,#0c201d22)
+  }
+}

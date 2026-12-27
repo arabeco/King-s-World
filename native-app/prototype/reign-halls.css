@@ -1,0 +1,198 @@
+.reign-stock .reign-resource-mark { width: 28px; height: 28px; object-fit: contain; }
+.reign .reign-stock { background: linear-gradient(#2d5a58,#193e40); border-block-end-color: #aac4a0; }
+.reign .reign-dock button[aria-current=page] { box-shadow: inset 0 -2px #69947e,inset 0 1px #f4fbeb; }
+.reign :is(.reign-court,.reign-council,.reign-book) .reign-primary {
+  background: linear-gradient(var(--surface-bright),var(--surface-dark));
+  box-shadow: inset 0 1px #fff8e841,0 2px 2px #2630272b;
+}
+.reign :is(.reign-court,.reign-council,.reign-book) .reign-primary:active { box-shadow: inset 0 2px 5px #241a2865; }
+
+.reign-court .reign-hero-intro {
+  grid-template-columns: minmax(100px,31%) minmax(0,1fr);
+  align-items: center;
+}
+.reign-court .reign-court-portrait {
+  background: #703d53;
+  border: 1px solid #9d7082;
+  border-radius: 44% 44% 5px 5px / 16% 16% 5px 5px;
+  padding: 4px;
+  box-shadow: 0 5px 15px #65394f39;
+  overflow: hidden;
+}
+.reign-court .reign-court-portrait img {
+  display: block;
+  border: none;
+  border-radius: inherit;
+  box-shadow: none;
+  max-height: 276px;
+  object-position: center 23%;
+}
+.reign-court .reign-court-biography p { margin-block: 4px; }
+.reign-court .reign-court-biography .reign-hero-assignment { margin-top: 9px; }
+.reign .reign-court .reign-court-character { color: var(--surface-muted); font: italic 15px/1.35 Georgia,serif; }
+.reign .reign-hero-profile .reign-hero-assignment button { min-height: 42px; }
+
+.reign .reign-council .reign-council-summary.reign-sealed-report {
+  display: grid;
+  grid-template-columns: 76px minmax(0,1fr);
+  gap: 13px;
+  align-items: center;
+  background: linear-gradient(105deg,#f1dfba,#fffaed 59%);
+  border-color: #cbb98f;
+}
+.reign-sealed-report > img { object-fit: contain; }
+.reign-return-resources { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0; margin: 6px 0; list-style: none; }
+.reign-return-resources li { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+.reign-return-resources .reign-resource-mark { width: 19px; height: 19px; object-fit: contain; }
+.reign .reign-council-layout > nav button[aria-pressed=true] { box-shadow: inset 3px 0 #e0c783; }
+
+.reign .reign-ledger { gap: 8px; }
+.reign .reign-council .reign-ledger [data-resource] {
+  --store-color: #718a51;
+  border-block-start: 3px solid var(--store-color);
+  padding: 8px;
+  box-shadow: 0 2px 5px #15332e16;
+}
+.reign .reign-council .reign-ledger [data-resource=materials] { --store-color: #54828f; }
+.reign .reign-council .reign-ledger [data-resource=gold] { --store-color: #a98544; }
+.reign-ledger dt { display: flex; gap: 5px; align-items: center; font-size: 12px; }
+.reign-ledger .reign-resource-mark { width: 28px; height: 28px; object-fit: contain; }
+.reign-ledger dd { font-size: 27px; }
+.reign-ledger meter { width: 100%; height: 8px; appearance: none; }
+.reign-ledger meter::-webkit-meter-bar { height: 7px; background: #e1e8df; border: 0; border-radius: 4px; }
+.reign-ledger meter::-webkit-meter-optimum-value { background: var(--store-color); border-radius: 4px; }
+.reign-ledger meter::-moz-meter-bar { background: var(--store-color); border-radius: 4px; }
+.reign .reign-ledger small { font-size: 11px; }
+.reign .valley-reserves > summary { padding: 7px 9px; background: var(--surface-tint); border-radius: 5px; }
+
+
+.reign-book .reign-book-pages {
+  display: grid; grid-template-columns: minmax(185px,.8fr) minmax(0,1.35fr);
+  gap: 0;
+  padding: 0;
+  background: linear-gradient(90deg,#f2dfbd 0%,#fffae9 45%,#f2e4cb 45.5%,#fff8e6 49%);
+}
+.reign-book-front { padding: 14px; text-align: center; }
+.reign-book-landscape { display: grid; justify-items: center; position: relative; margin-bottom: 17px; }
+.reign-book-landscape > img {
+  display: block; width: 100%; aspect-ratio: 2.4;
+  object-fit: cover; object-position: 49% 52%;
+  border: 1px solid var(--surface-line); border-radius: 50% 50% 4px 4px / 27% 27% 4px 4px;
+}
+.reign-book-landscape .reign-crest { position: absolute; bottom: -15px; filter: drop-shadow(0 2px 2px #513d29a0); }
+.reign .reign-book-front h3 { font-size: 24px; }
+.reign-book-front p { color: var(--surface-muted); }
+.reign-book-entries { display: grid; align-content: start; gap: 9px; padding: 14px; border-inline-start: 1px solid #c2a28370; }
+.reign-book-edit { border-top: 1px solid var(--surface-line); padding-top: 9px; }
+
+@media (max-height: 510px) and (orientation: landscape) {
+  .reign-court .reign-court-portrait img { min-height: 128px; max-height: 156px; }
+  .reign-court .reign-court-biography h3 { margin-block: 2px 4px; }
+}
+@media (max-width: 590px) and (orientation: landscape) {
+  .reign-stock .reign-resource-mark { width: 22px; height: 22px; }
+  .reign-stock > span { gap: 3px; }
+  .reign-stock > span + span { padding-left: 4px; }
+}
+@media (orientation: portrait) {
+  .reign-book .reign-book-pages { grid-template-columns: minmax(0,1fr); background: var(--surface-paper); }
+  .reign-book-landscape > img { max-height: 110px; }
+  .reign-book-entries { border-inline-start: 0; border-block-start: 1px solid var(--surface-line); }
+}
+
+
+/* Shared command surfaces for the diplomatic and expedition halls. */
+.reign :is(.reign-diplomacy-hall,.reign-expeditions,.reign-identity) button.reign-primary {
+  background: linear-gradient(var(--surface-bright),var(--surface-dark));
+  box-shadow: inset 0 1px #ffffff36,0 2px 4px #1d3e3420;
+}
+.reign-diplomacy-toolbar {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reign-section-tabs { order: -1; }
+.reign .reign-section-tabs button { min-height: 36px; font-size: 12px; }
+.reign-diplomacy-account {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+  color: var(--surface-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.reign-diplomacy-account summary { padding: 8px; cursor: pointer; font-weight: 650; }
+.reign-diplomacy-account span { display: block; margin-block-end: 5px; }
+.reign-embassy-banner,
+.reign .reign-alliance .reign-alliance-charter header,
+.reign-identity-banner {
+  background: repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 5px),
+    linear-gradient(120deg,var(--surface-bright),var(--surface-dark));
+  border: 1px solid var(--surface-dark);
+  color: var(--surface-contrast);
+  border-radius: 6px;
+  padding: 9px 12px;
+}
+.reign .reign-diplomacy-hall .reign-embassy-banner h3,
+.reign .reign-alliance .reign-alliance-charter h3 { color: var(--surface-contrast); }
+.reign .reign-visits .reign-embassy-directory { gap: 7px; }
+.reign-visits .reign-embassy-banner { padding-block: 5px; }
+.reign .reign-visits .reign-diplomacy-profiles > li {
+  grid-template-columns: auto minmax(0,1fr);
+  padding: 10px;
+}
+.reign-diplomacy-profiles > li > .valley-actions { grid-column: 2; }
+.reign-diplomacy-profiles > li > div > strong { font: 600 18px Georgia,serif; }
+.reign-diplomacy-profiles > li > div > span:empty { display: none; }
+.reign .reign-alliance-charter header { display: flex; gap: 9px; align-items: center; margin-bottom: 10px; }
+.reign .reign-alliance-charter header p { margin: 2px 0 0; }
+.reign-alliance-charter ul { display: grid; gap: 6px; padding-inline-start: 22px; }
+.reign-cooperation-toolbar { margin-bottom: 8px; }
+.reign-trade-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-top: 8px; }
+.reign-trade-form > :is(label,button) { grid-column: 1 / -1; }
+.reign-trade-form > button { justify-self: start; }
+.reign-trade-side { display: grid; gap: 5px; padding: 6px; border-radius: 5px; background: #e4ecdf; min-width: 0; }
+.reign-trade-side + .reign-trade-side { background: #e1edf2; }
+.reign-trade-side select { width: 100%; min-width: 0; }
+.reign-trade-side .reign-resource-mark { object-fit: contain; width: 26px; height: 26px; }
+.reign-trade-receipt, .reign-project-ledger li { display: flex; align-items: center; gap: 6px; }
+.reign-trade-receipt .reign-resource-mark, .reign-project-ledger .reign-resource-mark {
+  object-fit: contain; width: 23px; height: 23px; flex: none;
+}
+.reign-project-ledger { list-style: none; padding: 0; display: grid; gap: 6px; }
+.reign-expeditions .reign-expedition-layout {
+  grid-template-columns: minmax(170px,.68fr) minmax(0,1.32fr);
+  gap: 12px;
+}
+.reign-expedition-brief {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  background: #dce9d7;
+  border: 1px solid var(--surface-line);
+  border-radius: 7px;
+  padding: 10px;
+}
+.reign-expedition-brief > img { width: 74px; height: 84px; object-position: center 24%; }
+.reign-expedition-orders { display: grid; gap: 8px; min-width: 0; align-content: start; justify-items: start; }
+.reign-expedition-orders .reign-adventure-crews { align-items: stretch; width: 100%; }
+.reign-expedition-orders .reign-adventure-crews article { min-width: min(145px,100%); }
+.reign-expedition-orders article[data-selected=true] { border-color: var(--surface-dark); background: var(--surface-tint); }
+.reign-expedition-orders article strong { display: flex; align-items: center; gap: 5px; }
+.reign-expedition-orders article strong svg { width: 15px; height: 15px; color: var(--surface-accent); }
+.reign-expedition-orders label { max-width: 100%; min-width: 0; }
+.reign-expedition-orders select { max-width: 100%; }
+.reign-identity-banner { display: flex; align-items: center; gap: 10px; }
+.reign-identity-banner strong { display: block; font: 600 19px Georgia,serif; overflow-wrap: anywhere; }
+.reign-identity-banner small { font-size: 12px; }
+.reign-identity-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.reign .reign-identity-actions button { font-size: 12px; min-height: 34px; }
+@media (max-height:510px) and (orientation:landscape) {
+  .reign-diplomacy-hall .reign-diplomacy { gap: 8px; padding-block: 9px; }
+  .reign .reign-cooperation-toolbar button { min-height: 34px; font-size: 12px; }
+}
+@media (max-width:640px) {
+  .reign-expeditions .reign-expedition-layout { grid-template-columns: minmax(0,1fr); }
+}
+

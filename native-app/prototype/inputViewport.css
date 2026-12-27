@@ -1,0 +1,29 @@
+@media (pointer:coarse) {
+  html body :is(.valley.reign,.shared-world-entry,#account) input:not([type=range]) {font-size:16px}
+}
+/* Keep a typed name and its confirmation in the same visible area. */
+html[data-editing-space] .valley.reign .town-directory[open]:has(.town-rename) {
+  top:var(--edit-top);bottom:auto;height:var(--edit-height);min-height:0;
+  grid-template-rows:minmax(0,1fr);padding-block:6px;
+}
+html[data-editing-space] .town-directory:has(.town-rename) :is(.stage-top,.town-list,.realm-tabs,.town-file>nav,.town-scroll) {display:none}
+html[data-editing-space] .valley.reign .town-directory:has(.town-rename) .town-columns {
+  display:block;grid-area:1/1;overflow:auto;
+}
+html[data-editing-space] .town-directory:has(.town-rename) .town-file {min-height:0;display:block}
+html[data-editing-space] .valley.reign .valley-panel:has(.valley-foundation input:focus) {
+  top:var(--edit-top);bottom:auto;max-height:var(--edit-height);min-height:0;overflow:auto;
+}
+html[data-editing-space] .valley.reign .valley-panel .valley-foundation:has(input:focus) {
+  margin:0;max-height:var(--edit-height);min-height:0;overflow:auto;
+}
+html[data-editing-space] .valley.reign .valley-foundation:has(input:focus) > :is(header,p,ul) {display:none}
+html[data-editing-space] .valley.reign .valley-panel > .reign-scene:has(input:focus) {
+  top:var(--edit-top);bottom:auto;height:var(--edit-height);min-height:0;display:block;
+  padding-block:6px;overflow:auto;
+}
+html[data-editing-space] .valley.reign .reign-scene:has(input:focus) > :not(:has(input:focus)) {display:none}
+html[data-editing-space] .valley.reign .reign-scene:has(input:focus) .reign-scene-paper {
+  height:auto;max-height:none;overflow:visible;
+}
+html[data-editing-space] .valley.reign:has(.valley-foundation input:focus) .map-tools {display:none}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King’s World · Estudo do Reinado</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#12271f;color:#f6e8ca;font:15px/1.45 system-ui,sans-serif;color-scheme:dark}
+  .wrap {width:min(970px,100%);margin:auto;padding:0 20px}
+  header {background:linear-gradient(90deg,#142b23 12%,#183326c9 53%,#18332626),url("./prototype/art/interface/ascension-valley.webp") center 42%/cover;border-bottom:1px solid #b28e56}
+  header .wrap {padding-block:22px}
+  h1,h2,h3 {font-family:Georgia,serif;line-height:1.1;margin:0}
+  h1 {font-size:clamp(31px,7vw,51px)}
+  h2 {font-size:clamp(24px,4vw,34px)}
+  h3 {font-size:21px}
+  header p,small {color:#dfbe84}
+  header p {margin:0 0 4px}
+  .controls,.nav,.actions {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .controls {margin:16px 0 10px}
+  .controls strong {margin-right:4px}
+  button,a.action {padding:8px 12px;min-height:44px;border:1px solid #a68754;border-radius:5px;background:#294436;color:#f6e8ca;font:inherit;cursor:pointer}
+  button[aria-pressed=true],.primary {background:#e6c58d;color:#183026;font-weight:700}
+  button:focus-visible,summary:focus-visible {outline:2px solid #f7dba1;outline-offset:3px}
+  .nav {padding:9px 0;border-block:1px solid #776443}
+  main {padding:18px 0 28px}
+  .rooms {margin-top:10px;color:#d9cbb0}
+  .spread {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-top:10px}
+  article,aside {background:#203a2e;border:1px solid #a687546c;border-radius:8px;padding:14px}
+  article {border-color:#bd9a63}
+  article p,aside p {margin:7px 0 13px}
+  aside {background:#1a3027}
+  aside img {display:block;width:100%;height:100px;object-fit:cover;border-radius:4px;margin-bottom:10px}
+  .decision {margin-top:10px;padding-top:10px;border-top:1px solid #a687546c}
+  .decision summary {cursor:pointer;color:#f3d49a;font-weight:700;min-height:35px}
+  .preview {padding:12px;border:1px solid #a687546c;border-radius:6px;background:#1a3027;margin-top:12px}
+  .preview p {margin:5px 0}
+  @media(max-width:580px) {.spread {grid-template-columns:1fr}.wrap {padding-inline:14px}.nav {gap:4px}.nav button {font-size:13px;padding:5px 8px}}
+</style>
+<header><div class="wrap"><p>Estudo de navegação · Dados ilustrativos</p><h1>King’s World</h1></div></header>
+<div class="wrap">
+  <div class="controls" aria-label="Propostas de navegação">
+    <strong>Navegação</strong>
+    <button id="two" type="button" aria-pressed="true">Reinado e Mapa</button>
+    <button id="five" type="button" aria-pressed="false">Cinco destinos</button>
+  </div>
+  <nav class="nav" aria-label="Navegação proposta" id="destinations"></nav>
+  <main id="body"></main>
+</div>
+<template id="cabinet">
+  <h2>Uma estrada para a feira</h2>
+  <div class="spread">
+    <article>
+      <small>Mira · Carta de Ponte Nova</small>
+      <p>O mercado tem compradores, e Campos do Oeste colhe mais do que consome. A ligação ainda é de terra. Qual obra deve vir primeiro?</p>
+      <details class="decision" open>
+        <summary>Pavimentar a ligação</summary>
+        <p>O mercado poderá aproveitar o excedente de Campos do Oeste. A venda depende da reserva do reino.</p>
+        <button type="button" class="primary" data-go="Mapa">Ver ligação no mapa</button>
+      </details>
+      <details class="decision">
+        <summary>Reforçar o abastecimento</summary>
+        <p>Confira onde há excedente e quais cidades precisarão de alimentos antes de assumir uma venda.</p>
+        <button type="button" data-go="Mundo">Ver rede de abastecimento</button>
+      </details>
+    </article>
+    <aside>
+      <img src="./prototype/art/interface/expedition-ruins.webp" alt="Ruínas junto ao rio">
+      <h3>O marco da velha ponte</h3>
+      <p>Uma expedição pode esclarecer o que havia na travessia.</p>
+      <button type="button" data-go="Mundo">Ver expedição</button>
+    </aside>
+  </div>
+</template>
+<script>
+  const destinations=document.querySelector("#destinations");
+  const body=document.querySelector("#body");
+  const two=document.querySelector("#two"),five=document.querySelector("#five");
+  let layout="two",current="Reinado";
+  const previews={
+    "Conselho":["Decidir com o Conselho","Compare as alternativas de Mira, revise a reserva e escolha o que delegar."],
+    "Mapa":["A ligação de Ponte Nova","A câmera chega à estrada de terra. O jogador escolhe o trecho e confirma o custo com as ferramentas do mapa."],
+    "Mundo":["Feiras, viagens e soberanos","A rede mostra quem fornece alimentos e quem pode comprá-los. Expedições mostram a equipe, o objetivo e o ponto de partida."],
+    "Legado":["O que o reinado deixou","O Livro liga a descoberta ao herói e à cidade onde ela foi exposta. Ascensão e obras dedicadas aparecem aqui."],
+  };
+  function render(){
+    destinations.replaceChildren();
+    const tabs=layout==="two"?["Reinado","Mapa"]:["Reinado","Mapa","Conselho","Mundo","Legado"];
+    for(const id of tabs){
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=id;
+      button.setAttribute("aria-pressed",String(current===id||(layout==="two"&&id==="Reinado"&&current!=="Mapa")));
+      button.onclick=()=>{current=id;render()};
+      destinations.append(button);
+    }
+    body.replaceChildren();
+    if(layout==="two"&&current!=="Mapa"){
+      const rooms=document.createElement("div");
+      rooms.className="controls rooms";
+      for(const id of ["Conselho","Mundo","Legado"]){
+        const button=document.createElement("button");
+        button.type="button";
+        button.dataset.go=id;
+        button.textContent=id;
+        button.setAttribute("aria-pressed",String(current===id));
+        rooms.append(button);
+      }
+      body.append(rooms);
+    }
+    if(current==="Reinado")body.append(document.querySelector("#cabinet").content.cloneNode(true));
+    else {
+      const article=document.createElement("article");
+      const title=document.createElement("h2"),text=document.createElement("p");
+      title.textContent=previews[current][0];
+      text.textContent=previews[current][1];
+      const back=document.createElement("button");
+      back.type="button";
+      back.dataset.go="Reinado";
+      back.textContent="Voltar à decisão";
+      article.append(title,text,back);
+      body.append(article);
+    }
+  }
+  body.addEventListener("click",event=>{
+    const target=event.target.closest("[data-go]");
+    if(target){current=target.dataset.go;render()}
+  });
+  for(const button of [two,five])button.onclick=()=>{
+    layout=button.id;
+    current="Reinado";
+    for(const item of [two,five])item.setAttribute("aria-pressed",String(item===button));
+    render();
+  };
+  render();
+</script>

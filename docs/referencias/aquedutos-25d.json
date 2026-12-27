@@ -1,0 +1,50 @@
+[
+  {
+    "source": "native-app/prototype/art/aqueduct-luxury-royal-front.webp",
+    "destination": "native-app/prototype/art/aqueduct-royal-frente-25d.webp",
+    "near": [
+      0.164,
+      0.937
+    ],
+    "far": [
+      0.855,
+      0.652
+    ]
+  },
+  {
+    "source": "docs/referencias/aquedutos-25d/real-verso-fonte.png",
+    "destination": "native-app/prototype/art/aqueduct-royal-verso-25d.webp",
+    "near": [
+      0.166,
+      0.942
+    ],
+    "far": [
+      0.865,
+      0.681
+    ]
+  },
+  {
+    "source": "native-app/prototype/art/aqueduct-luxury-imperial-front.webp",
+    "destination": "native-app/prototype/art/aqueduct-imperial-frente-25d.webp",
+    "near": [
+      0.169,
+      0.932
+    ],
+    "far": [
+      0.888,
+      0.661
+    ]
+  },
+  {
+    "source": "docs/referencias/aquedutos-25d/imperial-verso-fonte.png",
+    "destination": "native-app/prototype/art/aqueduct-imperial-verso-25d.webp",
+    "near": [
+      0.169,
+      0.934
+    ],
+    "far": [
+      0.863,
+      0.675
+    ]
+  }
+]

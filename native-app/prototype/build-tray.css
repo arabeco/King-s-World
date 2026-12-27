@@ -1,0 +1,95 @@
+.valley.reign .build-tray {
+  --card-h:clamp(64px,10vh,86px);
+  position:absolute;z-index:56;left:50%;bottom:max(6px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(1200px,calc(100% - 2 * max(8px,env(safe-area-inset-left),env(safe-area-inset-right))));
+  box-sizing:border-box;border-radius:15px;background:linear-gradient(125deg,#183c30fa,#0a211cfa);
+  box-shadow:0 5px 20px #09191075,inset 0 1px #ffedbf25;border:1px solid #c2a469b0;
+  padding:7px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;color:#ffebbd;
+  font:600 14px system-ui;pointer-events:auto;-webkit-tap-highlight-color:transparent;
+}
+.valley.reign .build-row,.valley.reign .build-shelf {display:flex;gap:6px;align-items:center;min-width:0}
+.valley.reign .build-tray :is(.build-row,.build-shelf) :is(button,select) {
+  flex:none;min-width:40px;min-height:40px;width:auto;height:40px;box-sizing:border-box;
+  display:inline-flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;
+  color:#ffedc4;background:#214439;border:1px solid #c9b48072;border-radius:9px;
+  font:700 clamp(13px,1.35vw,16px) system-ui;line-height:1.1;padding:0 9px;touch-action:manipulation;
+}
+.valley.reign .build-tray :is(.build-row,.build-shelf) button:only-child {margin:0}
+.valley.reign .build-tray :is(.build-row,.build-shelf) button:focus-visible {outline:2px solid #ffeba9;outline-offset:-3px}
+.valley.reign .build-tray :is(.build-row,.build-shelf) button:disabled {opacity:.58}
+.valley.reign .build-tray :is(.build-row,.build-shelf) button:not(:disabled):hover {filter:brightness(1.14)}
+.valley.reign .build-tray :is(.build-row,.build-shelf) svg {width:19px;height:19px;margin:0;flex:none}
+.valley.reign .build-tray .build-row select {padding:0 5px;max-width:130px}
+.valley.reign .build-tray .build-status {min-width:0;flex:1;display:grid;margin:0 4px;line-height:1.15}
+.valley.reign .build-tray .build-status>* {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.valley.reign .build-status strong {font:700 16px Georgia,serif}
+.valley.reign .build-status span {font-size:12px;color:#cde3c6}
+.valley.reign .build-status[data-invalid=true] span {color:#ffb299}
+.valley.reign .build-tray .build-row .auto-build {background:#345942;border-color:#e1c282b0}
+.valley.reign .build-tray .build-row .place-build {background:linear-gradient(#ffdf9e,#d7a65d);border-color:#f9dfab;color:#36260d}
+.valley.reign .build-tray .build-shelf>button {width:30px;min-width:30px;padding:0;height:var(--card-h);background:#122c25}
+.valley.reign .build-items {
+  flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  overscroll-behavior-x:contain;touch-action:pan-x;-webkit-overflow-scrolling:touch
+}
+.build-items::-webkit-scrollbar {display:none}
+.valley.reign .build-tray .build-items button {
+  display:grid;position:relative;grid-template-columns:calc(var(--card-h) - 13px) minmax(0,1fr);
+  grid-template-rows:1fr 1fr;align-items:center;justify-items:start;gap:0 5px;
+  width:clamp(173px,21vw,222px);height:var(--card-h);padding:3px 6px;background:linear-gradient(120deg,#244339,#142e26);
+  font:700 15px/1.02 Georgia,serif;text-align:left;white-space:normal;
+}
+.valley.reign .build-tray .build-items button[aria-pressed=true] {
+  background:linear-gradient(120deg,#75592d,#45341e);color:#fff2cd;border-color:#ffdb90;box-shadow:inset 0 0 0 1px #edc47d
+}
+.valley.reign .build-items .build-art {
+  grid-row:1 / 3;width:100%;height:calc(var(--card-h) - 12px);object-fit:contain;filter:drop-shadow(0 3px 2px #06161060)
+}
+.valley.reign .build-items .build-name {grid-column:2;align-self:end;max-width:100%;overflow-wrap:anywhere;font-size:clamp(13px,1.3vw,16px)}
+.valley.reign .build-items .realm-cost,.valley.reign .build-items small {grid-column:2;display:flex;align-items:center;gap:4px;font:700 13px system-ui}
+.valley.reign .build-items .realm-cost>span {display:flex;align-items:center;gap:1px}
+.valley.reign .build-items .realm-cost img {width:17px;height:17px}
+.valley.reign .build-items .realm-cost .town-rebate {font-size:10px;color:#b3f9be;padding:0 1px}
+.valley.reign .build-items .realm-cost [data-short] {color:#ffb79e}
+.valley.reign .build-tray .build-items svg.build-lock {position:absolute;bottom:4px;left:4px;background:#12231fe6;padding:3px;border-radius:6px}
+.valley.reign .build-tray .build-items button:not([aria-pressed]) {display:flex;justify-content:center}
+.valley.reign[data-catalog-open]:has(.build-tray) :is(.valley-panel,.valley-city-label,.reign-footer) {display:none!important}
+@media(max-height:500px),(max-width:850px) {
+  .valley.reign .build-tray {gap:4px;padding:4px;--card-h:59px;bottom:max(3px,env(safe-area-inset-bottom))}
+  .valley.reign .build-tray :is(.build-row,.build-shelf) {gap:4px}
+  .valley.reign .build-tray .build-row :is(button,select) {min-height:36px;height:36px;min-width:36px;padding:0 6px;gap:4px}
+  .valley.reign .build-status strong {font-size:14px}
+  .valley.reign .build-tray .build-items button {width:166px}
+  .valley.reign .build-tray .build-items .build-name {font-size:13px}
+}
+@media(max-width:730px) {
+  .valley.reign .build-tray .build-row :is(.place-build,.auto-build) svg {display:none}
+  .valley.reign .build-tray .build-row {flex-wrap:wrap}
+  .valley.reign .build-tray .build-status {min-width:103px}
+  .valley.reign .build-tray .build-status span {white-space:normal;line-height:1.05;font-size:11px}
+  .valley.reign .build-tray .build-shelf>button {width:24px;min-width:24px}
+}
+@media(max-width:640px) and (orientation:landscape) {
+  .valley.reign[data-catalog-open] .map-tools {grid-template-columns:auto minmax(0,1fr) auto}
+  .valley.reign[data-catalog-open] .map-tools .realm-stock {grid-row:1;grid-column:2}
+  .valley.reign[data-catalog-open] .map-tools .map-options {grid-row:1;grid-column:3}
+  .valley.reign[data-catalog-open] .map-tools button.exit-map {font-size:0;gap:0}
+  .valley.reign .build-tray .build-row {flex-wrap:nowrap;gap:3px}
+  .valley.reign .build-tray .build-row :is(button,select) {font-size:12px;padding:0 4px;min-width:32px}
+  .valley.reign .build-tray .build-status {min-width:0;margin:0 1px}
+  .valley.reign .build-tray .build-status strong {font-size:12px}
+  .valley.reign .build-tray .build-status span {overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+}
+@media(max-width:610px) and (orientation:portrait),(max-width:500px) {
+  .valley.reign .build-tray .build-status {min-width:calc(100% - 168px)}
+  .valley.reign .build-tray .build-row :is(.place-build,.auto-build) {flex:auto;padding:0 4px;font-size:12px}
+  .valley.reign .build-tray .build-row select {max-width:100px}
+  .valley.reign .build-tray .build-row {justify-content:flex-end}
+}
+@media(max-width:368px) {
+  .valley.reign .build-tray .build-row {gap:2px}
+  .valley.reign .build-tray .build-row :is(button,select) {min-width:31px;font-size:11px;padding:0 4px}
+  .valley.reign .build-tray .build-row :is(.place-build,.auto-build) {font-size:11px}
+  .valley.reign .build-tray .build-status {min-width:calc(100% - 148px)}
+  .valley.reign .build-tray .build-row:has(button[aria-label="Desfazer construção"]) .build-status {min-width:calc(100% - 150px)}
+}

@@ -1,0 +1,855 @@
+/* Approved landscape compositions, drawn over the playable Vale. */
+.reign .reign-expeditions[hidden] { display:none; }
+.valley-opening {
+  position:absolute;inset:0;z-index:40;display:grid;justify-items:center;align-content:center;gap:11px;
+  background:linear-gradient(#19372d80,#142e25eb),#18352c url("./art/interface/ascension-valley.webp") center/cover;
+  color:#fff0cb;text-align:center;padding:24px;
+}
+.valley-opening strong {font:700 clamp(25px,6vw,56px)/1 Georgia,serif}
+.valley-opening span {font-size:16px}
+.valley-opening button {min-height:44px;padding:0 18px}
+.valley-opening svg {width:48px;height:48px}
+
+.reign[data-native] {
+  --hud-bottom:max(9px,env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));
+}
+.reign[data-native] :is(.reign-header,.reign-footer) {
+  left:max(11px,env(safe-area-inset-left),var(--safe-area-inset-left,0px));
+  right:max(11px,env(safe-area-inset-right),var(--safe-area-inset-right,0px));
+}
+.reign[data-native] .reign-header {
+  top:max(8px,env(safe-area-inset-top),var(--safe-area-inset-top,0px));
+}
+.reign .reign-view a.icon-control {color:#e9d4a4}
+.reign {
+  --vale-gilt: #d0ad73;
+  --vale-enamel: linear-gradient(168deg,#325747f7,#162f28f5);
+  --vale-paper: radial-gradient(ellipse at 8% 0%,#fffbeb,transparent 70%),linear-gradient(124deg,#fff0ce,#edd5a4);
+}
+.reign :is(.reign-brand,.reign-stock,.reign-view,.reign-dock,.reign-local-dock,.reign-return-map,.valley-zoom,.valley-city-label) {
+  color:#fff1ce; background:var(--vale-enamel); border:1px solid var(--vale-gilt);
+  border-radius:7px; box-shadow:0 4px 13px #11251b7a,inset 0 0 0 2px #c4a97526;
+}
+.reign .reign-header { inset-inline: max(11px,env(safe-area-inset-left)) max(11px,env(safe-area-inset-right)); }
+.reign .reign-brand strong { font:700 clamp(16px,2.2vw,21px)/1 Georgia,serif; }
+.reign .reign-stock strong { font:700 18px/1 Georgia,serif; }
+.reign .reign-dock button { border:0; border-radius:0; }
+.reign .reign-dock button+button { border-inline-start:1px solid #bb9a614f; }
+.reign .reign-command-footer {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:end; gap:8px;
+}
+.reign .reign-command-footer .reign-dock { grid-column:2; grid-row:1; }
+.reign .reign-command-footer select { grid-column:3; grid-row:1; justify-self:end; }
+.reign .reign-local-dock { grid-column:1; grid-row:1; display:flex; width:max-content; pointer-events:auto; }
+.reign :is(.reign-local-dock button,.reign-return-map) {
+  display:grid; justify-items:center; align-content:center; gap:2px; border:0;
+  background:transparent; color:#fff1ce; min-width:54px; min-height:44px; padding:4px 7px;
+  font:700 12px/1.12 Georgia,serif;
+}
+.reign .reign-local-dock button+button { border-inline-start:1px solid #dad0a44d; }
+.reign .reign-return-map { grid-column:3; grid-row:1; justify-self:start; pointer-events:auto; background:var(--vale-enamel); border:1px solid var(--vale-gilt); }
+.reign :is(.reign-local-dock,.reign-return-map,.valley-city-label) svg { width:16px; height:16px; color:#e8ca8d; }
+.reign .valley-city-label { display:flex; gap:5px; align-items:center; font:700 14px Georgia,serif; padding:4px 7px; }
+.reign .valley-zoom { left:auto; right:max(12px,env(safe-area-inset-right)); top:36%; flex-direction:column-reverse; }
+.reign .valley-zoom button { color:#ead2a4; border:0; background:transparent; }
+.reign .valley-zoom button:first-child { border-top:1px solid #cfb47a55; }
+.reign .reign-hall-heading { background:linear-gradient(95deg,#142e26fa,#284a3ee8 58%,#163027fa); border-bottom:1px solid #d0ad7380; }
+.reign .reign-hall-heading > button { border-radius:50%; color:#ffe2a3; border:1px solid #d0ad73; background:#24463c; }
+.reign .reign-council[data-council-tab="chronicle"],
+.reign .reign-council[data-council-tab="proposals"] { background:#254439 url("./art/interface/vida-conselho.webp") center/cover; }
+.reign .reign-council:is([data-council-tab="chronicle"],[data-council-tab="proposals"]) :is(.reign-council-layout,.reign-council-content) { background:transparent; }
+.reign .reign-council:is([data-council-tab="chronicle"],[data-council-tab="proposals"]) .reign-panel-tabs { background:var(--vale-enamel); width:auto; }
+.reign .reign-council:is([data-council-tab="chronicle"],[data-council-tab="proposals"]) .reign-council-layout {
+  display:flex; flex-direction:column; gap:0;
+}
+.reign .reign-council-content { min-height:0; flex:1; overflow:auto; }
+.reign .reign-approved-paper {
+  background:var(--vale-paper); color:#3f2e1e; border:1px solid #b6935e; border-radius:6px;
+  box-shadow:0 8px 19px #1720189c,inset 0 0 0 3px #b6935e4d;
+}
+.reign .reign-council-assembly {
+  display:grid; grid-template-columns:minmax(115px,24%) minmax(0,1fr); gap:9px 12px;
+  margin:0 auto 14px; max-width:920px; color:#382c20;
+}
+.reign .reign-council-sponsor {
+  margin:0; position:relative; isolation:isolate; min-height:215px; grid-row:span 2; color:#fff1ce;
+  overflow:hidden; border:1px solid #d0ad73; border-radius:45% 45% 6px 6px / 15% 15% 6px 6px;
+}
+.reign .reign-council-sponsor img { width:100%;height:100%;position:absolute;object-fit:cover;object-position:center 22%;z-index:-1; }
+.reign .reign-council-sponsor figcaption {
+  position:absolute;inset:auto 0 0;text-align:center;padding:28px 6px 9px;background:linear-gradient(transparent,#132c23 58%);
+}
+.reign .reign-council-sponsor strong { font:700 18px Georgia,serif; }
+.reign .reign-council-sponsor small { display:block; }
+.reign .reign-council-letter { padding:10px 15px; display:grid; gap:6px; }
+.reign :is(.reign-council-letter,.reign-trade-contract) h3 { color:#254a3a; font:700 clamp(21px,3.4vw,34px)/1.08 Georgia,serif; margin:0; }
+.reign .reign-council-letter :is(header p,dl,dd) { margin:0; }
+.reign .reign-council-letter header small { color:#743a33; font-weight:700; }
+.reign .reign-council-letter svg,.reign-trade-contract small svg { width:15px; height:15px; vertical-align:middle; }
+.reign .reign-letter-effects { display:grid;grid-template-columns:.85fr 1.4fr;border-block:1px solid #bca172;padding:5px 0; }
+.reign .reign-letter-effects > div+div { border-inline-start:1px solid #ba9c68;padding-inline-start:10px;color:#26513a; }
+.reign .reign-letter-effects dt { font-size:12px; }
+.reign .reign-letter-effects dd { font-weight:700; }
+.reign :is(.reign-council-letter,.reign-trade-contract) footer { display:flex; justify-content:space-between; align-items:center;gap:8px;flex-wrap:wrap; }
+.reign .reign-council-signals { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
+.reign .reign-council-signals button { display:flex; align-items:center; text-align:left; gap:6px; padding:5px 7px; color:#fff1ce;background:var(--vale-enamel);border:1px solid #bf9b67; }
+.reign .reign-council-signals button+button { color:#433322;background:#f1dfb5; }
+.reign .reign-council-signals img { width:39px;height:30px;object-fit:cover;border-radius:3px; }
+.reign .reign-council-signals small,.reign .reign-council-signals strong { display:block; }
+.reign .reign-council-signals strong { font:700 14px Georgia,serif; }
+.reign .reign-council-content > .reign-council-spread { padding:8px;border-radius:6px;background:#f1e5c7; }
+.reign .reign-diplomacy[data-chamber="cooperation"] { background:#3c5941 url("./art/interface/market-hall.webp") center/cover; }
+.reign .reign-market-tabs { display:flex;flex-wrap:wrap;gap:5px; }
+.reign .reign-market-tabs button { background:#f3dfb3;border:1px solid #b29160; color:#362d20; }
+.reign .reign-market-tabs button[aria-pressed="true"] { background:var(--vale-enamel);color:#fff2d1; }
+.reign .reign-market-floor { width:min(100%,700px); margin-inline:auto; }
+.reign .reign-trade-contract { display:grid;gap:8px;padding:11px 15px; }
+.reign .reign-trade-contract header { display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #af9160;padding-bottom:6px; }
+.reign .reign-trade-contract header > svg { color:#a57435; }
+.reign .reign-contract-seal { margin-left:auto;background:#f1d8a4;color:#633d2e;border:1px solid #aa8555;border-radius:4px;padding:4px 7px;font-size:12px;font-weight:700; }
+.reign .reign-contract-parcels { display:grid;grid-template-columns:1fr 1fr;gap:11px; }
+.reign .reign-contract-parcels > div { display:grid;justify-items:center;gap:4px;padding:8px 4px;border:1px solid #ac775d;background:#eac6aa;color:#6f3028; }
+.reign .reign-contract-parcels > div[data-direction="in"] { border-color:#819168;background:#e0e5b9;color:#234932; }
+.reign .reign-contract-parcels strong { font:700 clamp(16px,3vw,25px) Georgia,serif;text-align:center; }
+.reign .reign-contract-parcels .reign-resource-mark { width:48px;height:33px; }
+.reign .reign-contract-parcels small { font-weight:700;text-align:center; }
+.reign .reign-trade-contract footer { border-top:1px solid #b99b6a;padding-top:5px; }
+.reign .reign-contract-picker { display:grid;gap:3px;font-size:12px; }
+.reign .reign-contract-picker select { max-width:100%; }
+.reign .reign-empty-contract { padding:16px; }
+.reign .reign-build-catalog { background:var(--vale-paper); border:1px solid #b7905a;box-shadow:0 8px 24px #1e2b1b80; }
+.reign .reign-catalog-shelf { border-block:1px solid #bba072;background:#ebd8aa;padding:3px 5px; }
+.reign .reign-build-catalog .reign-build-art { background:radial-gradient(ellipse at 50% 75%,#c9bd8c,#f8ecd0 67%); }
+.reign .reign-build-catalog .valley-catalog-tiles > button { border:1px solid #c6a66c;box-shadow:inset 0 0 0 2px #fff6dc; }
+@media (max-width:730px) {
+  .reign .reign-command-footer { grid-template-columns:auto minmax(0,1fr) auto; }
+  .reign .reign-return-map { display:none; }
+  .reign .reign-command-footer .reign-dock button { min-width:0;padding-inline:4px; }
+  .reign .reign-command-footer select { max-width:88px; }
+}
+@media (max-width:490px) {
+  .reign .reign-command-footer { display:flex; flex-wrap:wrap;justify-content:center; }
+  .reign .reign-command-footer .reign-dock { order:-1; }
+  .reign .reign-council-assembly { grid-template-columns:minmax(79px,23%) minmax(0,1fr);gap:6px; }
+  .reign .reign-council-signals { grid-column:1/-1; }
+  .reign .reign-council-sponsor { grid-row:auto; }
+}
+.reign .reign-build-catalog .reign-build-categories { display:flex; flex-wrap:wrap; gap:5px; margin:0; }
+.reign .reign-build-catalog .reign-build-categories button { min-height:39px; white-space:nowrap; }
+@media (max-height:500px) {
+  .reign .reign-build-catalog > .reign-catalog-shelf { grid-area:1 / 2; min-width:0; }
+  .reign .reign-build-catalog .reign-build-categories { flex-wrap:nowrap; overflow:auto; }
+}
+@media (max-width:730px) {
+  .reign .reign-return-map { display:grid; }
+}
+.reign .reign-command-footer select { margin-right:60px; max-width:calc(100% - 60px); }
+.reign .reign-return-map { justify-self:end; }
+.reign .valley-focus { left:auto;right:max(12px,env(safe-area-inset-right));top:36%;bottom:auto; }
+.reign .valley-zoom { position:static; }
+.reign .valley-panel:is([data-room="chronicle"],[data-room="proposals"],[data-room="diplomacy"]) { bottom:0; z-index:12; }
+.reign .reign-council .reign-panel-tabs button { min-height:36px; }
+@media (max-width:730px) {
+  .reign .reign-command-footer select { display:none; }
+}
+.reign .reign-council:is([data-council-tab="chronicle"],[data-council-tab="proposals"]) .reign-panel-tabs button {
+  color:#fff0c9; background:#173d33; border-color:#b7a07177;
+}
+.reign .reign-council:is([data-council-tab="chronicle"],[data-council-tab="proposals"]) .reign-panel-tabs button[aria-pressed="true"] {
+  color:#204638; background:#fff0ce; border-color:#c5a675;
+}
+.reign .reign-hall :is(.reign-council-letter,.reign-trade-contract) button.reign-primary {
+  background:var(--vale-enamel);color:#fff1ce;border-color:#bd9a64;
+  box-shadow:inset 0 0 0 2px #c2a26955;
+}
+.reign .reign-hall :is(.reign-council-letter,.reign-trade-contract) button.reign-primary:disabled { opacity:.55; }
+.reign .reign-hall .reign-approved-paper .valley-actions button:not(.reign-primary) {
+  color:#653c2c; background:#fff3d3; border-color:#b88f59;
+}
+.reign .reign-market-floor .reign-trade-contract { margin:8px 0 12px; }
+.reign .reign-council-layout .reign-council-content > :is(p,h3,.reign-dispatches,.valley-actions) { 
+  background:#f4e5c1; color:#3b2e1d; border-radius:5px; padding:6px 9px;
+}
+@media (min-width:491px) and (max-width:730px) {
+  .reign .reign-command-footer select { display:block; margin-right:40px; width:75px;max-width:none; font-size:11px; }
+  .reign .reign-return-map { min-width:34px; }
+  .reign .reign-return-map span { display:none; }
+}
+@media (max-width:490px) {
+  .reign .reign-command-footer select { display:block; margin-right:0; }
+}
+
+/* The rooms use different compositions and share the Vale's enamel and paper. */
+.reign .valley-panel:is([data-room="court"],[data-room="book"],[data-room="expedition"],[data-room="treasury"],[data-room="identity"]) { bottom:0; z-index:12; }
+.reign .reign-court .reign-court-layout {
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(190px,1fr);grid-template-rows:minmax(0,1fr);
+  gap:12px;padding:12px;background:#213d33 url("./art/interface/royal-arcade.webp") center 45%/cover;
+  overflow:hidden;
+}
+.reign .reign-court .reign-hero-profile {
+  grid-column:1;grid-row:1;min-height:0;display:flex;flex-direction:column;gap:0;padding:0;overflow:auto;
+  background:var(--vale-paper);border:1px solid #b8935d;border-radius:9px;
+}
+.reign .reign-court .reign-hero-intro { display:grid;grid-template-columns:minmax(108px,.85fr) minmax(0,1fr);min-height:215px; }
+.reign .reign-court .reign-court-portrait { min-height:215px;align-self:stretch;border-radius:8px 0 0 0; }
+.reign .reign-court .reign-court-portrait img { height:100%;width:100%;object-fit:cover;object-position:center 24%; }
+.reign .reign-court .reign-court-biography { padding:12px; }
+.reign .reign-court .reign-hero-dossier { padding:9px 13px;background:#fdebc8;border-top:1px solid #b69463; }
+.reign .reign-court .reign-court-cast { grid-column:2;grid-row:1;min-height:0;overflow:auto;background:#162e26ee;color:#fff2ce;padding:10px;border:1px solid #c6a570;border-radius:8px; }
+.reign .reign-court .reign-court-cast h3 { margin:0 0 8px;color:#fff0cb;font-size:21px; }
+.reign .reign-court .reign-roster { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:0;background:transparent; }
+.reign .reign-court .reign-roster button {
+  min-width:0;min-height:95px;display:flex;align-items:stretch;flex-direction:column;text-align:left;
+  gap:0;padding:0;overflow:hidden;color:#fff0c9;background:#253e34;border:1px solid #b89c6b;
+}
+.reign .reign-court .reign-roster button[aria-pressed="true"] { outline:2px solid #f2cd84;outline-offset:-2px;background:#49624a; }
+.reign .reign-court .reign-roster button img { height:76px;width:100%;object-fit:cover;object-position:center 24%;border:0;border-radius:0; }
+.reign .reign-court .reign-roster button span { padding:4px 5px; }
+.reign .reign-court .reign-roster button small { color:#eddaa8; }
+.reign .reign-book .reign-book-pages {
+  background:linear-gradient(90deg,#b89563,#fff1cd 3%,#f7e4bb 44%,#9e754c 49.7%,#e8c994 50.1%,#fff2cb 55%,#f9e7bd 96%,#9c754e);
+  gap:0;margin:9px 14px 13px;border-radius:32px 32px 9px 9px / 10px 10px 9px 9px;
+  box-shadow:0 7px 14px #142a23a8,inset 0 0 0 3px #a679492e;
+}
+.reign .reign-book .reign-book-front,.reign .reign-book .reign-book-entries { background:none; }
+.reign .reign-book-index { display:grid;gap:4px;margin-top:10px; }
+.reign .reign-book-index a { color:#2a4a3c;padding:6px 0;border-block-end:1px solid #b99a66;font:700 15px Georgia,serif; }
+.reign .reign-book .reign-chronicle-list > li[data-milestone=true] { background:#f6dfae;border-color:#bb9464; }
+.reign .reign-expedition-layout { background:#263d31 url("./art/interface/royal-arcade.webp") center/cover;align-items:start; }
+.reign .reign-expedition-orders.reign-approved-paper { padding:12px; }
+.reign .reign-expedition-brief { background:var(--vale-paper); }
+.reign .reign-expedition-brief .reign-expedition-landscape { min-height:110px; }
+.reign .reign-alliance .reign-alliance-charter:has(.reign-alliance-chamber) { display:grid;grid-template-columns:minmax(105px,.65fr) minmax(0,1fr);gap:0;overflow:hidden;padding:0; }
+.reign .reign-alliance .reign-alliance-charter:has(.reign-alliance-chamber) > header {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:13px 7px;border-radius:0;
+  background:linear-gradient(90deg,#214136e6,#2141369c,#214136e6),url("./art/interface/capital.webp") center/cover;
+}
+.reign .reign-alliance-chamber { padding:12px;background:var(--vale-paper); }
+.reign .reign-alliance-chamber h4 { margin:0;color:#244535; }
+.reign .reign-city-introduction { display:grid;grid-template-columns:minmax(155px,.9fr) minmax(0,1.3fr);gap:8px;padding:8px 0; }
+.reign .reign-city-steward { display:grid;grid-template-columns:45px minmax(0,1fr);gap:6px;align-items:center;padding:6px;border:1px solid #bd9b61;border-radius:6px;background:var(--vale-paper);color:#2c4838; }
+.reign .reign-city-steward img { width:45px;height:55px;object-fit:cover;border-radius:45% 45% 4px 4px; }
+.reign .reign-city-steward div { display:grid; }
+.reign .reign-city-steward button { grid-column:1/-1; }
+.reign .reign-city-introduction .reign-city-overview { grid-template-columns:1fr 1fr;align-content:start; }
+.reign .reign-city-introduction .reign-city-overview button { grid-column:1/-1; }
+.reign .reign-vault .reign-ledger > div { border-color:#ba995f;box-shadow:inset 0 0 0 2px #dfbc7863; }
+.reign .reign-vault .reign-ledger dt { flex-direction:column;align-items:center; }
+.reign .reign-vault .reign-ledger dt img { width:40px;height:30px; }
+.reign .reign-vault .reign-ledger dd { font:700 clamp(21px,4vw,42px) Georgia,serif;text-align:center; }
+.reign .reign-identity-banner { background:linear-gradient(#244034c2,#152c25f5),url("./art/interface/royal-arcade.webp") center/cover; }
+.reign .reign-building .reign-building-model { background:radial-gradient(ellipse at 50% 83%,#cbb582,#fcf1cc 56%,#e6cd98);border:1px solid #c4a46b; }
+@media(max-width:590px){
+  .reign .reign-court .reign-court-layout{grid-template-columns:minmax(0,1.5fr) minmax(135px,1fr);gap:6px;padding:6px;}
+  .reign .reign-court .reign-roster{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .reign .reign-city-introduction{grid-template-columns:1fr;}
+  .reign .reign-alliance .reign-alliance-charter:has(.reign-alliance-chamber){grid-template-columns:1fr;}
+}
+.reign .reign-court .reign-hero-profile > * { flex-shrink:0; }
+.reign .reign-court .reign-hero-intro { align-items:stretch;gap:0; }
+.reign .reign-court .reign-court-portrait { display:grid;min-height:200px;padding:0; }
+.reign .reign-court .reign-court-portrait img { max-height:none;aspect-ratio:auto;min-height:0; }
+.reign .reign-diplomacy[data-chamber="visits"] {
+  background:#324b3e url("./art/interface/royal-arcade.webp") center/cover;
+}
+.reign .reign-diplomacy[data-chamber="visits"] :is(.reign-diplomacy-toolbar,.reign-embassy-archive,.reign-embassy-directory) {
+  background:var(--vale-paper);padding:8px;border:1px solid #bf9c64;border-radius:5px;
+}
+.reign .reign-alliance-roll { display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px; }
+@media(max-height:500px) and (orientation:landscape){
+  .reign .reign-book .reign-book-front,.reign .reign-book .reign-book-entries{padding:14px 19px;}
+  .reign .reign-book .reign-book-landscape img{max-height:137px;object-fit:cover;}
+}
+@media(min-height:501px){
+  .reign .valley-panel:is([data-room="court"],[data-room="book"],[data-room="expedition"],[data-room="treasury"],[data-room="identity"]) {
+    bottom:calc(var(--hud-bottom,10px) + 56px);z-index:6;
+  }
+}
+
+.reign-first-steps {
+  position:absolute;left:max(10px,env(safe-area-inset-left));bottom:72px;z-index:6;max-width:min(300px,78vw);border:1px solid #d0ad73;
+  padding:11px 42px 11px 12px;border-radius:8px;background:#233e32f5;color:#fff3d5;box-shadow:0 5px 16px #17261d99;
+}
+.reign-first-steps p {margin:0 0 7px;font-size:13px}
+.reign-first-steps strong {font:700 16px Georgia,serif}
+.reign-first-steps button {min-height:36px;padding:5px 8px;background:#f3dfb7;color:#273e33;border:1px solid #b79565;border-radius:5px}
+.reign-first-steps button:last-child {position:absolute;top:7px;right:6px;background:transparent;color:inherit;border:0}
+.reign-first-steps svg {width:16px;height:16px}
+
+.reign-editor-tools {
+  order:10;display:flex;gap:3px;justify-self:start;max-width:100%;overflow:auto;padding:4px;
+  background:#1d3d33f5;border:1px solid #cbaa72;border-radius:7px;pointer-events:auto;white-space:nowrap;
+}
+.reign-editor-tools button {
+  color:#fff0ca;background:transparent;border:1px solid #ba9a6155;border-radius:5px;min-height:36px;padding:4px 9px;
+}
+.reign-editor-tools button[aria-pressed=true] {background:#527960;color:#ffefd1}
+.reign-editor-tools button:disabled {opacity:.52}
+.reign .reign-urban-editor {width:min(320px,100%);justify-self:start;padding:9px 12px}
+.reign .reign-urban-editor h2 {margin:0 0 4px;font:700 19px Georgia,serif}
+.reign .reign-urban-editor p {font-size:12px;margin:5px 0}
+.reign .reign-urban-editor label {display:flex;gap:5px;align-items:center;font-size:12px}
+.reign .reign-urban-editor select {min-height:33px}
+
+.reign .valley-panel:has(> .reign-editor-tools) {
+  left:max(9px,env(safe-area-inset-left));right:max(9px,env(safe-area-inset-right));width:auto;justify-items:start;
+}
+.reign .valley-panel:has(> .reign-editor-tools) > :is(.reign-building,.valley-city-panel) { width:min(340px,100%) }
+.reign .valley-panel:has(> .reign-editor-tools) > [role=status]:not(:empty) {
+  position:absolute;bottom:0;right:0;max-width:30%;pointer-events:none;
+}
+.reign .valley-panel:has(> .reign-editor-tools) > .reign-placement {justify-self:end}
+
+.reign .reign-mobile-dock {z-index:5;align-items:end;gap:8px}
+.reign-mobile-shortcuts,.reign-mobile-main-actions {display:flex;align-items:center;gap:7px;position:relative}
+.reign .reign-mobile-dock button:not(.reign-dock-dismiss) {
+  min-height:48px;min-width:48px;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 12px;color:#fff0d1;background:#18382ef5;border:1px solid #bd9e65;border-radius:9px;
+  font:700 15px/1.1 Georgia,serif;box-shadow:0 3px 9px #17271960;
+}
+.reign-mobile-dock svg {width:19px;height:19px;flex:none;color:#e4c586}
+.reign-mobile-city span {max-width:min(23vw,164px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reign-mobile-city svg:last-child {width:13px}
+.reign .reign-mobile-dock button.reign-mobile-build {
+  min-height:54px;padding-inline:18px;color:#22372a;border-color:#f0cd8b;
+  background:linear-gradient(#f4dfab,#cda15c);box-shadow:0 3px 0 #80592e,0 5px 14px #14231799;
+}
+.reign-mobile-build svg {color:#334632}
+.reign-mobile-folio {
+  position:absolute;bottom:calc(100% + 8px);left:0;display:grid;gap:5px;padding:7px;width:min(220px,50vw);
+  max-height:calc(100dvh - 126px);overflow:auto;background:#15372ff9;border:1px solid #bf9f68;border-radius:9px;
+}
+.reign .reign-mobile-folio button:not(.reign-dock-dismiss) {justify-content:start;text-align:left}
+.reign .reign-mobile-dock button.reign-dock-dismiss {
+  position:fixed;inset:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;cursor:default;
+}
+.reign:has(.reign-mobile-folio) .reign-first-steps {visibility:hidden}
+.reign:is([data-native],[data-compact-touch]) .reign-view :is(button,a),
+.reign:is([data-native],[data-compact-touch]) .valley-zoom button {min-width:44px;min-height:44px}
+.reign[data-native] .reign-stock {min-height:44px;gap:9px;padding:5px 10px}
+.reign[data-native] .reign-stock > span {gap:5px}
+.reign[data-native] .reign-stock > span + span {padding-left:8px}
+.reign[data-native] .reign-stock strong {font-size:clamp(14px,3vw,20px)}
+.reign[data-native] .reign-stock small {font-size:11px}
+.reign[data-native] .reign-brand {min-height:44px}
+.reign[data-native] .valley-panel:has(> .reign-editor-tools) {
+  bottom:var(--hud-bottom);gap:6px;left:max(10px,var(--safe-area-inset-left,0px),env(safe-area-inset-left));
+  right:max(10px,var(--safe-area-inset-right,0px),env(safe-area-inset-right));
+}
+.reign[data-native] .reign-editor-tools {justify-self:center;padding:3px;background:#17362ff5;box-shadow:0 4px 13px #17271988}
+.reign[data-native] .reign-editor-tools button {
+  min-width:54px;min-height:48px;padding:3px 8px;display:grid;justify-items:center;align-content:center;
+  gap:2px;font-weight:650;font-size:12px;border:0;
+}
+.reign[data-native] .reign-editor-tools svg {width:18px;height:18px;color:#e4c586}
+.reign[data-native] .valley-panel:has(> .reign-editor-tools) > [role=status]:not(:empty) {
+  position:static;justify-self:end;max-width:100%;
+}
+.reign[data-native] .reign-placement {width:min(100%,350px);padding:7px 9px;gap:4px}
+.reign[data-native] .reign-placement-copy strong {font-size:16px}
+.reign[data-native] .reign-placement-copy small {font-size:13px}
+.reign[data-native] .reign-placement-actions button {min-height:44px;font-size:13px}
+.reign[data-native] .reign-placement-actions .reign-primary:enabled {background:#245644;color:#fff2ce}
+.reign[data-native] .reign-first-steps {bottom:calc(var(--hud-bottom) + 65px)}
+.reign[data-native] :is(button,a.icon-control,summary) {
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.reign[data-native] :is(.reign-hall-heading,.reign-panel-header) button[aria-label^="Fechar"],
+.reign[data-native] .reign-panel-tabs button {min-height:44px;min-width:44px}
+.reign[data-native] :is(.reign-hall-heading,.reign-panel-header) button[aria-label^="Fechar"]:enabled {
+  background:#19392f;color:#f5dfaa;border:1px solid #c3a16d;border-radius:50%;
+}
+.reign[data-native] .reign-panel-tabs button {
+  font-weight:650;padding-inline:10px;white-space:nowrap;
+  background:#274c40;color:#fff1d5;border-color:#b49c674d;
+}
+.reign[data-native] .reign-panel-tabs button[aria-pressed=true] {
+  background:#f0d9a5;color:#253a30;border-color:#d2ac72;
+}
+.reign[data-native] :is(.reign-hall,.valley-object,.reign-placement) button.reign-primary:enabled {
+  min-height:44px;background:linear-gradient(#f5dfad,#d8ac63);color:#1f372a;border:1px solid #e3c28b;
+  box-shadow:inset 0 1px #fff7d5,0 2px 0 #815e36;font-weight:700;
+}
+.reign[data-native] :is(.reign-hall,.valley-object,.reign-placement) button.reign-primary:disabled {
+  min-height:44px;opacity:1;color:#d1d0b8;background:#304c42;border-color:#83918466;
+}
+.reign[data-native] .reign-placement {
+  grid-template-columns:minmax(105px,1fr) auto;align-items:center;gap:8px;width:min(100%,455px);
+  color:#fff0cb;background:#18382ff7;border-color:#c1a068;box-shadow:0 4px 14px #13271a81;
+}
+.reign[data-native] .reign-placement-copy small {color:#eddbb4}
+.reign[data-native] .reign-placement-copy small[data-invalid=true] {color:#ffd5ac}
+.reign[data-native] .reign-placement-actions {flex-wrap:nowrap}
+.reign[data-native] .reign-placement-actions button:not(.reign-primary) {
+  display:flex;align-items:center;justify-content:center;gap:5px;min-width:44px;
+  color:#faeaca;background:#2b5143;border-color:#bfa37077;
+}
+.reign[data-native] .reign-placement-actions svg {width:16px;height:16px;margin:0}
+.reign[data-native] .reign-placement-actions .reign-primary {white-space:nowrap}
+.reign[data-native] :is(button:enabled,a.icon-control,summary):active:not(.reign-dock-dismiss) {
+  filter:brightness(.83);transition:none;
+}
+.reign[data-native] :is(.reign-market-tabs,.reign-section-tabs,.reign-panel-tabs,.reign-book-pagination,
+  .reign-city-links,.reign-upgrade-options,.reign-building-actions,.reign-book-index) {
+  gap:6px;
+}
+.reign[data-native] :is(.reign-market-tabs,.reign-section-tabs,.reign-panel-tabs) button {
+  min-height:44px;padding-inline:11px;font-size:13px;line-height:1.15;
+}
+.reign[data-native] :is(.reign-market-tabs,.reign-section-tabs) button[aria-pressed=true] {
+  background:#24483d;color:#fff0ce;box-shadow:inset 0 -2px #d9b675;
+}
+.reign[data-native] :is(.reign-book-pagination,.reign-city-links,.reign-building-actions,
+  .reign-upgrade-options,.reign-castle-ascent,.reign-identity,.valley-architecture) button {min-height:44px}
+.reign[data-native] .reign-building-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.reign[data-native] .reign-building-actions button {justify-content:center}
+.reign[data-native] .reign-book-index a {min-height:44px;display:flex;align-items:center}
+.reign[data-native] .reign-court .reign-roster button {min-width:44px;min-height:44px}
+.reign[data-native] .reign-touch-choice,.reign[data-native] .reign-touch-quantity {
+  margin:0;min-width:0;padding:4px 0;border:0;
+}
+.reign[data-native] :is(.reign-touch-choice,.reign-touch-quantity) legend {
+  padding:0;margin:0 0 3px;font:700 15px Georgia,serif;
+}
+.reign[data-native] .reign-touch-choice > div {display:flex;flex-wrap:wrap;gap:5px}
+.reign[data-native] .reign-touch-choice button {
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;min-height:44px;
+  border:1px solid #b7a47c;border-radius:6px;background:#fff4d6;color:#304038;
+  font-size:13px;font-weight:600;text-align:start;
+}
+.reign[data-native] .reign-touch-choice button[aria-pressed=true] {
+  background:#21483b;color:#fff1d0;border-color:#b9a06c;box-shadow:inset 0 -2px #d4ac64;
+}
+.reign[data-native] .reign-touch-choice :is(img,.reign-crest) {width:30px;height:34px;object-fit:cover}
+.reign[data-native] .reign-touch-quantity > div {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.reign[data-native] .reign-touch-quantity button {min-width:44px;min-height:44px;padding:4px 7px}
+.reign[data-native] .reign-touch-quantity button svg {width:16px;height:16px}
+.reign[data-native] .reign-touch-quantity output {
+  min-width:48px;text-align:center;font:700 20px Georgia,serif;font-variant-numeric:tabular-nums;
+}
+.reign[data-native] .reign-network-progress {
+  position:absolute;z-index:4;top:max(52px,env(safe-area-inset-top));right:12px;margin:0;padding:8px 11px;
+  border:1px solid #caa567;border-radius:6px;background:#17392f;color:#fff0d0;pointer-events:none;
+}
+.reign[data-native] .ascension-heading button,.reign[data-native] .ascension-primary {min-height:44px;min-width:44px}
+@media (max-width:435px) {
+  .reign[data-native] .reign-placement {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:540px) {
+  .reign[data-native] .reign-stock small {display:none}
+  .reign[data-native] .reign-header {gap:4px}
+  .reign[data-native] .reign-editor-tools {justify-self:start}
+}
+
+/* The illustrated room stays in view while the selected action changes. */
+.reign .valley-panel:is([data-room=treasury],[data-room=identity]) {inset:0;z-index:12}
+.reign .valley-panel > .reign-scene {
+  --scene-top:max(17px,env(safe-area-inset-top),var(--safe-area-inset-top,0px));
+  --scene-left:max(20px,env(safe-area-inset-left),var(--safe-area-inset-left,0px));
+  --scene-right:max(17px,env(safe-area-inset-right),var(--safe-area-inset-right,0px));
+  --scene-bottom:max(17px,env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px));
+  --scene-ink:#263b34;
+  position:relative;isolation:isolate;display:grid;
+  grid-template-columns:minmax(0,1.18fr) minmax(295px,.82fr);
+  grid-template-rows:auto minmax(0,1fr);gap:14px 20px;
+  padding:var(--scene-top) var(--scene-right) var(--scene-bottom) var(--scene-left);
+  background:#244338 var(--scene-view) center/cover no-repeat;color:#fff1ce;
+}
+.reign-scene::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(0deg,#0b231de8,transparent 58%),linear-gradient(180deg,#132c28ab,transparent 39%);
+}
+.reign-treasury-scene {--scene-view:url("./art/interface/market-hall.webp");--resource-color:#627644}
+.reign-treasury-scene[data-resource=materials] {--resource-color:#8c6241}
+.reign-treasury-scene[data-resource=gold] {--resource-color:#936722}
+.reign-identity-scene {--scene-view:url("./art/interface/capital.webp")}
+.reign-identity-scene::before {background:linear-gradient(0deg,#132f25ec,transparent 64%),linear-gradient(180deg,#112e2de0,transparent 42%)}
+.reign-scene-title {grid-column:1/-1;grid-row:1;display:flex;align-items:center;gap:9px;min-width:0;padding-right:56px}
+.reign .reign-scene-title h2 {margin:0;font:700 clamp(25px,4.4vw,56px)/1 Georgia,serif;color:#fff2ce;text-shadow:0 2px 9px #10251e}
+.reign-scene-title svg {width:23px;height:23px;color:#f2ce81;flex:none}
+.reign .reign-scene button.reign-scene-close {
+  position:absolute;z-index:2;top:var(--scene-top);right:var(--scene-right);display:grid;place-items:center;
+  min-width:44px;min-height:44px;padding:0;border:1px solid #dcbe7b;border-radius:50%;
+  background:#12382fed;color:#ffedba;box-shadow:0 2px 8px #10211980;
+}
+.reign .reign-scene-close svg {width:20px;height:20px}
+.reign-scene-paper {
+  grid-column:2;grid-row:2;align-self:stretch;overflow:auto;min-height:0;
+  padding:clamp(12px,2.4vw,25px);color:var(--scene-ink);border:1px solid #c9a570;border-radius:12px;
+  background:radial-gradient(ellipse at 12% 0%,#fff9e7,transparent 75%),linear-gradient(133deg,#f7e6b9,#e7c990);
+  box-shadow:0 7px 25px #15262079,inset 0 1px #fff9e5;scrollbar-gutter:stable;
+}
+.reign-scene-paper h3 {margin:0;font:700 clamp(22px,3.3vw,37px)/1.02 Georgia,serif;color:#223c33}
+.reign .reign-scene-paper button.reign-scene-primary {
+  padding:7px 12px;min-height:44px;color:#fff2d2;border:1px solid #264f44;border-radius:7px;
+  background:linear-gradient(#346a5b,#214b3e);box-shadow:inset 0 1px #c5d2a749,0 2px 0 #163d32;
+  font-weight:700;
+}
+.reign-treasury-resources {
+  grid-column:1;grid-row:2;align-self:end;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  max-width:520px;padding:6px;background:#102c24ef;border:1px solid #baa06d;border-radius:10px;
+}
+.reign .reign-treasury-resources button:enabled {
+  min-width:0;min-height:51px;display:flex;align-items:center;gap:6px;padding:4px 6px;
+  color:#f7ead0;background:transparent;border:1px solid transparent;box-shadow:none;text-align:start;
+}
+.reign .reign-treasury-resources button[aria-pressed=true]:enabled {
+  background:#3f6550;border-color:#e3c785;box-shadow:inset 0 -2px #bd9554;color:#ffedbc;
+}
+.reign-treasury-resources img {width:clamp(22px,4.1vw,46px);height:auto;flex:none}
+.reign-treasury-resources span {min-width:0;font-size:12px}
+.reign-treasury-resources strong {display:block;font:700 clamp(16px,2.5vw,30px)/1 Georgia,serif}
+.reign-treasury-paper {display:grid;align-content:center;gap:8px}
+.reign-treasury-heading {display:flex;align-items:center;gap:12px}
+.reign-treasury-heading img {
+  width:clamp(52px,8vw,92px);height:auto;filter:drop-shadow(0 4px 4px #68442055);
+}
+.reign-treasury-heading strong {font:700 clamp(30px,5vw,60px)/1 Georgia,serif;color:var(--resource-color)}
+.reign-treasury-details {display:grid;gap:8px}
+.reign-treasury-stock,.reign-treasury-details dl > div {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.reign-treasury-stock meter {flex-basis:100%;width:100%;height:10px}
+.reign-treasury-stock meter::-webkit-meter-optimum-value {background:var(--resource-color)}
+.reign-treasury-details dl {display:grid;gap:4px;margin:0;padding:6px 0;border-block:1px solid #997a4e4d}
+.reign-treasury-details dd {margin:0;font-weight:700;color:var(--resource-color)}
+.reign-treasury-details > output {font:700 26px Georgia,serif}
+.reign-treasury-details .reign-reserve-touch {display:grid;align-items:center;gap:8px;grid-template-columns:44px minmax(0,1fr) 44px}
+.reign .reign-treasury-details .reign-reserve-touch input[type=range] {
+  width:100%;min-height:44px;margin:0;padding:0;border:0;background:transparent;accent-color:var(--resource-color);
+}
+.reign-treasury-details .reign-reserve-touch button {min-height:44px;font-size:20px}
+.reign-scene-actions {display:flex;flex-wrap:wrap;gap:7px;justify-content:end}
+.reign-scene-actions button {min-height:44px}
+.reign-identity-standard {
+  grid-column:1;grid-row:2;align-self:center;display:grid;justify-items:center;gap:8px;
+  text-align:center;padding:0 10px;min-width:0;
+}
+.reign-standard-cloth {
+  --cloth:#234e3b;
+  width:clamp(100px,19vw,218px);aspect-ratio:1/.94;
+  display:grid;place-items:center;padding:8% 5% 13%;border-top:4px solid #dcbd81;
+  clip-path:polygon(0 0,100% 0,100% 76%,50% 100%,0 76%);
+  background:linear-gradient(90deg,#0c23185e,#edcd8945 42%,#0c231870 92%),
+    repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 5px),var(--cloth);
+  box-shadow:inset 0 0 0 2px #e6c586,inset 0 0 0 7px #b4955b40;
+}
+.reign-standard-cloth[data-crest=crown] {--cloth:#793e43}
+.reign-standard-cloth[data-crest=banner] {--cloth:#325c79}
+.reign-standard-cloth[data-crest=oak] {--cloth:#496746}
+.reign .reign-standard-cloth .reign-crest {width:clamp(56px,10vw,110px);height:clamp(58px,10vw,115px)}
+.reign .reign-standard-cloth .reign-crest svg:not(:first-child) {width:55%;height:55%}
+.reign-identity-standard > strong {font:700 clamp(28px,5.5vw,66px)/1 Georgia,serif;text-shadow:0 2px 12px #09190e;overflow-wrap:anywhere}
+.reign-identity-standard > span {font:600 16px Georgia,serif;text-shadow:0 1px 6px #12211a}
+.reign-seal-paper,.reign-seal-edit {display:grid;align-content:start;gap:8px}
+.reign-seal-commands {display:grid;border-top:1px solid #bda172}
+.reign .reign-seal-commands button:enabled {
+  min-height:44px;display:flex;align-items:center;gap:9px;text-align:start;padding:3px 5px;
+  color:#29443b;border:none;border-bottom:1px solid #bda172;border-radius:0;background:transparent;box-shadow:none;font-weight:700;
+}
+.reign-seal-commands button small {display:block;font-size:12px;font-weight:400}
+.reign-seal-commands svg,.reign-seal-back svg {width:18px;height:18px;flex:none}
+.reign-seal-edit label {display:grid;gap:3px;font-weight:650}
+.reign-seal-edit input {width:100%;min-height:44px;color:#203a30;padding:5px 9px;background:#fffae7;border:1px solid #b89b68}
+.reign .reign-seal-edit button.reign-seal-back:enabled {
+  justify-self:start;display:flex;gap:5px;align-items:center;min-height:44px;padding:0;
+  background:none;border:0;box-shadow:none;color:#36564a;
+}
+.reign-seal-crests {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.reign-seal-crests button {min-height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px}
+.reign .reign-seal-crests button[aria-pressed=true] {background:#345f4b;color:#fff1cb}
+@media (max-height:420px) and (orientation:landscape) {
+  .reign .valley-panel > .reign-scene {gap:8px 12px;--scene-bottom:10px}
+  .reign-scene-paper {padding:10px 14px}
+  .reign-treasury-paper {align-content:start}
+  .reign-standard-cloth {width:clamp(100px,17vw,155px)}
+  .reign .reign-standard-cloth .reign-crest {width:64px;height:68px}
+}
+@media (max-width:620px) {
+  .reign .valley-panel > .reign-scene {grid-template-columns:minmax(0,1fr) minmax(250px,1fr);column-gap:8px;--scene-left:9px}
+  .reign-treasury-resources {gap:3px;padding:3px}
+  .reign .reign-treasury-resources button:enabled {padding:4px;display:grid;justify-items:center;text-align:center;gap:3px}
+  .reign-treasury-resources span {font-size:10px}
+}
+@media (orientation:portrait) {
+  .reign .valley-panel > .reign-scene {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(65px,1fr) minmax(0,2.4fr)}
+  .reign-scene-title {padding-right:48px}
+  .reign-scene-paper {grid-column:1;grid-row:3}
+  .reign-identity-standard {align-self:end}
+  .reign-standard-cloth {width:72px;padding:5%;aspect-ratio:1/.85}
+  .reign .reign-standard-cloth .reign-crest {width:42px;height:42px}
+}
+.reign .valley-panel:is([data-room=court],[data-room=chronicle],[data-room=proposals],[data-room=network]):has(> .reign-scene) {
+  inset:0;z-index:12;
+}
+.reign-court-scene {--scene-view:url("./art/interface/royal-arcade.webp")}
+.reign-council-scene {--scene-view:url("./art/interface/vida-conselho.webp")}
+.reign-court-stage,.reign-council-stage {grid-area:2/1;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:7px}
+.reign-court-feature,.reign-council-witness {margin:0;position:relative;min-height:0;overflow:hidden;border-radius:9px;border:1px solid #d1b375}
+.reign-court-feature img {width:100%;height:100%;display:block;object-fit:cover;object-position:50% 7%}
+.reign-court-feature figcaption,.reign-council-witness figcaption {
+  position:absolute;inset:auto 0 0;display:grid;gap:3px;padding:28px 12px 9px;
+  background:linear-gradient(transparent,#122c22f2);
+}
+.reign-court-feature figcaption strong,.reign-council-witness figcaption strong {font:700 clamp(20px,3.5vw,37px) Georgia,serif;color:#fff0c5}
+.reign-court-feature figcaption span,.reign-council-witness figcaption span {font-size:13px;color:#f4d69b}
+.reign-court-gallery,.reign-scene-nav {display:grid;gap:4px;padding:4px;border:1px solid #bb9d64;border-radius:8px;background:#122e25ee}
+.reign-court-gallery {grid-template-columns:repeat(6,minmax(0,1fr))}
+.reign .reign-court-gallery button:enabled {
+  position:relative;display:block;min-width:0;min-height:44px;height:clamp(44px,10vh,76px);padding:0;overflow:hidden;
+  background:#274839;border:1px solid #a78c60;border-radius:5px;box-shadow:none;color:#fff0ca;
+}
+.reign-court-gallery img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 27%}
+.reign-court-gallery span {
+  position:absolute;inset:auto 0 0;padding:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  background:#122b22df;font:700 11px Georgia,serif;
+}
+.reign .reign-court-gallery button[aria-pressed=true]:enabled {border-color:#f6d986;outline:1px solid #f6d986;outline-offset:-2px}
+.reign-court-paper {display:grid;align-content:start;gap:9px}
+.reign-court-paper p,.reign-council-paper p {margin:0;line-height:1.35}
+.reign-letter-author {color:#556d55;font-size:13px;font-weight:700}
+.reign .reign-court-paper button {min-height:44px}
+.reign .reign-court-paper button svg {width:17px;height:17px;flex:none}
+.reign .reign-court-paper .reign-hero-dossier {display:grid;gap:8px;padding:0;background:none;color:inherit;border:0}
+.reign-council-stage {grid-template-columns:minmax(0,1fr);align-self:stretch}
+.reign-council-witness {width:min(100%,250px);justify-self:start}
+.reign-council-witness img {width:100%;height:100%;object-fit:cover;object-position:center 26%}
+.reign-scene-nav {grid-row:2;grid-template-columns:repeat(5,minmax(0,1fr));align-self:end}
+.reign .reign-scene-nav button:enabled {
+  min-height:48px;padding:4px 2px;display:grid;justify-items:center;align-content:center;gap:3px;
+  color:#ffedc7;background:transparent;border:1px solid transparent;box-shadow:none;font-size:12px;line-height:1.05;
+}
+.reign .reign-scene-nav button[aria-pressed=true]:enabled {
+  color:#fff4d2;background:#3e634f;border-color:#d7b977;box-shadow:inset 0 -2px #b48b51;
+}
+.reign-scene-nav svg {width:17px;height:17px}
+.reign-council-paper {display:grid;align-content:start;gap:10px}
+.reign-council-pages {display:flex;gap:6px;flex-wrap:wrap}
+.reign .reign-council-pages button:enabled {
+  min-height:44px;padding:5px 9px;background:#f6e9c8;color:#28483d;border:1px solid #baa276;
+}
+.reign .reign-council-pages button[aria-pressed=true]:enabled {background:#345a49;color:#fff2cd}
+.reign .reign-council-paper :is(.reign-council-summary,.reign-council-letter,.reign-council-record,.reign-council-desk) {
+  display:grid;gap:8px;padding:0;background:none;border:0;box-shadow:none;color:inherit;
+}
+.reign .reign-council-paper :is(.reign-sealed-report,.reign-council-assembly) {grid-template-columns:minmax(0,1fr);margin:0}
+.reign .reign-council-paper .reign-sealed-report > img {width:62px;max-height:52px;height:auto;object-fit:contain}
+.reign-council-paper .reign-sealed-report > div {display:grid;gap:8px}
+.reign .reign-council-paper .reign-dispatch {min-height:44px;margin-top:6px}
+.reign .reign-council-paper .reign-letter-effects {margin:0;display:grid;gap:8px}
+.reign .reign-council-paper .reign-council-letter footer {display:grid;gap:6px}
+.reign .reign-scene-paper button.reign-scene-primary:disabled {min-height:44px;background:#b5b8a3;color:#36473b}
+@media (orientation:portrait) {
+  .reign .valley-panel > :is(.reign-court-scene,.reign-council-scene) {
+    grid-template-rows:auto minmax(126px,1fr) minmax(0,1fr);
+  }
+}
+.reign .valley-panel:is([data-room=book],[data-room=diplomacy]):has(> .reign-scene) {inset:0;z-index:12}
+.reign-book-scene {--scene-view:url("./art/interface/royal-arcade.webp")}
+.reign .valley-panel > .reign-book-scene {column-gap:0}
+@media (orientation:landscape) {
+  .reign .valley-panel > .reign-book-scene[data-folio=discoveries] {grid-template-columns:minmax(180px,35%) minmax(0,1fr)}
+}
+.reign .reign-expeditions footer:has(#reign-expedition-blocker) {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#reign-expedition-blocker {color:#55412f}
+.reign-book-cover {
+  position:relative;grid-area:2/1;display:grid;align-content:end;min-height:0;min-width:0;padding:10px;
+  overflow:hidden;color:#fff1cc;border:1px solid #c9ac75;border-radius:10px 0 0 10px;
+  background:linear-gradient(0deg,#173027 9%,#19372a48 58%,transparent 78%),url("./art/interface/capital.webp") center/cover no-repeat;
+}
+.reign-book-caption {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 7px;margin:0 4px 10px}
+.reign-book-caption strong {font:700 clamp(22px,4vw,44px)/1 Georgia,serif;text-shadow:0 1px 5px #10271d;overflow-wrap:anywhere}
+.reign-book-caption > span:last-child:not(:first-child) {grid-column:2;font-size:13px}
+.reign-book-leaf {border-radius:0 10px 10px 0;box-shadow:inset 8px 0 12px -7px #8b603e,0 6px 20px #19382a72}
+.reign-book-leaves {display:flex;flex-wrap:wrap;gap:5px}
+.reign .reign-book-leaves button:enabled {
+  min-height:44px;padding:4px 9px;border:1px solid #c4a7768f;background:#1f4035ed;color:#fff1cb;font:700 14px Georgia,serif;
+}
+.reign .reign-book-leaves button[aria-pressed=true]:enabled {
+  background:#ead29b;color:#203b30;border-color:#f7dc9c;
+}
+.reign-book-record {display:grid;gap:7px;align-content:start}
+.reign-book-record > small {font-weight:700;color:#76603f}
+.reign-book-record > img {width:100%;height:clamp(60px,24vh,190px);object-fit:cover;border-radius:7px;border:1px solid #bda06d}
+.reign .reign-book-record button,.reign .reign-book-leaf button {min-height:44px}
+.reign .reign-book-record .reign-book-pagination {display:flex;justify-content:space-between;align-items:center}
+.reign .reign-book-pagination button {min-width:44px;font-size:20px}
+.reign .valley-panel > .reign-embassy-scene {
+  --scene-view:none;
+  grid-template-columns:minmax(164px, 21%) minmax(0,1fr);
+  background:linear-gradient(116deg,#142b26,#274139);
+  gap:10px 18px;
+}
+.reign-embassy-scene::before {content:none}
+.reign-embassy-stage {grid-area:2/1;min-width:0;min-height:0;overflow:auto;display:grid;align-content:start;gap:10px}
+.reign-embassy-standard {display:flex;align-items:center;gap:8px;font:700 clamp(16px,2.2vw,23px)/1.15 Georgia,serif}
+.reign-embassy-standard .reign-crest {width:33px;height:39px;flex:none}
+.reign-embassy-tabs {display:grid;align-content:start;border-block:1px solid #d7b98738}
+.reign .reign-embassy-scene .reign-embassy-tabs button {
+  display:flex;align-items:center;gap:9px;min-height:44px;padding:5px 8px 5px 12px;
+  border:0;border-radius:0;border-inline-start:3px solid transparent;box-shadow:none;
+  background:none;color:#e6ddc7;text-align:left;font:700 clamp(13px,1.8vw,17px)/1.1 Georgia,serif;
+}
+.reign .reign-embassy-scene .reign-embassy-tabs button[aria-pressed=true] {
+  border-inline-start-color:#efc77e;background:#f7e2a919;color:#ffe6a8;
+}
+.reign .reign-embassy-scene .reign-embassy-tabs button:active {background:#f7e2a930}
+.reign-embassy-tabs svg {width:16px;height:16px;color:#e6bf79;flex:none}
+.reign .reign-scene-paper.reign-embassy-paper {
+  display:grid;align-content:start;gap:10px;border:0;border-radius:3px;
+  background:#eee3cb;box-shadow:0 3px 10px #07181144;scrollbar-gutter:auto;
+}
+.reign .reign-embassy-scene[data-room-tab=neighbors] .reign-envoy-feature {
+  position:relative;isolation:isolate;align-content:end;
+  min-height:clamp(155px,55vh,420px);padding:14px;color:#fff5df;
+  background:linear-gradient(0deg,#162e28 0%,#18322bb0 40%,#29423422 90%),
+    url("./art/interface/royal-arcade.webp") 50% 54% / cover no-repeat;
+}
+.reign .reign-embassy-scene[data-room-tab=neighbors] .reign-envoy-feature h3 {color:inherit}
+.reign .reign-embassy-paper > .reign-scene-secondary {justify-self:start}
+.reign-embassy-paper > :is(.reign-embassy-login,.reign-envoy-feature,.reign-embassy-world) {display:grid;gap:8px}
+.reign-embassy-paper .reign-embassy-login label {display:grid;gap:4px;font-weight:650}
+.reign-embassy-paper :is(input,button) {min-height:44px}
+.reign-embassy-paper input {min-width:0;width:100%;color:#274339;background:#fff9e5;padding:5px 8px;border:1px solid #baa06e}
+.reign-embassy-paper .reign-touch-quantity input {min-height:0}
+.reign-envoy-feature header {display:flex;align-items:center;gap:10px}
+.reign-envoy-feature header .reign-crest {width:52px;height:58px}
+.reign-envoy-cities,.reign-envoy-switch {display:flex;flex-wrap:wrap;gap:7px}
+.reign-envoy-cities svg {height:16px;width:16px;margin-inline-end:4px}
+.reign .reign-embassy-paper .reign-diplomacy-grid {display:grid;grid-template-columns:minmax(0,1fr)}
+.reign-contract-desk {display:grid;gap:8px}
+.reign .reign-contract-desk .reign-cooperation-toolbar:empty {display:none}
+.reign-market-heading,.reign-market-actions,.reign-market-commands {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reign-market-actions {justify-content:space-between;border-bottom:1px solid #8b735148;padding-bottom:6px}
+.reign .reign-market-actions h3 {font-size:clamp(18px,2.6vw,28px)}
+.reign-market-commands {margin-inline-start:auto}
+.reign .reign-contract-desk button.reign-market-quiet {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:5px 8px;min-height:44px;
+  border:0;box-shadow:none;background:none;color:#395448;font-weight:700;
+}
+.reign .reign-contract-desk button.reign-market-quiet:active {background:#39544818}
+.reign .reign-contract-desk button.reign-market-quiet:disabled {opacity:.5}
+.reign .reign-contract-desk :is(button.reign-market-refresh,.reign-market-heading button) {min-width:44px}
+.reign .reign-contract-desk button.reign-scene-primary {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:4px;
+}
+.reign :is(.reign-market-actions,.reign-trade-contract footer) button svg {width:17px;height:17px;flex:none}
+.reign .reign-contract-desk button.reign-scene-primary:active {translate:0 1px;box-shadow:none}
+.reign .reign-contract-desk .reign-trade-contract {
+  margin:0;padding:0;display:grid;gap:9px;background:none;border:0;box-shadow:none;color:#274036;
+}
+.reign .reign-contract-desk .reign-contract-parcels {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin:0;border-block:1px solid #8b735148;
+}
+.reign .reign-contract-desk .reign-contract-parcels > div {padding:8px 4px;gap:4px;background:none;border:0;color:#854d35}
+.reign .reign-contract-desk .reign-contract-parcels > [data-direction=in] {background:none;border-inline-start:1px solid #8b735148;color:#3a644a}
+.reign .reign-contract-desk .reign-contract-parcels img {width:clamp(38px,7vh,68px);height:auto}
+.reign .reign-contract-desk .reign-contract-parcels strong {font:700 clamp(16px,2.6vw,25px) Georgia,serif;color:#254437}
+.reign .reign-contract-desk .reign-trade-contract header,.reign .reign-contract-desk .reign-trade-contract footer {padding:0;border:0}
+.reign .reign-contract-desk .reign-contract-seal {background:none;border:0;white-space:normal}
+.reign .reign-contract-desk .reign-trade-contract footer {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px}
+.reign-contract-actions {margin-inline-start:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.reign .reign-contract-desk .reign-trade-form {margin:0;gap:6px}
+.reign .reign-contract-desk .reign-exchange {
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-bottom:1px solid #8b735148;
+}
+.reign .reign-contract-desk .reign-exchange .reign-trade-side {
+  min-width:0;padding:3px 8px 5px;border:0;border-radius:0;background:none;gap:0;
+}
+.reign .reign-contract-desk .reign-exchange .reign-trade-side + .reign-trade-side {border-inline-start:1px solid #8b735148}
+.reign .reign-contract-desk .reign-touch-choice button {
+  border:0;border-radius:2px;box-shadow:none;background:none;color:#395448;
+}
+.reign .reign-contract-desk .reign-touch-choice button[aria-pressed=true] {background:#2a5040;color:#fff2d2}
+.reign .reign-contract-desk .reign-trade-side .reign-touch-choice > div {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+}
+.reign .reign-contract-desk .reign-trade-side .reign-touch-choice button {
+  display:grid;justify-items:center;align-content:center;gap:0;padding:2px;min-width:0;
+  font-size:12px;text-align:center;
+}
+.reign .reign-contract-desk .reign-touch-choice .reign-resource-mark {width:21px;height:19px;object-fit:contain}
+.reign .reign-contract-desk .reign-touch-quantity output {min-width:30px}
+.reign .reign-contract-desk .reign-touch-quantity button {border-radius:3px;background:#e0d4b8;border-color:#b5a37e}
+.reign-market-recipient {grid-column:1/-1;display:flex;align-items:end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.reign-market-recipient label {display:grid;gap:4px}
+@media (orientation:portrait) {
+  .reign .valley-panel > :is(.reign-book-scene,.reign-embassy-scene) {grid-template-rows:auto minmax(126px,1fr) minmax(0,1.4fr)}
+  .reign .valley-panel > .reign-embassy-scene {grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  .reign-embassy-tabs {display:flex;flex-wrap:wrap}
+  .reign .reign-embassy-scene .reign-embassy-tabs button {border-inline-start:0;border-bottom:2px solid transparent}
+  .reign .reign-embassy-scene .reign-embassy-tabs button[aria-pressed=true] {border-bottom-color:#efc77e}
+  .reign-book-cover {border-radius:9px 9px 0 0}
+  .reign-book-leaf {border-radius:0 0 9px 9px}
+}
+.reign .reign-foundation-charter {
+  gap:6px;padding:12px 14px;border:1px solid #ac8a57;border-top:3px solid #d2ae6c;
+  background:radial-gradient(ellipse at top left,#405349,#1d3027 60%,#16251e);
+  box-shadow:0 10px 26px #10170fa6;color:#f7ead0;
+}
+.reign .reign-foundation-charter header {display:flex;align-items:center;gap:9px}
+.reign .reign-foundation-charter header svg {width:29px;height:29px;color:#e7c17e}
+.reign .reign-foundation-charter h2 {margin:0;font:700 23px/1.05 Georgia,serif;color:#fff0c9}
+.reign .reign-foundation-charter small {font:600 12px/1.2 system-ui;color:#ddc69c}
+.reign .reign-foundation-charter p {margin:0;font-size:12px;line-height:1.3;color:#eadebe}
+.reign-foundation-price {
+  display:flex;align-items:center;gap:12px;list-style:none;margin:0;padding:4px 0;
+  border-block:1px solid #d9bd8152;font-size:12px;color:#ffedc5;
+}
+.reign-foundation-price li {display:flex;align-items:center;gap:4px}
+.reign-foundation-price .reign-resource-mark {width:20px;height:20px;object-fit:contain}
+.reign .reign-foundation-charter .reign-foundation-site {padding-inline-start:8px;border-inline-start:2px solid #caa76d}
+.reign .reign-foundation-site[data-valid=true] {border-color:#a4cb97}
+.reign .reign-foundation-charter .valley-actions button {min-height:39px}
+.reign .reign-foundation-charter .reign-foundation-confirm:not(:disabled) {background:#dcb679;color:#272617;border-color:#ffe0a3}
+.reign .reign-city-directory {grid-column:3;grid-row:1;justify-self:end;margin-inline-end:60px;position:relative;pointer-events:auto}
+.reign .reign-city-directory summary {display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;min-height:44px;padding:0 10px}
+.reign .reign-city-directory :is(summary,nav) {background:var(--vale-enamel);color:#fff1ce;border:1px solid var(--vale-gilt);border-radius:7px;font:700 14px Georgia,serif}
+.reign .reign-city-directory svg {width:16px;height:16px;color:#e8ca8d;flex-shrink:0}
+.reign .reign-city-directory nav {position:absolute;inset-inline-end:0;bottom:calc(100% + 7px);min-width:max-content;display:grid;padding:4px;box-shadow:0 6px 22px #11251b99;max-height:55dvh;overflow:auto}
+.reign .reign-city-directory nav button {display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:40px;color:inherit;background:transparent;border:0;text-align:left}
+.reign .reign-city-directory nav button:is(:hover,:focus-visible,[aria-current]) {background:#f5d4942a}
+@media (max-width:730px) {.reign .reign-city-directory {margin-inline-end:36px}}
+@media (max-width:490px) {.reign .reign-city-directory {margin-inline-end:0}}
+.reign .reign-expeditions .reign-expedition-layout {gap:0;padding:0;background:#23372a;align-items:stretch;min-height:0}
+.reign .reign-expeditions .reign-expedition-brief {
+  display:grid;position:relative;isolation:isolate;border:0;border-radius:0;background:#1a2c26;color:#fff0c8;
+  min-height:250px;align-content:end;overflow:hidden;
+}
+.reign .reign-expeditions .reign-expedition-landscape {
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;z-index:-2;aspect-ratio:auto;border:0;
+}
+.reign .reign-expeditions .reign-expedition-brief::after {
+  position:absolute;inset:0;z-index:-1;content:"";background:linear-gradient(0deg,#13271ff7,#13271fcb 28%,transparent 69%);
+}
+.reign .reign-expeditions .reign-expedition-destination {padding:14px;align-items:end}
+.reign .reign-expeditions .reign-expedition-destination h3 {color:#ffefc1}
+.reign .reign-expeditions .reign-expedition-destination button {background:#253e32;color:#fff0c8;border-color:#c0a371;min-height:39px}
+.reign .reign-expeditions .reign-expedition-orders {
+  margin:0;padding:0;border-radius:0;align-self:stretch;min-height:0;min-width:0;
+  grid-template-rows:minmax(0,1fr) auto;justify-items:stretch;gap:0;
+}
+.reign .reign-expeditions .reign-expedition-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;padding:11px 14px}
+.reign .reign-expeditions footer {border-top:1px solid #8c754e60;padding:6px 14px}
+.reign .reign-expeditions fieldset {min-width:0;border:none;padding:0;margin:0 0 5px}
+.reign .reign-expeditions legend {padding:0 0 3px;font:700 14px Georgia,serif;color:#324835}
+.reign .reign-expeditions .reign-touch-choice button {display:inline-flex;align-items:center;gap:6px;text-align:left;min-height:40px}
+.reign .reign-expeditions .reign-touch-choice button img {width:27px;height:30px;object-fit:cover;object-position:center 24%;border-radius:3px}
+.reign .reign-expeditions .reign-adventure-crews article {
+  border:0;border-block-start:1px solid #8c754e60;background:none;border-radius:0;padding:7px 3px;
+}
+.reign .reign-expeditions .reign-adventure-crews article[data-selected=true] {border-block-start:2px solid #536c42;background:#cbd1a650}
+.reign .reign-expeditions .reign-expedition-launch {min-height:44px}
+@media (orientation:landscape) and (max-height:500px) {
+  .reign .reign-expeditions .reign-expedition-layout {flex:1;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);overflow:hidden}
+  .reign .reign-expeditions .reign-expedition-brief {min-height:0}
+  .reign .reign-expeditions .reign-expedition-scroll:has(> .reign-mission-result) {display:grid;align-content:safe center}
+  .reign .reign-expeditions .reign-expedition-destination > img {width:41px;height:58px}
+  .reign .reign-expeditions .reign-adventure-form {gap:5px}
+}
+.reign .reign-placement[data-touch-placement] .reign-placement-actions button {
+  min-height:44px;min-width:44px;
+}
+.reign .reign-placement[data-touch-placement] .reign-placement-actions .reign-primary {
+  min-width:112px;
+}
+.reign .reign-first-steps p {padding-inline-end:24px}

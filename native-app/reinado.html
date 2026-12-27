@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#132b25">
+  <title>King’s World</title>
+  <style>
+    * {box-sizing:border-box}
+    body {margin:0;background:#132b25;color:#fff1d0;font:16px/1.4 system-ui,sans-serif}
+    main {
+      min-height:100svh;display:grid;align-items:center;
+      padding:max(22px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right))
+        max(22px,env(safe-area-inset-bottom)) max(clamp(24px,8vw,128px),env(safe-area-inset-left));
+      background:linear-gradient(90deg,#10261ff5,#142b23cc 37%,#142b2318 75%),
+        url('./prototype/art/interface/vida-vale.webp') 58% 50%/cover;
+    }
+    header {max-width:37rem}
+    h1 {margin:0;font:500 clamp(46px,8vw,106px)/.96 Georgia,serif;text-wrap:balance;text-shadow:0 5px 20px #10261f}
+    p {max-width:32ch;margin:18px 0 24px;color:#ead9b0}
+    nav {display:flex;flex-wrap:wrap;gap:8px}
+    a {display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:9px 17px;border:1px solid #caa465;
+      border-radius:6px;text-decoration:none;background:#1d3b31f0;color:#fff0cb;font-weight:650;touch-action:manipulation;
+      transition:translate .16s ease,filter .16s ease}
+    a:first-child {color:#20352c;background:linear-gradient(#f6dcaa,#d8b073);border-color:#efd098}
+    a:hover {filter:brightness(1.13)}
+    a:active {translate:0 2px}
+    a:focus-visible {outline:3px solid #fff2ce;outline-offset:3px}
+    @media (orientation:portrait) {
+      main {align-items:end;padding-bottom:max(48px,env(safe-area-inset-bottom));
+        background-image:linear-gradient(0deg,#10261f 7%,#142b23e6 36%,#142b2310 80%),url('./prototype/art/interface/vida-vale.webp')}
+    }
+    @media (prefers-reduced-motion:reduce) {a {transition:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>King’s World</h1>
+      <p>Erga sua capital e dê forma ao seu reino, no seu próprio ritmo.</p>
+      <nav aria-label="Modalidades de jogo">
+        <a id="solo" aria-label="Começar um reinado · Jogar sem conta" href="./imperio.html?jogar=1">Jogar sem conta <span aria-hidden="true">→</span></a>
+        <a href="./vale-piloto.html?origem=entrada&amp;publico=de490e62-50af-46af-97e5-bb03ed3bbeac">Vale público</a>
+        <a href="./vale-piloto.html?origem=entrada">Vale privado</a>
+        <a href="./conta.html" id="account">Entrar ou criar conta</a>
+      </nav>
+      <p style="font-size:14px;max-width:44ch">Sem conta, seu reino fica neste navegador. Entre depois para salvá-lo na sua conta.</p>
+    </header>
+  </main>
+  <script type="module">
+    import { Capacitor } from "@capacitor/core";
+    if(Capacitor.getPlatform()==="android"&&!location.pathname.endsWith("/reinado.html")){
+      import("@capacitor/app").then(({App})=>App.getLaunchUrl()).then(launch=>{
+        if(launch?.url.startsWith("com.kingsworld.app://auth/callback?"))location.replace("./conta.html");
+      }).catch(()=>{});
+    }
+    const solo = document.querySelector('#solo');
+    const local = import.meta.env.DEV ||
+      (typeof __KW_WEB_25D_CANDIDATE__ !== 'undefined' && __KW_WEB_25D_CANDIDATE__);
+    if (local) solo.href = './campanha-25d.html?vale=ampliado';
+    try {
+      const save = JSON.parse(localStorage.getItem(local ? 'kw:vale-campanha-25d:v1:vale-ampliado' : 'kw:vale-reinado:v1') ?? 'null');
+      if (save?.campaign && Array.isArray(save.pieces)) {
+        solo.firstChild.textContent = 'Continuar meu reinado ';
+        solo.setAttribute('aria-label','Continuar meu reinado sem conta');
+        const step = localStorage.getItem('kw:vale-intro:25d:vale-ampliado');
+        if (local && step !== 'house' && step !== 'city') solo.href += '&vista=reinado';
+      }
+    } catch {}
+    try {
+      const owner=JSON.parse(localStorage.getItem("kw-auth")??"null")?.user?.id;
+      if(owner){
+        const account=document.querySelector("#account");
+        account.textContent="Minha conta";
+        if(local&&localStorage.getItem("kw:vale-campanha-25d:v1:vale-ampliado:"+owner)){
+          const resume=document.createElement("a");
+          resume.href="./conta.html?continuar=1";
+          resume.textContent="Continuar meu reinado";
+          solo.before(resume);
+          solo.textContent="Jogar sem conta";
+          solo.setAttribute("aria-label","Jogar sem conta");
+        }else solo.before(account);
+      }
+    } catch {}
+    const query = new URLSearchParams(location.search);
+    const requestedInterface = query.get('interface');
+    if (local && requestedInterface !== 'anterior') {
+      const destination = new URL(solo.href);
+      destination.searchParams.set('vista','reinado');
+      destination.searchParams.set('interface',['agenda','sala','galeria'].includes(requestedInterface) ? requestedInterface : 'coroa');
+      if (query.has('arte') && destination.searchParams.get('interface') === 'coroa') destination.searchParams.set('arte', query.get('arte'));
+      solo.href = destination.href;
+    }
+  </script>
+</body>
+</html>

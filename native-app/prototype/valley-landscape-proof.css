@@ -1,0 +1,24 @@
+/* Preview only. Keep all navigation and view controls wired to the current game. */
+.reign[data-landscape-proof] {
+  --map-top:#295044;
+  --command-bg:#142e26;
+  --command-edge:#b3965a;
+  --command-highlight:#f2deab;
+  --map-active:#efddb4;
+  --map-active-ink:#263e32;
+}
+.reign[data-landscape-proof] :is(.reign-brand,.reign-stock,.reign-view,.valley-zoom,.reign-dock,.reign-found,.reign-command-footer select) {
+  border-color:#bf9e65;
+  background:linear-gradient(180deg,#285044f7,#152f27f2);
+  box-shadow:0 3px 9px #13271ab0,inset 0 0 0 2px #d2ae6b25;
+  border-radius:8px;
+}
+.reign[data-landscape-proof] .reign-brand strong { font-size:clamp(16px,2.3vw,22px); }
+.reign[data-landscape-proof] :is(.reign-brand small,.reign-stock small) { color:#f0dfb7; }
+.reign[data-landscape-proof] .reign-stock strong { font:700 clamp(15px,2.05vw,19px)/1 Georgia,serif; }
+.reign[data-landscape-proof] .reign-dock button { color:#f0d8a8; }
+.reign[data-landscape-proof] .reign-dock button[aria-current=page] { color:#243e32; background:#efddb4; }
+.valley[data-landscape-proof] .valley-city-label { color:#fff2d2; background:#193529ef; border:1px solid #bc9a62; }
+@media (min-width:740px) and (orientation:landscape) {
+  .reign[data-landscape-proof] .valley-focus { left:auto; right:max(10px,env(safe-area-inset-right)); top:38%; }
+}

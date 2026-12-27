@@ -8,6 +8,7 @@ const remoteUrl = process.env.KW_REMOTE_SHELL_URL?.trim();
 const config: CapacitorConfig = {
   appId,
   appName,
+  plugins:{SocialLogin:{providers:{google:true,facebook:false,apple:false,twitter:false}}},
   // The game screens and art ship inside the app (npm run app:build).
   // They talk to the game server (KW_APP_API_URL) only to validate and save.
   webDir: "native-app/dist",

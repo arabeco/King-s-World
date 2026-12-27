@@ -1,0 +1,19 @@
+[
+  {
+    "kind": "townhouse",
+    "tier": "prosperous",
+    "source": "native-app/lab-maquete-3d/architecture/cidade/casa-azul-residencial.glb",
+    "mesh": "Proximo",
+    "occupiedLots": [1, 1],
+    "widthInLots": 1.6
+  },
+  {
+    "kind": "townhouse",
+    "tier": "imperial",
+    "source": "native-app/lab-maquete-3d/architecture/cidade/residencia-imperial-corpo-avancado.glb",
+    "mesh": "Residencia_Imperial",
+    "atlas": "native-app/lab-maquete-3d/architecture/cidade/residencia-imperial-atlas-gerado.webp",
+    "occupiedLots": [1, 1],
+    "widthInLots": 1.6
+  }
+]

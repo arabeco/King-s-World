@@ -1,0 +1,244 @@
+.reign-home[data-refined] .reign-crown-nav {
+  gap:4px;
+  padding-block:2px;
+  border-bottom-color:#a889573d;
+}
+.valley .reign-home[data-refined] .reign-crown-nav button {min-height:40px}
+.reign-home[data-refined] .reign-area-heading {border:0}
+.reign[data-crown-refinement] .reign-crown-shortcuts {border-color:#b0925f61;gap:1px}
+.reign[data-crown-refinement] .reign-scene-title {border-bottom-color:#c9ad7738}
+
+.reign-home[data-refined] .reign-crown-lead {
+  grid-template-columns:minmax(170px,1.04fr) minmax(0,1.45fr);
+  gap:8px;
+}
+.reign-home[data-refined] .reign-crown-estate {border-color:#bb9d6250}
+.valley .reign-home[data-refined] .reign-crown-dispatches > button {
+  border:0;
+  border-radius:0;
+  background:linear-gradient(90deg,var(--dispatch-dark,#30291f),#1b201b82);
+}
+.valley .reign-home[data-refined] .reign-crown-dispatches > button:first-child {
+  border-block:1px solid #ccb07866;
+  border-inline-start:3px solid var(--dispatch-accent,#d9b575);
+}
+.valley .reign-home[data-refined] .reign-crown-dispatches > button:not(:first-child) {background:#1b201b63}
+.reign-home[data-refined] .reign-crown-dispatches button > span {gap:3px}
+.reign-home[data-refined] .reign-crown-dispatches button b {width:max-content;max-width:100%;color:#f5d58e}
+.valley .reign-home[data-refined] .reign-crown-foot button {border-color:transparent;background:transparent;min-height:40px}
+.reign-home[data-refined] .reign-crown-foot {gap:2px;border-top:1px solid #ac905d46;padding-top:2px}
+
+.reign-home[data-refined] .reign-home-city-row {border-color:#cfb17551;border-radius:5px}
+.reign-home[data-refined] .reign-home-city-row::before {background:linear-gradient(180deg,#1c22192c,#1c22178a 42%,#171d17 75%)}
+.reign-home[data-refined] .reign-home-city-name small.crown-city-population {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  min-height:0;
+  margin-top:3px;
+  color:#dcdab8;
+  font-size:10px;
+}
+.reign-home[data-refined] .crown-city-population svg {width:12px;height:12px}
+.reign-home[data-refined] .reign-home-city-output > div {background:transparent}
+.valley .reign-home[data-refined] .reign-home-city-actions button:first-child {
+  background:transparent;
+  border-color:transparent;
+  color:#eedbbc;
+}
+.reign-home[data-refined] .reign-home-city-details {
+  background:#232820;
+  border:0;
+  border-top:1px solid #c7af7c56;
+}
+.reign-home[data-refined] .crown-mandate-focus {
+  font-size:11px;
+  color:#f2d5ad;
+}
+.crown-mandate-focus strong {margin-inline-end:4px}
+.reign-home[data-refined] .crown-court-spotlight {border-color:#bba07646;border-radius:5px}
+.reign-home[data-refined] .crown-art-actions button:not(.crown-art-primary) {background:transparent;border-color:#dbb59178}
+.valley .reign-home[data-refined] .crown-court-lineup button:not([aria-pressed=true]) {
+  border-color:transparent;
+  background:#231d21;
+}
+.valley .reign-home[data-refined] .crown-court-lineup button.crown-court-all {
+  border:0;
+  border-top:1px solid #bca07d59;
+  min-height:39px;
+}
+
+.reign-home[data-refined] .crown-trade-nodes button[aria-pressed=true] {border-color:#e6c386af}
+.reign-home[data-refined] .crown-trade-balance {flex-wrap:wrap;justify-content:flex-start;gap:4px 13px}
+.reign-home[data-refined] .crown-trade-balance > div {border:0;background:transparent;padding:1px 0}
+.reign-home[data-refined] .crown-trade-other {width:100%;display:flex;align-items:center;gap:7px}
+.crown-trade-other dd > span {display:flex;align-items:center;gap:2px;padding-right:5px}
+.reign-home[data-refined] .crown-trade-shortage {color:#ffca9d}
+.reign-home[data-refined] .reign-command-economy .reign-command-destinations .reign-home-link {
+  border-color:transparent;
+  border-bottom:1px solid #a9c4ae57;
+  border-radius:0;
+}
+.reign-home[data-refined] .crown-trade-detail {align-content:start}
+
+.reign-home[data-refined] .reign-crown-feature {border-color:#c5ab7b56;border-radius:5px}
+.reign-home[data-refined] .reign-crown-feature > div > p {color:#f1e8d4}
+.valley .reign-home[data-refined] .reign-exhibit-city {border-width:0;border-bottom:1px solid #c2cde16e;border-radius:0;padding-inline:1px}
+.reign-home[data-refined] .reign-crown-ascension > div {row-gap:5px}
+.reign-home[data-refined] .crown-era-track {border-bottom:1px solid #bca17042}
+.reign-home[data-refined] .crown-era-track li:not([aria-current],[data-next]) {border-bottom-color:transparent}
+.reign-home[data-refined] .reign-home-content[data-page=legacy] .reign-crown-roster li {
+  background:transparent;
+  border-color:#c5a87345;
+}
+
+.reign[data-crown-refinement] .reign-council-witness figcaption button {
+  border:0;
+  border-bottom:1px solid #f0cc8e85;
+  border-radius:0;
+  min-height:38px;
+  color:#fff0c8;
+  padding:2px 0;
+  background:transparent;
+  font:700 16px Georgia,serif;
+}
+.reign[data-crown-refinement] .reign-council-letter {
+  display:grid;
+  gap:5px;
+  padding:5px 2px;
+}
+.reign[data-crown-refinement] .reign-council-letter header {display:grid;gap:3px;padding-bottom:0}
+.reign[data-crown-refinement] .reign-council-letter header h3 {margin:0}
+.valley.reign .reign-council-letter button.harvest-choice {
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;
+  font-weight:700;color:#254837;background:#f4e6bf;border:1px solid #9b7741;border-radius:8px
+}
+.valley.reign .reign-council-letter .harvest-choice svg {width:17px;height:17px;flex:none}
+.reign[data-crown-refinement] .reign-letter-effects {
+  gap:4px 9px;
+  padding:4px 0;
+  margin:0;
+}
+.reign[data-crown-refinement] .reign-letter-effects > div {background:transparent;border:0;padding:0}
+.reign[data-crown-refinement] .reign-letter-effects dt {color:#615439}
+.reign[data-crown-refinement] .reign-council-letter footer {margin:0;padding:0;border:0}
+.reign[data-crown-refinement] .reign-dispatches .reign-dispatch {
+  background:transparent;border:0;border-bottom:1px solid #997f5369;
+  border-radius:0;
+}
+.reign[data-crown-refinement] .reign-expedition-orders {border-inline-start-width:1px}
+.reign[data-crown-refinement] .reign-expedition-destination {padding:8px 10px}
+.reign[data-crown-refinement] .reign-expedition-destination button {
+  background:#151d1dd1;border-color:#d6be874f;
+}
+.reign[data-crown-refinement] .reign-expedition-orders .reign-mission-result {
+  min-width:0;background:transparent;border:0;box-shadow:none;padding:5px 6px;
+}
+.reign[data-crown-refinement] .reign-expedition-tradeoff {
+  border-inline-start:2px solid #a68651;
+  padding-inline-start:7px;
+}
+.reign[data-crown-refinement] .reign-adventure-crews article {box-shadow:none;border-color:#b69a6668}
+.reign[data-crown-refinement] .reign-adventure-crews article[data-selected=true] {border-color:#877441}
+.reign[data-crown-refinement] .reign-treasury-details dl > div {border:0}
+.reign[data-crown-refinement] .reign-book-leaf .reign-mission-result p {margin-block:5px}
+.reign[data-crown-refinement] .reign-build-catalog .valley-catalog-tiles > button {border-color:#bfa57552}
+.reign[data-crown-refinement] :is(.reign-scene,.reign-hall) button:active:not(:disabled),
+.valley .reign-home[data-refined] button:active:not(:disabled) {filter:brightness(.84)}
+
+@media (orientation:landscape) and (max-height:400px) {
+  .reign-home[data-refined] .reign-city-illustration {height:clamp(38px,14vh,65px)}
+  .reign-home[data-refined] .reign-home-city-name small:not(.crown-city-population) {min-height:2.1em}
+  .reign[data-crown-refinement] .reign-council-paper {font-size:12px}
+  .reign[data-crown-refinement] .reign-letter-effects dd {font-size:14px}
+  .reign[data-crown-refinement] .reign-expedition-orders .reign-mission-result p {font-size:12px}
+}
+@media (orientation:portrait) and (max-width:520px) {
+  .reign-home[data-refined] .reign-crown-lead {grid-template-columns:minmax(0,1fr)}
+}
+
+@media (orientation:landscape) and (max-width:620px) {
+  .reign-home[data-refined] .reign-home-cities > li:not(:has(.reign-home-city-details)) .reign-home-city-actions {
+    grid-template-columns:30px minmax(0,1fr);
+  }
+  .reign-home[data-refined] .reign-home-cities > li:not(:has(.reign-home-city-details)) .reign-home-city-actions button:first-child {
+    font-size:0;
+  }
+  .reign-home[data-refined] .reign-home-cities > li:not(:has(.reign-home-city-details)) .reign-home-city-actions button:first-child svg {display:block}
+  .reign-home[data-refined] .reign-home-city-actions button:last-child {font-size:10px;padding-inline:2px}
+}
+@media (orientation:landscape) and (max-height:340px) {
+  .reign-home[data-refined] .reign-crown-feature:not(.reign-crown-ascension) > div:has(.reign-exhibit-city) {
+    grid-template-columns:auto minmax(0,1fr);
+    max-width:74%;
+    align-items:center;
+  }
+  .reign-home[data-refined] .reign-crown-feature:not(.reign-crown-ascension) > div:has(.reign-exhibit-city) > :is(small,h3,p) {grid-column:1/-1}
+  .reign-home[data-refined] .reign-crown-feature .reign-exhibit-city {grid-column:2;grid-row:4}
+  .reign-home[data-refined] .reign-crown-feature .reign-exhibit-city + button {grid-column:1;grid-row:4}
+  .reign-home[data-refined] .crown-trade-nodes button img {height:25px}
+  .reign-home[data-refined] .crown-trade-nodes button[data-hub] img {height:43px}
+  .reign-home[data-refined] .crown-trade-nodes button strong {font-size:12px}
+  .reign-home[data-refined] .crown-trade-nodes {grid-template-rows:repeat(2,minmax(51px,1fr))}
+  .valley .reign-home[data-refined] .crown-trade-nodes button {min-height:51px;padding-block:2px}
+}
+
+.reign[data-crown-refinement] .crown-journey-time {
+  display:block;margin-top:4px;color:#615439;font-size:11px;
+}
+
+@media (orientation:landscape) and (max-height:400px) {
+  .reign[data-crown-refinement] .reign-council-letter .reign-market-context {
+    font-size:12px;
+    line-height:1.25;
+    padding:3px 6px;
+    margin:0;
+  }
+  .reign[data-crown-refinement] .reign-council-letter footer .reign-scene-primary {min-height:40px}
+}
+
+.valley .reign-home[data-continuity] button.crown-return-trade {
+  display:flex;
+  min-height:40px;
+  padding:3px 4px;
+  gap:6px;
+  margin-bottom:4px;
+  border:0;
+  background:transparent;
+  color:#d8e1b6;
+}
+.reign-home[data-continuity] .reign-home-cities > li[data-city-expanded] {
+  order:-1;
+}
+.valley .reign-home[data-continuity] [data-city-expanded] button.reign-home-city-name {
+  flex-direction:row;
+  justify-content:flex-start;
+  text-align:left;
+  gap:9px;
+}
+.reign-home[data-continuity] [data-city-expanded] .reign-city-illustration {width:72px;height:58px}
+.reign-home[data-continuity] [data-city-expanded] .reign-home-city-name span {justify-items:start}
+.reign-home[data-continuity] [data-city-expanded] .reign-home-city-name :is(strong,small) {min-height:0}
+@media (orientation:portrait) and (max-width:430px) {
+  .reign-home[data-continuity] [data-city-expanded] .reign-city-illustration {width:47px;height:48px}
+}
+
+.reign[data-artisan-campaign] .valley-panel:has(> .reign-placement[data-catalog-placement]) {
+  width:min(520px,calc(100% - 20px));
+}
+.reign[data-artisan-campaign] .valley-panel > .reign-placement[data-catalog-placement] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  width:100%;
+}
+.reign[data-artisan-campaign] .reign-placement[data-catalog-placement] .reign-placement-actions button[aria-pressed=true] {
+  color:#252a19;
+  background:#e3c384;
+}
+@media (max-width:510px) {
+  .reign[data-artisan-campaign] .valley-panel > .reign-placement[data-catalog-placement] {
+    grid-template-columns:minmax(0,1fr);
+    gap:5px;
+  }
+  .reign[data-artisan-campaign] .reign-placement[data-catalog-placement] .reign-placement-actions {flex-wrap:wrap}
+}

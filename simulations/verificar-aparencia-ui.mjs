@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import {chromium} from "playwright";
+import {readFile,mkdir} from "node:fs/promises";
+const origin=process.argv[2]??"http://127.0.0.1:6262";
+const dir="reports/kw-cidades-aparencia",key="kw:vale-campanha-25d:v1:vale-ampliado";
+await mkdir(dir,{recursive:true});
+const fixture=JSON.parse(await readFile("reports/kw-25d-consolidacao-final/reinado-imperial.json","utf8"));
+fixture.campaign.rank="noble";fixture.campaign.turnBased=true;
+fixture.campaign.stock={food:200,materials:200,gold:200};
+const house=fixture.pieces.find(p=>p.kind==="house");
+house.luxury="prosperous";
+const browser=await chromium.launch({channel:"chromium"});
+try{
+  const context=await browser.newContext({viewport:{width:1080,height:720},reducedMotion:"reduce"});
+  const page=await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors=[];page.on("pageerror",error=>errors.push(error.message));
+  await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+  await page.addInitScript(({key,fixture})=>localStorage.setItem(key,JSON.stringify(fixture)),{key,fixture});
+  await page.clock.setFixedTime(new Date(fixture.campaign.settledAt));
+  await page.goto(origin+"/campanha-25d.html?perfil=1&vale=ampliado");
+  await page.locator(".valley-opening").waitFor({state:"hidden"});
+  await page.keyboard.press("Escape");
+  await page.getByRole("button",{name:"Construir",exact:true}).click();
+  await page.getByRole("button",{name:"Fechar catálogo",exact:true}).click();
+  await page.getByRole("button",{name:"Selecionar pelo solo",exact:true}).click();
+  const click=await page.evaluate(async house=>{
+    const {footprint,project}=await import("/prototype/valley.ts");
+    const size=footprint(house),base=project(house.x+size.x/2,house.y+size.y/2);
+    window.__valeRenderAudit.camera({x:base.x,y:base.y-50,zoom:1});
+    return {x:innerWidth/2,y:innerHeight/2+50};
+  },house);
+  await page.waitForTimeout(400);
+  await page.mouse.click(click.x,click.y);
+  const panel=page.getByRole("region",{name:"Peça selecionada"});
+  const improve=panel.getByRole("button",{name:"Melhorar para Nobre",exact:true});
+  await improve.waitFor();
+  const read=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key);
+  const before=await read();
+  assert.equal(before.pieces.find(p=>p.x===house.x&&p.y===house.y&&p.kind===house.kind).luxury,"prosperous");
+  const preview=await panel.locator(".reign-beauty-preview img").getAttribute("src");
+  assert.ok(preview);
+  for(const [width,height] of [[1080,720],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    await improve.scrollIntoViewIfNeeded();
+    const box=await improve.boundingBox();
+    assert.ok(box&&box.height>=40&&box.x>=0&&box.x+box.width<=width+1);
+    await page.screenshot({path:dir+"/melhoria-"+width+".png"});
+  }
+  await improve.click();
+  await panel.getByRole("button",{name:"Agora não",exact:true}).click();
+  assert.deepEqual((await read()).campaign.stock,before.campaign.stock);
+  await improve.click();
+  const confirm=panel.getByRole("button",{name:"Confirmar melhoria",exact:true});
+  await confirm.click();
+  await page.waitForFunction(({key,house})=>JSON.parse(localStorage.getItem(key)).pieces.some(p=>p.kind===house.kind&&p.x===house.x&&p.y===house.y&&p.luxury==="noble"),{key,house});
+  const after=await read();
+  const result=after.pieces.find(p=>p.kind===house.kind&&p.x===house.x&&p.y===house.y);
+  const prior=before.pieces.find(p=>p.kind===house.kind&&p.x===house.x&&p.y===house.y);
+  assert.deepEqual(result,{...prior,luxury:"noble"});
+  assert.equal(after.pieces.length,before.pieces.length);
+  assert.equal(before.campaign.stock.materials-after.campaign.stock.materials,18);
+  assert.equal(before.campaign.stock.gold-after.campaign.stock.gold,14);
+  await panel.locator(".reign-building-model img").waitFor();
+  assert.equal(await panel.locator(".reign-building-model img").getAttribute("src"),preview);
+  await page.screenshot({path:dir+"/casa-nobre.png"});
+  // Stop reseeding and verify the same upgraded piece survives a reload.
+  await page.removeAllListeners("pageerror");
+  const saved=await page.context().newPage();
+  await saved.goto(origin+"/reinado.html");
+  assert.equal((await saved.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)).pieces.find(p=>p.kind===house.kind&&p.x===house.x&&p.y===house.y).luxury,"noble");
+  assert.deepEqual(errors,[]);
+  console.log("PASS interface real 1080/844/390, prévia do sprite, cancelar sem custo, confirmar no mesmo edifício e persistência");
+}catch(error){throw error}finally{await browser.close()}

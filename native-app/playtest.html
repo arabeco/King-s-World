@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest · King's World</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#132c26;color:#fff2d3;font:15px/1.4 system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#142d26a8,#142d2699 30%,#11251df5 90%),url("./prototype/art/interface/ascension-valley.webp") 50% 36%/cover}
+main{width:min(100%,70rem);padding:clamp(12px,4vw,48px)}
+header{text-align:center;margin-bottom:clamp(9px,3vh,26px)}
+h1,h2{font-family:Georgia,serif;margin:0}h1{font-weight:500;font-size:clamp(2rem,7vw,4.8rem);line-height:1.05;text-shadow:0 4px 20px #101b17}
+header p{margin:.4rem 0 0;color:#ead8ad}h2{font-size:clamp(17px,2.7vw,30px)}
+.scenarios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vw,16px)}
+.scenarios a{min-height:clamp(150px,39vh,330px);display:grid;align-content:end;gap:6px;padding:clamp(7px,2vw,22px);color:inherit;
+ border:1px solid #c2a671;border-radius:8px;text-decoration:none;background:linear-gradient(0deg,#162d24 7%,#162d24c7 38%,#162d241a 83%),var(--vista) center/cover;
+ box-shadow:0 10px 24px #09171095;transition:transform .17s ease,border-color .17s ease;overflow:hidden}
+.scenarios a:hover{transform:translateY(-3px);border-color:#ffe0a2}.scenarios a:active{transform:translateY(1px)}
+a:focus-visible{outline:3px solid #f8cd83;outline-offset:3px}
+[data-reinado=novo]{--vista:url("./prototype/art/interface/expedition-ruins.webp")}
+[data-reinado=nobre]{--vista:url("./prototype/art/interface/market-hall.webp")}
+[data-reinado=imperial]{--vista:url("./prototype/art/interface/capital.webp")}
+.scenarios span{max-width:27ch;color:#ead7ad}.scenarios strong{font-size:13px;color:#ffdda0}
+.capital-occupancy{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-top:16px}
+.capital-occupancy a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:#ffdfac;border:1px solid #a89058;border-radius:6px}
+footer{text-align:center;margin-top:12px}footer a{display:inline-flex;align-items:center;min-height:44px;color:#ffdfac;padding:0 12px}
+@media (orientation:portrait) and (max-width:580px){.scenarios{grid-template-columns:1fr}.scenarios a{min-height:140px;background-position:center,center 43%}}
+@media (max-height:480px) and (orientation:landscape){main{padding-block:10px}h1{font-size:clamp(29px,7vh,45px)}header p{font-size:13px}.scenarios a{min-height:clamp(130px,52vh,230px)}.scenarios span{font-size:12px}footer{margin-top:4px}}
+@media (prefers-reduced-motion:reduce){.scenarios a{transition:none}}
+</style>
+</head>
+<body>
+<main hidden>
+<header><h1>Cenários de playtest</h1><p>Salvamentos de desenvolvimento</p></header>
+<div class="scenarios">
+<a data-reinado="novo" href="./imperio.html?jogar=1&amp;playtest=novo"><h2>Novo reinado</h2><span>Plante as raízes da sua Capital.</span><strong>Jogar →</strong></a>
+<a data-reinado="nobre" href="./imperio.html?jogar=1&amp;playtest=nobre"><h2>Reinado Nobre</h2><span>Governe três cidades com vocações distintas.</span><strong>Jogar →</strong></a>
+<a data-reinado="imperial" href="./imperio.html?jogar=1&amp;playtest=imperial"><h2>Reinado Imperial</h2><span>Cuide de cinco cidades e do seu patrimônio.</span><strong>Jogar →</strong></a>
+</div>
+<nav class="capital-occupancy" aria-label="Capital Imperial por ocupação">
+<strong>Capital Imperial</strong>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=20">20% · 88 lotes</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=50">50% · 220 lotes</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90">90% · 396 lotes</a>
+</nav>
+<nav class="capital-occupancy" aria-label="Capital Imperial por bairros">
+<strong>Capital por bairros</strong>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=20&amp;composicao=eixos">20% · 88 lotes</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=50&amp;composicao=eixos">50% · 220 lotes</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;composicao=eixos">90% · 396 lotes</a>
+</nav>
+<nav class="capital-occupancy" aria-label="Capital nos cinco patamares">
+<strong>Mesma Capital · cinco patamares</strong>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;estilo=rustic">Rústico</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;estilo=prosperous">Próspero</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;estilo=noble">Nobre</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;estilo=royal">Real</a>
+<a href="./campanha-25d.html?playtest=imperial&amp;ocupacao=90&amp;estilo=imperial">Imperial</a>
+</nav>
+<script type="module">
+if (import.meta.env.DEV) {
+  for (const entry of document.querySelectorAll("[data-reinado]")) {
+    entry.href = "./campanha-25d.html?playtest=" + entry.dataset.reinado;
+  }
+  document.querySelector('main').hidden = false;
+} else location.replace('./imperio.html?jogar=1');
+</script>
+<footer><a href="./reinado.html">Entrada do jogo →</a></footer>
+</main>
+</body>
+</html>

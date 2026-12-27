@@ -1,0 +1,326 @@
+/* Cor do Vale. Os controles do mapa e as superfícies de leitura têm papéis distintos. */
+.reign {
+  --paper: #f8f4e7;
+  --muted: #d4e7df;
+  --gold: #e9cc8b;
+  --bar: #193e40;
+  --stroke: #709891;
+  --command-bg: #193e40;
+  --command-edge: #709891;
+  --command-highlight: #dfefe0;
+  --command-muted: #d4e7df;
+  --map-top: #285758;
+  --map-hover: #326261;
+  --map-active: #d4e9d9;
+  --map-active-ink: #163e36;
+
+  --surface-paper: #faf3e1;
+  --surface-card: #fffaed;
+  --surface-ink: #21362e;
+  --surface-muted: #4b6256;
+  --surface-line: #b3c0a8;
+  --surface-tint: #ebefda;
+  --surface-dark: #214d45;
+  --surface-bright: #32645a;
+  --surface-contrast: #fffff3;
+  --surface-accent: #315a46;
+}
+
+.reign :is(.reign-brand,.reign-stock,.reign-view,.valley-zoom,.reign-dock) {
+  background: linear-gradient(180deg,var(--map-top),var(--command-bg));
+  border-color: var(--command-edge);
+  box-shadow: 0 6px 16px #132d2b61,inset 0 1px #edf9de22;
+}
+.reign .reign-brand small { color: var(--command-muted); }
+.reign .reign-brand:enabled:hover { background: var(--map-hover); }
+.reign .reign-view button:hover, .reign .valley-zoom button:hover, .reign .reign-dock button:hover {
+  background: var(--map-hover);
+}
+.reign .reign-view button[aria-pressed=true], .reign .reign-dock button[aria-current=page] {
+  color: var(--map-active-ink);
+  background: var(--map-active);
+  border-color: #b4d2be;
+  box-shadow: inset 0 -2px #719e87;
+}
+.reign .reign-dock button[aria-current=page] svg { color: inherit; }
+.reign .reign-stock > span[data-resource=food] svg { color: #cde6a6; }
+.reign .reign-stock > span[data-resource=materials] svg { color: #bde3ec; }
+.reign .reign-stock > span[data-resource=gold] svg { color: #f0d697; }
+.reign .reign-found svg { color: #ffbba0; }
+.reign .valley-city-label { background: #1c4846; border-color: #92b7a6; }
+.reign .reign-ruin-marker { background: #5d3b49; border-color: #bf8593; }
+.reign .reign-crest svg:first-child {
+  fill: #356959; stroke: #dcedbb;
+}
+.reign .reign-crest[data-crest=crown] svg:first-child { fill: #8b4d59; stroke: #f8d6a1; }
+.reign .reign-crest[data-crest=banner] svg:first-child { fill: #3d6684; stroke: #d1e9ee; }
+
+.reign .reign-court {
+  --surface-paper: #faf0eb;
+  --surface-card: #fff9f4;
+  --surface-tint: #f1dfe2;
+  --surface-line: #c9a8ad;
+  --surface-ink: #3b2934;
+  --surface-muted: #674b5b;
+  --surface-dark: #65394f;
+  --surface-bright: #82475b;
+  --surface-contrast: #fff3e7;
+  --surface-accent: #763f57;
+}
+.reign .reign-council {
+  --surface-paper: #edf5f5;
+  --surface-card: #f9fcf9;
+  --surface-tint: #dae9eb;
+  --surface-line: #a2bbb9;
+  --surface-ink: #223b44;
+  --surface-muted: #465f68;
+  --surface-dark: #294e61;
+  --surface-bright: #3b687b;
+  --surface-contrast: #fff7e4;
+  --surface-accent: #2a5870;
+}
+.reign .reign-expeditions {
+  --surface-paper: #eff4e4;
+  --surface-card: #f9f8e9;
+  --surface-tint: #dfebd9;
+  --surface-line: #a7bc9f;
+  --surface-dark: #245852;
+  --surface-bright: #397468;
+}
+.reign .reign-book {
+  --surface-paper: #fff3dc;
+  --surface-card: #fffaee;
+  --surface-tint: #f4e2ca;
+  --surface-line: #cdb099;
+  --surface-ink: #422f2e;
+  --surface-muted: #70524b;
+  --surface-dark: #723e42;
+  --surface-bright: #89504f;
+  --surface-contrast: #fff2d9;
+  --surface-accent: #773e47;
+}
+.reign .reign-diplomacy-hall {
+  --surface-paper: #eaf3f5;
+  --surface-card: #f8fcfa;
+  --surface-tint: #dbe9ee;
+  --surface-line: #a5bcc9;
+  --surface-ink: #243b4c;
+  --surface-muted: #435d6c;
+  --surface-dark: #2a546b;
+  --surface-bright: #436d83;
+  --surface-contrast: #fff9eb;
+  --surface-accent: #305d77;
+}
+
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) {
+  --paper: var(--surface-ink);
+  --muted: var(--surface-muted);
+  --gold: var(--surface-accent);
+  --stroke: var(--surface-line);
+  --hall-ink: var(--surface-ink);
+  --hall-gold: var(--surface-accent);
+  --hall-line: var(--surface-line);
+  background: var(--surface-paper);
+  border-color: var(--surface-line);
+  color: var(--surface-ink);
+  color-scheme: light;
+  box-shadow: 0 12px 30px #21343065,inset 0 1px #ffffff9c;
+}
+.reign .reign-hall-heading {
+  color: var(--surface-contrast);
+  background: linear-gradient(105deg,var(--surface-dark),var(--surface-bright));
+  border-color: var(--surface-line);
+}
+.reign .reign-hall-heading svg { color: currentColor; }
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button {
+  color: var(--surface-ink);
+  background: var(--surface-card);
+  border-color: var(--surface-line);
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:enabled:hover {
+  background: var(--surface-tint);
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:is([aria-pressed=true],.reign-primary) {
+  color: var(--surface-contrast);
+  background: var(--surface-dark);
+  border-color: var(--surface-dark);
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:is([aria-pressed=true],.reign-primary):enabled:hover {
+  background: var(--surface-bright);
+}
+.reign .reign-hall .reign-hall-heading button {
+  color: var(--surface-contrast);
+  background: var(--surface-dark);
+  border-color: #fff8de7a;
+}
+.reign .reign-hall .reign-hall-heading button:enabled:hover { background: var(--surface-bright); }
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:focus-visible {
+  outline-color: var(--surface-accent);
+}
+.reign .reign-hall-heading button:focus-visible { outline-color: var(--surface-contrast); }
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:disabled {
+  color: var(--surface-muted);
+  background: var(--surface-tint);
+  opacity: 1;
+}
+.reign :is(.reign-hall,.valley-object) :is(input,select) {
+  background: var(--surface-card);
+  color: var(--surface-ink);
+  border-color: var(--surface-line);
+}
+.reign :is(.reign-hall,.valley-object) :is(input,select):focus-visible {
+  outline: 2px solid var(--surface-accent);
+  outline-offset: 2px;
+}
+.reign :is(.reign-hall,.valley-object) :is(.reign-adventure-content h3,.reign-governor h3,.reign-dispatch strong,.reign-network-grid strong) {
+  color: var(--surface-accent);
+}
+.reign :is(.reign-hall,.valley-object) :is(.reign-roster small,.reign-hero-stats small,.reign-hero-intro p,.reign-dispatch small,
+  .reign-network-grid small,.reign-flow-list small,.reign-chronicle-list small,.reign-adventure-content label,.reign-diplomacy-profiles span,
+  .reign-diplomacy-profiles li li,.valley-city-stats dt,.valley-city-stats small,.valley-stages legend,.valley-candidates small,
+  .valley-visit-cities small,.valley-reserves summary) {
+  color: var(--surface-muted);
+}
+.reign .reign-roster button[aria-pressed=true] small { color: var(--surface-contrast); }
+.reign :is(.reign-hall,.valley-object) :is(.reign-roster,.reign-council-layout > nav,.reign-governor,.reign-city-network,.reign-flow-list li) {
+  background: var(--surface-tint);
+}
+.reign :is(.reign-hall,.valley-object) :is(.reign-hero-stats > span,.reign-council-summary,.reign-ledger div,
+  .reign-network-grid li,.reign-adventure-crews article,.reign-mission-result,.reign-diplomacy-grid article,.reign-diplomacy-profiles > li,
+  .valley-city-stats div,.valley-visit-cities li) {
+  background: var(--surface-card);
+  border-color: var(--surface-line);
+}
+.reign :is(.reign-hall,.valley-object) :is(.reign-panel-tabs svg,.reign-hero-stats svg,.reign-flow-list svg,.reign-city-network svg) {
+  color: var(--surface-accent);
+}
+.reign .reign-panel-tabs button[aria-pressed=true] svg { color: currentColor; }
+.reign .reign-hall .reign-dispatch {
+  min-height: 57px;
+  padding-block: 8px;
+  align-items: center;
+}
+.reign .reign-ledger [data-resource] { border-block-start-width: 3px; }
+.reign .reign-ledger [data-resource=food] { border-block-start-color: #718a51; }
+.reign .reign-ledger [data-resource=materials] { border-block-start-color: #54828f; }
+.reign .reign-ledger [data-resource=gold] { border-block-start-color: #a98544; }
+.reign :is(.reign-hall,.valley-object) .reign-chronicle-list { border-color: var(--surface-line); }
+.reign .reign-hero-intro img { border-color: var(--surface-line); box-shadow: 0 6px 14px #66415034; }
+.reign .reign-adventure-story img { box-shadow: 0 5px 14px #244b4030; }
+.reign .reign-book .reign-chronicle-list li:nth-child(odd) { background: #f8e9d36e; }
+
+.reign .valley-object > p { color: var(--surface-muted); }
+.reign :is(.valley-object,.reign-build-catalog) :is(.reign-panel-header,header) button:enabled { background: transparent; }
+.reign :is(.valley-object,.reign-build-catalog) :is(.reign-panel-header,header) button:enabled:hover { background: var(--surface-tint); }
+.reign .reign-build-catalog .valley-catalog-tiles {
+  scrollbar-color: #8c9d84 var(--surface-tint);
+}
+.reign .reign-build-catalog .valley-catalog-tiles button { background: var(--surface-card); }
+.reign .reign-build-catalog .valley-catalog-tiles button:enabled:hover { border-color: var(--surface-accent); }
+.reign .reign-build-art {
+  background: radial-gradient(ellipse at 50% 45%,#f3eac5,#e1e6ca 68%,#d6dfc3);
+  border-color: var(--surface-line);
+}
+.reign .reign-build-art img { filter: drop-shadow(0 4px 4px #3f4b3252); }
+.reign-build-card { color: var(--surface-ink); }
+.reign-build-purpose,.reign-build-meta,.reign-placement-copy small { color: var(--surface-muted); }
+.reign-build-meta span + span { border-color: var(--surface-line); }
+.reign-build-requirement,.reign-placement-copy small[data-invalid=true] { color: #8c463a; }
+
+
+/* City and building details keep their immediate actions within the map. */
+.reign .reign-panel-header small {
+  color: var(--surface-muted);
+  font-size: 11px;
+  display: block;
+  margin-bottom: 2px;
+}
+.reign-city-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: stretch;
+  gap: 6px;
+}
+.reign-city-overview > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 5px;
+  align-content: center;
+  padding: 5px 7px;
+  background: var(--surface-tint);
+  border-radius: 5px;
+}
+.reign-city-overview svg { width: 15px; height: 15px; color: var(--surface-accent); }
+.reign-city-overview strong { font: 600 18px Georgia,serif; line-height: 1; }
+.reign-city-overview small { color: var(--surface-muted); font-size: 11px; }
+.reign-city-overview > span > small { grid-column: 2; }
+.reign .reign-city-overview button { padding: 4px 7px; font-size: 12px; }
+.reign .valley-city-panel .reign-governor img,
+.reign .valley-city-panel .reign-portrait-empty { width: 54px; height: 65px; }
+
+.reign .reign-building {
+  --surface-tint: #eee8d7;
+  --surface-line: #c6baa2;
+}
+.reign .reign-castle {
+  --surface-paper: #fcf1de;
+  --surface-card: #fffaeb;
+  --surface-tint: #efe3ee;
+  --surface-ink: #3c3049;
+  --surface-muted: #64546b;
+  --surface-dark: #5b486e;
+  --surface-bright: #735781;
+  --surface-accent: #5d496f;
+}
+.reign-building-overview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 8px;
+}
+.reign-building-overview img {
+  width: 75px;
+  height: 68px;
+  flex: none;
+  object-fit: contain;
+  background: radial-gradient(ellipse,#f9eed2,var(--surface-tint));
+  border: 1px solid var(--surface-line);
+  border-radius: 6px;
+}
+.reign-castle .reign-building-overview img { width: 99px; height: 72px; }
+.reign-building-overview .reign-building-lot { color: var(--surface-muted); margin-bottom: 4px; font-size: 12px; }
+.reign .reign-castle-ascent {
+  display: grid;
+  gap: 5px;
+  background: var(--surface-tint);
+  border-radius: 6px;
+  padding: 7px 8px;
+  margin-bottom: 7px;
+}
+.reign-castle-ascent strong, .reign-castle-ascent small { display: block; }
+.reign-castle-ascent small { color: var(--surface-muted); margin-top: 2px; }
+.reign .reign-building-actions { margin-block: 7px; }
+.reign .reign-building-actions button { min-height: 36px; }
+.reign .reign-building-actions .reign-remove-building { margin-inline-start: auto; color: #854235; }
+.reign-building-upgrades > p { color: var(--surface-muted); margin-bottom: 5px; }
+.reign-upgrade-options { display: flex; flex-wrap: wrap; gap: 5px; }
+.reign .reign-upgrade-options button {
+  flex: 1 1 67px;
+  min-height: 40px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.reign .reign-upgrade-options button[aria-pressed=true] {
+  color: var(--surface-contrast);
+  background: var(--surface-dark);
+  border-color: var(--surface-dark);
+}
+.reign-upgrade-options small { font-size: 10px; line-height: 1.2; }
+@media (max-width: 715px) {
+  .reign-city-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .reign .reign-city-overview button { grid-column: 1 / -1; min-height: 35px; }
+}
+

@@ -1,0 +1,163 @@
+/* Full-bleed campaign scenes. Keep the illustrated half free of controls. */
+.valley dialog.realm-stage[open] {
+  --edge:clamp(18px,4vw,80px);
+  --gold:#ffda91;
+  isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding:max(10px,env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right))
+    max(14px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));
+  color:#fff6e2;background:#10201e;
+}
+.stage-landscape,.stage-portrait,.realm-stage::before,.realm-stage::after {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;
+}
+.stage-landscape {z-index:-5}
+.realm-stage:is([data-scene=cities],[data-scene=today],[data-scene=legacy]) .stage-landscape {transform:scaleX(-1)}
+.realm-stage:is([data-scene=today],[data-scene=legacy]) .stage-landscape {object-position:center 67%}
+.realm-stage::before {content:"";z-index:-4;background:linear-gradient(90deg,#071615f7,#0b211ee0 31%,#12232042 65%,#121a0c0d)}
+.realm-stage::after {content:"";z-index:-1;background:linear-gradient(180deg,#071917a6,transparent 28%,transparent 64%,#091a18ce)}
+.realm-stage[data-scene=today]::after {background:linear-gradient(180deg,#071917a6,transparent 30%,transparent 53%,#071613f5)}
+.stage-portrait {z-index:-3;left:auto;width:49%;object-position:50% 22%;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.stage-castle {
+  position:absolute;z-index:-3;pointer-events:none;right:4%;top:45%;transform:translateY(-50%);
+  width:44%;height:56%;object-fit:contain;filter:drop-shadow(0 7px 5px #142112ae);
+}
+.stage-top,.stage-top-right,.stage-brand,.stage-actions,.stage-stock,.stage-stock span,.stage-story>small {display:flex;align-items:center;gap:10px}
+.stage-top {position:relative;justify-content:space-between;min-height:48px;text-shadow:0 2px 5px #091513}
+.stage-brand {min-width:0}
+.stage-brand>div {min-width:0}
+.stage-brand .reign-crest {width:36px;height:44px;flex:none}
+.stage-brand strong,.stage-top h2 {display:block;font:600 clamp(20px,2.8vw,34px)/1.1 Georgia,serif;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-top h2 {position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.stage-brand small,.stage-goal small,.stage-portals small {display:block;color:#f2d9a5;font:500 clamp(11px,1.35vw,15px)/1.4 system-ui}
+.stage-top-right {flex:none;gap:7px}
+.valley .realm-stage button,.stage-story select {
+  border:1px solid #edd49c7a;background:#0e241fd9;color:#fff2d6;font:600 clamp(13px,1.65vw,17px)/1.2 system-ui;
+  min-height:44px;border-radius:7px;gap:8px;padding:8px 14px;touch-action:manipulation;
+}
+.valley .realm-stage button:active {filter:brightness(.85)}
+.valley .realm-stage button:hover {border-color:#ffe2a1}
+.valley .realm-stage .stage-actions button.stage-primary {
+  color:#291b10;background:linear-gradient(#ffeab8,#edbb6c);border-color:#fff0c0;
+  padding:11px clamp(14px,2.4vw,32px);min-height:clamp(45px,7vh,62px);
+  box-shadow:0 2px 0 #a87532,0 7px 20px #04110f70,inset 0 0 0 2px #ffe6a555;
+  font-weight:760;font-size:clamp(14px,1.85vw,21px);
+}
+.stage-body {
+  position:relative;display:flex;flex-direction:column;justify-content:safe center;align-items:start;
+  gap:8px;overflow:auto;overscroll-behavior:contain;padding-block:10px;
+}
+.stage-body>* {flex-shrink:0}
+.stage-story {width:min(54%,690px);text-shadow:0 2px 9px #071311;overflow-wrap:anywhere}
+.stage-story>small {
+  font:750 clamp(11px,1.35vw,15px)/1.35 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
+}
+.stage-story>small svg {width:17px;height:17px;flex:none}
+.realm-stage .stage-story h3 {
+  color:#fff4d8;font:600 clamp(32px,min(5.2vw,10.5vh),82px)/1.01 Georgia,serif;
+  margin:clamp(5px,1.35vh,14px) 0;text-wrap:balance;letter-spacing:-.024em;
+}
+.realm-stage .stage-story>p {font:450 clamp(14px,1.85vw,21px)/1.42 system-ui;max-width:44ch;margin:0;color:#f4ecd9;text-wrap:pretty}
+.stage-actions,.stage-stock {margin-top:clamp(10px,3.2vh,28px);gap:9px;flex-wrap:wrap}
+.stage-actions:empty {display:none}
+.valley .realm-stage .stage-secondary button {border-color:transparent;background:#1026207d;color:#ffdfab}
+.stage-portals button:nth-child(2)>img {object-position:50% 19%}
+.stage-actions>span {font-size:clamp(12px,1.5vw,17px);color:#f7db9d;font-weight:600}
+.valley .realm-stage button.stage-goal {
+  position:absolute;bottom:5%;right:19%;transform:translateX(50%);text-align:left;
+  min-width:200px;background:#102721ed;border-color:#dfbc78;box-shadow:0 3px 14px #1320137d;
+}
+.stage-goal strong,.stage-portals strong {font:600 clamp(17px,2.25vw,26px)/1.15 Georgia,serif}
+.realm-stage .stage-goal svg:first-child,.realm-stage .stage-portals svg {width:23px;height:23px;color:var(--gold)}
+.stage-portals {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,18px)}
+.valley .realm-stage .stage-portals button {
+  position:relative;isolation:isolate;overflow:hidden;justify-content:flex-start;text-align:left;
+  min-height:clamp(60px,16vh,112px);padding:5px clamp(7px,1.3vw,20px);gap:clamp(5px,1vw,12px);
+  border-color:#d4b47883;box-shadow:0 3px 15px #1119;text-shadow:0 1px 4px #000;
+}
+.stage-portals button>img,.stage-portals button::before {
+  position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 35%;
+}
+.stage-portals button::before {content:"";z-index:-1;background:linear-gradient(90deg,#0c1d18eb,#0a1a1594 70%,#10241b5c)}
+.stage-portals button:hover::before {opacity:.75}
+.realm-stage[data-scene=world] .stage-story,.realm-stage[data-scene=cities] .stage-story {width:min(66%,790px)}
+.stage-stock {gap:8px 16px}
+.stage-stock span {gap:4px;color:#f5e5c8}
+.stage-stock img {width:22px;height:22px;object-fit:contain}
+.stage-stock strong {font:600 22px Georgia,serif}
+.stage-actions button[aria-pressed] {padding:2px}
+.stage-actions button[aria-pressed=true] {border:2px solid #fadc92}
+.stage-actions button img {height:42px;width:40px;object-fit:cover;object-position:center 20%;border-radius:4px}
+.realm-stage .reign-home-city-details {background:#0a1d19cf;padding:12px;border:1px solid #f4cc8857;border-radius:10px}
+.realm-stage .reign-home-city-details p {margin-block:8px;color:#f7e8c8}
+.realm-stage .reign-city-governor img {width:35px;height:42px;object-fit:cover;object-position:top}
+.realm-stage .reign-city-governor small {display:block}
+.realm-stage .reign-home-city-details fieldset {display:flex;flex-wrap:wrap;gap:6px}
+.realm-stage .reign-crown-policy-preview {display:block;padding:14px;background:#0d221fe8}
+.realm-stage .reign-crown-policy-preview>strong {color:#ffe4a8;font:600 clamp(19px,2.6vw,30px) Georgia,serif}
+.realm-stage .reign-home-city-details button[aria-pressed=true] {background:#f2d69c;color:#1a2e20}
+.realm-stage .reign-quick-receipt {max-width:100%;background:#0b211fea}
+.realm-stage .reign-quick-receipt button {font-size:12px;padding:5px 9px;min-height:40px}
+.stage-top .reign-quick-receipt {min-width:0;flex-wrap:nowrap;padding:2px 6px;background:#0d211dd9}
+.stage-top .reign-quick-receipt strong {font-size:clamp(12px,1.5vw,17px);line-height:1.2;overflow-wrap:anywhere}
+.stage-top .reign-quick-receipt button {flex:none}
+.valley .realm-stage .reign-quick-receipt button[aria-label="Fechar aviso"] {border:0;padding:5px;min-width:40px}
+.realm-stage .stage-story select {margin-bottom:8px}
+.realm-stage .stage-actions .stage-primary:focus-visible {outline-offset:2px;outline-color:#ffedb981}
+.reign[data-crown-room]>.reign-crown-shortcuts.guide-return {
+  bottom:0;border:0;border-radius:0;width:100%;padding:4px 0 max(4px,env(safe-area-inset-bottom));background:#0d211e;
+}
+@media (max-width:780px) {
+  .stage-top:has(.reign-quick-receipt) .stage-top-right button {font-size:0;gap:0;min-width:44px;padding:0}
+}
+@media (max-width:570px) {
+  .stage-top:has(.reign-quick-receipt) {flex-wrap:wrap-reverse;justify-content:end;gap:5px}
+  .stage-top .reign-quick-receipt {width:100%;flex-wrap:wrap;justify-content:center}
+  .realm-stage .stage-top .reign-quick-receipt strong {width:100%;text-align:center}
+}
+.reign[data-crown-edition] .guide-return button {font-size:13px;padding-inline:16px;min-height:40px}
+.reign[data-crown-edition] .guide-return button:first-child {background:#efd096;color:#142620}
+@media (orientation:landscape) and (max-height:420px) {
+  .valley dialog.realm-stage[open] {padding-block:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  .stage-top {min-height:44px}
+  .stage-body {padding-block:5px}
+  .stage-story h3 {text-wrap:pretty}
+  .stage-actions {margin-top:10px}
+  .stage-story>small {letter-spacing:.08em}
+  .realm-stage .stage-portals svg {width:17px;height:17px}
+  .realm-stage .stage-story>p {line-height:1.3}
+  .realm-stage[data-scene=world] .stage-story {width:75%}
+}
+@media (orientation:landscape) and (max-width:750px) {
+  .valley dialog.realm-stage[open] {--edge:18px}
+  .realm-stage .stage-portals svg {display:none}
+  .stage-story {width:58%}
+  .stage-portals small {font-size:10px}
+  .valley .realm-stage button.stage-goal {min-width:0;padding:6px 9px}
+}
+@media (orientation:portrait) {
+  .valley dialog.realm-stage[open] {--edge:16px}
+  .realm-stage::before {background:linear-gradient(0deg,#071c19 4%,#0b211fef 34%,transparent 77%)}
+  .stage-top h2 {display:none}
+  .stage-brand .reign-crest {display:none}
+  .stage-brand strong {font-size:18px}
+  .valley .realm-stage .stage-top button {padding:6px 9px;font-size:12px}
+  .stage-portals {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .valley .realm-stage .stage-portals button {min-height:62px}
+  .realm-stage .stage-portals svg {width:17px;height:17px}
+  .stage-castle {top:29%;width:78%;height:34%;right:11%}
+  .realm-stage:is([data-scene=today],[data-scene=legacy]) .stage-landscape {object-position:14% center}
+  .stage-body {justify-content:safe flex-end;gap:12px;padding-bottom:15px}
+  .realm-stage[data-scene] .stage-body .stage-story {width:100%;padding-block:8px}
+  .realm-stage .stage-story h3 {font-size:clamp(29px,8.8vw,50px)}
+  .stage-portrait {width:100%;height:64%;mask-image:linear-gradient(#000 46%,transparent)}
+  .valley .realm-stage button.stage-goal {position:static;transform:none;justify-content:center;width:100%;min-height:44px}
+  .stage-goal small {display:inline;margin-left:8px}
+  .stage-goal strong {font-size:15px}
+  .stage-actions {margin-top:13px}
+  .realm-stage:is([data-scene=world],[data-managing])::before {background:linear-gradient(0deg,#071c19,#071c19e8 56%,#071c1955)}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .stage-story {animation:realm-arrive .25s ease-out}
+  @keyframes realm-arrive {from {opacity:.3;translate:0 6px}}
+}

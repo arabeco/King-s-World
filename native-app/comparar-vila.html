@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>King’s World · Comparar o Largo</title>
+  <link rel="stylesheet" href="/comparacao-vila/vila.css">
+</head>
+<body>
+  <main id="vale" aria-label="Largo do Vale">
+    <iframe title="Mapa 3D" hidden></iframe>
+    <canvas id="mapa" aria-label="Mapa editável"></canvas>
+    <header>
+      <a href="./campanha-25d.html?playtest=largo">Largo do Vale</a>
+      <nav aria-label="Renderização" hidden>
+        <button data-view="painted" aria-pressed="true">2.5D artesanal</button>
+        <button data-view="hybrid" aria-pressed="false">2.5D com relevo</button>
+        <button data-view="model" aria-pressed="false">3D autoral</button>
+      </nav>
+      <button id="quiet" aria-label="Contemplar">◉</button>
+    </header>
+    <output id="hint" role="status">Abrindo o largo…</output>
+    <footer>
+      <div class="selection">
+        <button id="turn" disabled>Girar 90°</button>
+        <button id="under" aria-pressed="false">Selecionar pelo solo</button>
+        <button id="snap" aria-pressed="false">Encaixe fino</button>
+      </div>
+      <nav aria-label="Construção">
+        <button data-tool="hand" aria-pressed="true">Passear e mover</button>
+        <button data-tool="house" aria-pressed="false">Casa</button>
+        <button data-tool="tree" aria-pressed="false">Árvore</button>
+        <button data-tool="road" aria-pressed="false">Caminho</button>
+        <button id="undo" disabled>Desfazer</button>
+      </nav>
+      <div class="zoom"><button id="less" aria-label="Afastar">−</button><button id="more" aria-label="Aproximar">+</button></div>
+    </footer>
+  </main>
+  <script type="module" src="/comparacao-vila/vila.ts"></script>
+</body>
+</html>

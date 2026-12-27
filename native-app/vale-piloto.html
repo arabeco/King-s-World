@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<link rel="icon" href="data:,">
+<title>King’s World · Vale Compartilhado</title>
+<style>
+body{margin:0;background:#182c25;color:#f8edce}
+.shared-world-entry{box-sizing:border-box;width:min(440px,95vw);margin:1rem auto;padding:1rem;
+ background:#213d32;border:1px solid #aa9468;border-radius:8px;font:15px system-ui,sans-serif}
+.shared-world-entry h1,.shared-world-entry h2{font:600 1.45rem Georgia,serif}
+.shared-world-entry a{color:#f6d495}
+.shared-world-entry form,.shared-world-entry label{display:grid;gap:.35rem;margin:.5rem 0}
+.shared-world-entry input,.shared-world-entry select,.shared-world-entry button{font:inherit;padding:.5rem;
+ color:inherit;background:#315448;border:1px solid #9c9570;border-radius:5px}
+.shared-world-lobby{display:grid;grid-template-columns:minmax(215px,.9fr) minmax(0,1fr);width:min(790px,calc(100% - 24px));padding:0;overflow:hidden;margin:clamp(8px,5vh,48px) auto;box-shadow:0 20px 70px #101b15b8}
+.shared-world-cover{display:grid;align-content:end;justify-items:start;min-height:280px;padding:22px;background:linear-gradient(0deg,#122820 5%,#122820dc 28%,transparent 84%),url('./prototype/art/interface/capital.webp') center/cover}
+.shared-world-cover h1{font-size:clamp(23px,4vw,38px);margin:.3rem 0 .75rem}
+.shared-world-cover > svg{color:#edcf91;width:26px;height:26px}
+.shared-world-cover a,.shared-world-actions button,.shared-world-list button{display:flex;align-items:center;gap:8px}
+.shared-world-cover a{min-height:44px;text-decoration:none}
+.shared-world-cover a svg,.shared-world-content button svg{width:17px;height:17px;flex:none}
+.shared-world-content{padding:18px;color:#343f2f;background:#eee2c3;color-scheme:light}
+.shared-world-content h2{color:#2d4835;margin:0 0 10px}
+.shared-world-content :is(input,select){background:#fff5dd;color:#2f3f31;min-height:34px;box-sizing:border-box;width:100%;min-width:0}
+.shared-world-content button{min-height:44px;text-align:start;color:#fff4d2;cursor:pointer}
+.shared-world-content button[aria-expanded=true]{background:#19392d;outline:2px solid #b18e50;outline-offset:-2px}
+.shared-world-content button:disabled{opacity:.55;cursor:default}
+.shared-world-actions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.shared-world-list{display:grid;gap:6px}
+.shared-world-list small{display:block;color:#e4d1a7}
+.shared-world-content p{margin:.55rem 0}
+.shared-world-gate,.public-vale{height:100%;display:grid;align-content:center;gap:6px}
+.shared-world-content .public-enter{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;min-width:0;
+  background:linear-gradient(#305845,#19392d);color:#fff0c4;border:1px solid #aa8653;border-radius:7px;padding:11px;min-height:46px;
+  box-sizing:border-box;width:100%;font-weight:650}
+.public-vale h2{font-size:clamp(26px,4vw,36px);margin:0}
+.public-vale p{margin:0 0 10px}
+.public-vale small{font-size:14px;line-height:1.4}
+.public-vale label input{min-height:44px;font-size:16px}
+.public-vale form button{margin-top:8px;text-align:center}
+.shared-world-content .public-heading{margin-top:16px}
+.shared-world-list button span{overflow-wrap:anywhere;min-width:0}
+.shared-world-gate h2{font-size:clamp(23px,4vw,32px);line-height:1.06}
+.shared-world-content .shared-world-quiet{background:transparent;color:#3b523c;border-color:#9b956b;justify-self:start}
+@media (orientation:portrait),(max-width:550px){.shared-world-lobby{grid-template-columns:1fr}.shared-world-cover{min-height:165px}}
+</style>
+</head>
+<body>
+<div id="shared-world-entry"></div>
+<script type="module" src="/prototype/SharedWorldEntry.tsx"></script>
+</body>
+</html>

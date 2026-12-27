@@ -1,0 +1,171 @@
+/* Character sheets and contextual actions */
+.valley.reign dialog.council-talk.has-book[open],.valley.reign dialog.resident-sheet[open]{
+  position:fixed;inset:0;width:min(94vw,840px);height:min(92dvh,480px);margin:auto;
+  max-height:none;max-width:none;padding:0;border:1px solid #d9b477;border-radius:20px;
+  overflow:hidden;background:radial-gradient(ellipse at top right,#23493d,#0a241e 80%);
+  box-shadow:0 24px 72px #000a;color:#fff0ce;text-align:left;font:500 clamp(13px,1.6vw,17px)/1.35 system-ui
+}
+.valley.reign dialog.has-book::before{display:none}
+.valley.reign dialog.has-book::backdrop,.resident-sheet::backdrop{background:#041610b8;backdrop-filter:blur(3px)}
+.has-book .talk-body{padding:0;max-height:none;height:100%}
+.hero-book,.valley.reign dialog.resident-sheet[open]{display:grid;grid-template-columns:37% minmax(0,1fr);height:min(92dvh,480px)}
+.hero-painting{position:relative;isolation:isolate;display:flex;align-items:end;min-height:0;background:#2b3829}
+.hero-painting>img,.hero-painting::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%;z-index:-2}
+.hero-painting::after{content:"";background:linear-gradient(transparent 30%,#091c16d9 78%,#091c16);z-index:-1}
+.hero-painting>div{display:grid;gap:4px;padding:clamp(12px,2.5vw,26px);text-shadow:0 1px 5px #000}
+.valley.reign .hero-painting h3,.valley.reign .hero-pages h4{font:700 clamp(22px,3.1vw,34px)/1.06 Georgia,serif;margin:0;color:#ffe2a1}
+.valley.reign .hero-pages h4{font-size:1.25em}
+.hero-painting strong{color:#b5edc1;font-size:.9em}
+.hero-painting span{display:flex;gap:5px;align-items:center}
+.hero-book>section{min-height:0;display:flex;flex-direction:column}
+.hero-book header,.office-tools{display:flex;align-items:center;gap:6px}
+.hero-book header{margin:10px 14px 0;border-bottom:1px solid #dfba8140}
+.valley.reign .hero-book header button{background:none;border:none;color:#c1cec1;padding:6px 8px;font-size:1em;min-height:40px;border-radius:0}
+.valley.reign .hero-book header button[aria-pressed=true]{color:#ffdc94;box-shadow:inset 0 -3px #edbd72}
+.hero-book header b{padding:1px 6px;background:#8a4123;color:white;border-radius:20px}
+.hero-book header button:last-child{margin-left:auto}
+.hero-pages,.valley.reign .resident-sheet .resident-notes{
+  display:flex;flex-direction:column;justify-content:safe center;gap:clamp(9px,2dvh,18px);
+  padding:clamp(14px,2.5vw,26px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  font:inherit;min-height:0;flex:1
+}
+.hero-pages>*,.resident-notes>*{flex:none}
+.hero-pages small,.resident-notes>small{color:#e9ce98}
+.hero-event,.hero-commands{display:flex;gap:9px}
+.hero-commands{flex-direction:column}
+.hero-event{align-items:start;border-top:1px solid #d7b47355;padding-top:8px}
+.hero-event svg{flex:none;color:#edc689}
+.hero-event strong,.hero-event small,.hero-mail small{display:block}
+.valley.reign .hero-event p{font-size:.89em}
+.valley.reign .resident-sheet .close-sheet{position:absolute;left:9px;top:9px;padding:5px;min-height:34px;width:34px;border-radius:50%;background:#0a241ee8}
+.valley.reign .resident-sheet .resident-notes{padding-top:16px}
+.resident-vitals{display:grid;gap:6px;border:0!important}
+.resident-vitals span{display:grid;grid-template-columns:18px 6.5em minmax(30px,1fr) 3em;align-items:center;gap:4px;font-size:.92em}
+.resident-vitals b{grid-column:4;text-align:right}
+.resident-vitals meter{grid-column:3;grid-row:1;width:100%;height:15px}
+.resident-vitals meter::-webkit-meter-bar{background:#071f1a;border:0}
+.resident-vitals meter::-webkit-meter-optimum-value{background:#e1b76b}
+.resident-vitals span:nth-child(2) meter::-webkit-meter-optimum-value{background:#71bfaa}
+.resident-vitals span:last-child meter::-webkit-meter-optimum-value{background:#e38b79}
+.resident-notes .competencies{padding-top:10px}
+.valley.reign .town-scroll .residents{grid-template-columns:repeat(auto-fit,minmax(min(100%,286px),1fr));align-content:start}
+.valley.reign .resident-face{width:clamp(54px,7.3vw,76px)}
+.valley.reign .town-scroll .resident>button{gap:7px;font-size:clamp(12px,1.3vw,14px);background:linear-gradient(115deg,#24493b,#102921)}
+.office-tools .town-office{flex:1;min-width:0}
+.valley.reign .realm-requests{display:grid;gap:7px;min-height:0;overflow:auto;align-content:start;scrollbar-width:thin}
+.valley.reign button.hero-mail{background:linear-gradient(110deg,#214738,#0d2d25);border:1px solid #daba7844;
+  border-radius:15px;display:flex;align-items:center;text-align:left;padding:7px 10px;gap:10px;white-space:normal;color:#ffedca}
+.hero-mail img{width:46px;height:48px;object-fit:cover;object-position:50% 15%;border-radius:50%;border:1px solid #dbb974}
+.hero-mail span{flex:1}
+.hero-mail small{color:#debf86;font:500 12px/1.4 system-ui}
+.valley.reign :is(.resident-actions,.hero-commands,.letter-actions,.room-actions,.town-scroll .stage-actions,.valley-stages .valley-actions,.council-letter) button:where(:not(.letter-nav button)),
+.valley.reign .office-tools .gold-command{
+  border-radius:22px;gap:6px;min-height:37px;border:1px solid #b8cdab6b;
+  background:linear-gradient(#315548,#19392f);color:#fff0d3;
+  box-shadow:inset 0 1px #ffffff21,0 2px 3px #06150e66;
+  padding:7px 13px;font:650 clamp(12px,1.48vw,15px)/1.18 system-ui;white-space:normal;transition:filter .16s,transform .16s
+}
+.valley.reign :is(.resident-actions,.hero-commands,.letter-actions,.room-actions,.town-scroll .stage-actions,.valley-stages .valley-actions,.council-letter,.office-tools) button:is(.gold-command,.letter-yes,.stage-primary,[aria-pressed=true]){
+  background:linear-gradient(#ffe3a0,#dca454);border-color:#ffe3a5;color:#35240e;text-shadow:none;box-shadow:inset 0 1px #fff7cf,0 2px #784c21,0 4px 8px #0004
+}
+.valley.reign :is(.resident-actions,.hero-commands,.letter-actions,.room-actions,.office-tools,.valley-stages) button svg{width:16px;height:16px;flex:none}
+.valley.reign :is(.letter-actions,.room-actions) button:first-child:not(.letter-yes):not(:only-child):has(svg.lucide-x){background:none;box-shadow:none;border-color:transparent;color:#ffbe9d}
+.valley.reign :is(.resident-actions,.hero-commands,.letter-actions,.room-actions,.office-tools,.valley-stages,.realm-requests,.residents) button:enabled:hover{filter:brightness(1.17)}
+.valley.reign :is(.resident-actions,.hero-commands,.letter-actions,.room-actions,.office-tools,.valley-stages,.realm-requests,.residents) button:enabled:active{transform:scale(.97)}
+@media(max-height:420px){
+ .valley.reign .council-letter{gap:5px;padding-top:5px}
+ .valley.reign :is(.letter-actions,.hero-commands,.valley-stages .valley-actions) button:where(:not(.letter-nav button)){padding:5px 7px;min-height:32px;gap:4px}
+ .hero-book header{margin-top:3px}
+ .valley.reign .resident-sheet .resident-notes{padding:12px}
+ .valley.reign .town-scroll .residents{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .valley.reign .town-scroll .resident>button{grid-template-columns:auto 1fr;gap:2px 6px;padding-right:2px}
+ .resident-face{grid-row:1/3}
+ .resident>button>svg,.valley.reign .resident>button>span:nth-child(2) small{display:none}
+ .resident-bond{display:flex;gap:7px;align-items:center;font-size:11px}
+ .valley.reign .resident-bond small{margin:0}
+}
+@media(orientation:portrait),(max-width:510px){
+ .hero-book,.valley.reign dialog.resident-sheet[open]{grid-template-columns:1fr;grid-template-rows:36% minmax(0,1fr);height:min(92dvh,770px)}
+ .valley.reign dialog.council-talk.has-book[open]{height:min(92dvh,770px)}
+ .valley.reign .resident-sheet .resident-notes{padding:16px}
+ .hero-book header{margin:4px 8px 0}
+ .valley.reign .hero-book header button{padding-inline:5px;gap:4px}
+}
+
+.valley.reign .town-scroll .residents .resident>button{grid-template-columns:auto 1fr auto auto;align-items:center}
+.valley.reign .resident-bond{white-space:nowrap}
+.valley.reign .society-room .request-feature{border:0;background:transparent;color:#f6d093}
+.valley.reign .society-room:has(.realm-requests) .room-panel{min-height:0}
+.valley.reign .society-room .realm-requests{max-height:54dvh}
+.valley.reign .council-talk .council-letter .letter-actions .letter-yes,.valley.reign .resident-notes .resident-actions .gold-command{
+  background:linear-gradient(#ffe4ac,#daa251);color:#302214;border-color:#ffdd97
+}
+@media(max-height:420px){
+  .valley.reign .town-scroll .residents .resident>button{grid-template-columns:auto 1fr}
+  .valley.reign .resident-bond{grid-column:2}
+  .valley.reign .resident-face{grid-column:1;grid-row:1/3}
+  .valley.reign .society-room .realm-requests{max-height:41dvh}
+}
+
+.valley.reign .society-room .room-switch{border-radius:18px;background:#0e271fe8;padding:3px;box-shadow:0 2px 8px #0003}
+.valley.reign .society-room .room-switch button{border-radius:17px;border:0;min-height:32px;padding:4px 8px;color:#f9e9c9}
+.valley.reign .society-room .room-switch button[aria-pressed=true]{background:#375b49;color:#ffe3a6;box-shadow:inset 0 0 0 1px #e7c78c77}
+.valley.reign .room-panel .hero-mail{background:linear-gradient(110deg,#214738f8,#0d2d25f8)}
+.valley.reign .resident-notes .resident-actions button:disabled{opacity:.5;box-shadow:none;background:#102920}
+@media(max-width:600px){
+ .valley.reign .office-tools{flex-wrap:wrap}
+ .valley.reign .office-tools .town-office{flex-basis:100%}
+ .valley.reign .office-tools .gold-command{width:100%}
+}
+
+.valley.reign .hero-seal[role=img]{
+  --medal:#e1a76b;display:inline-flex;align-items:center;gap:6px;color:#ffe5a8;
+  font:700 13px/1.2 system-ui;flex:none;text-shadow:0 1px 2px #000
+}
+.valley.reign .hero-seal[data-tier="2"]{--medal:#cee9fa}
+.valley.reign .hero-seal[data-tier="3"]{--medal:#ffda6f}
+.hero-seal i{
+  display:grid;place-items:center;min-width:25px;height:27px;padding:0 4px 3px;
+  background:linear-gradient(#72321d,#431e16);color:var(--medal);
+  clip-path:polygon(0 0,100% 0,100% 73%,50% 100%,0 73%);
+  box-shadow:inset 0 2px var(--medal),inset 2px 0 #efbf6c77,inset -2px 0 #efbf6c77;font:800 12px/1 system-ui
+}
+.resident-face{position:relative}
+.valley.reign :is(.resident-face,.council-hero)>.hero-seal{position:absolute;z-index:1;left:3px;top:0;filter:drop-shadow(0 2px 2px #0008)}
+.valley.reign .council-hero>.hero-seal i{font-size:10px;min-width:20px;height:23px}
+.valley.reign .hero-event .outcome-icon svg{color:#8be4aa;width:21px;height:21px}
+.valley.reign .hero-event [data-result="Recusada"] svg{color:#ffa08c}
+.valley.reign .hero-event [data-result="Lido"] svg{color:#b8ccce}
+.valley.reign .hero-event [data-result="Recebido"] svg{color:#ffce77}
+.valley.reign .hero-event [data-result="Delegada"] svg{color:#a6caff}
+.valley.reign .hero-book .hero-pages .competencies{row-gap:15px}
+.valley.reign .hero-book .competencies meter{height:18px}
+
+@media(max-width:380px){
+ .town-directory .town-file{grid-template-columns:minmax(0,1fr)}
+ .town-directory .town-file>nav{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+ .town-directory .town-file>nav button{min-height:33px}
+ .town-directory .town-indicators{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .valley.reign .town-indicators span{font-size:11px;gap:2px}
+ .valley.reign .town-file .town-scroll .stage-actions button{padding:4px;font-size:12px;gap:2px}
+ .town-file .town-output{font-size:12px;gap:2px}
+ .valley.reign .town-file>header{gap:4px}
+ .valley.reign .town-file>header .town-type{font-size:10px;gap:2px;padding:3px}
+ .town-file .town-scroll .residents{grid-template-columns:100%}
+}
+
+.valley.reign .hero-painting .person-title{
+  display:inline-flex;width:fit-content;text-transform:uppercase;
+  letter-spacing:.12em;font:800 clamp(12px,1.5vw,16px)/1.2 system-ui;color:#ffda87;
+}
+.valley.reign .town-scroll .resident>button .card-title{
+  display:block;color:#f3d899;font:600 12px/1.1 system-ui;margin:2px 0 0
+}
+.valley.reign .resident>button>.lucide-map-pin{color:#ffcf7a}
+@media(max-height:420px){
+  .valley.reign .town-scroll .resident>button .card-title{font-size:11px;margin:0}
+  .valley.reign .town-scroll .resident>button{row-gap:1px}
+  .valley.reign .resident>button>.lucide-map-pin{display:block;position:absolute;right:4px;top:5px}
+  .valley.reign .resident>button{position:relative}
+  .valley.reign .resident-face{min-width:59px}
+}

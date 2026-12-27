@@ -1,0 +1,11 @@
+.godot/
+export/
+__pycache__/
+export-praca/
+export-cidade/
+export-atelier/
+export-casa-azul/
+export-azul-cidade/
+export-familias/
+export-reino/
+export-luxo/

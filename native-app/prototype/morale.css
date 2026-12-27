@@ -1,0 +1,37 @@
+.valley.reign .morale-bar[role=meter]{
+  --tint:#f2c578;display:inline-flex;flex:none;align-items:center;gap:6px;
+  color:var(--tint);width:min(100%,170px);vertical-align:middle;
+  line-height:1;margin:0;white-space:nowrap;text-shadow:none
+}
+.valley.reign .morale-bar[data-tone="1"]{--tint:#83e5b3}
+.valley.reign .morale-bar[data-tone="-1"]{--tint:#ffa185}
+.valley.reign .morale-bar[role=meter]>svg{display:block;flex:none;width:19px;height:19px;position:static;color:inherit;padding:0;background:none}
+.valley.reign .morale-bar[role=meter]>i{
+  position:relative;display:block;flex:1;height:9px;background:#071b18;
+  border-radius:9px;box-shadow:0 0 0 1px #efdaa451,0 1px 4px #0006
+}
+.valley.reign .morale-bar[role=meter]>i>b{
+  position:static;display:block;min-width:0;height:100%;padding:0;border:0;border-radius:inherit;
+  background:var(--tint);box-shadow:inset 0 1px #ffffff63,inset 0 -2px #0002
+}
+.morale-bar i:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#fff2c6cb;box-shadow:0 0 2px #0009}
+.valley.reign .morale-bar[data-compact]{width:77px;max-width:100%;gap:4px}
+.valley.reign .morale-bar[data-compact]>svg{width:15px;height:15px}
+.valley.reign .morale-bar[data-compact]>i{height:6px}
+.valley.reign .hero-painting .morale-bar{margin-top:5px}
+.valley.reign .resident-bond .morale-bar{width:68px}
+.valley.reign .talk-head small .morale-bar,.valley.reign .river-story :is(small,strong) .morale-bar,.valley.reign .society-room small .morale-bar{margin-left:7px}
+.valley.reign .town-office .morale-bar{margin-top:3px}
+.valley.reign .resident-vitals>span:first-child meter::-webkit-meter-optimum-value{background:#71bfaa}
+.valley.reign .resident-vitals>span:last-child meter::-webkit-meter-optimum-value{background:#e38b79}
+.valley.reign .hero-book .competencies small{display:flex;align-items:center;gap:6px;color:#f6e6c3;font-size:clamp(12px,1.6vw,16px)}
+.valley.reign .hero-book .competencies small svg{width:17px;height:17px;color:#efbf75}
+.valley.reign .hero-book .competencies{column-gap:clamp(12px,2vw,28px)}
+@media(max-width:640px) and (orientation:landscape){
+  .valley.reign .resident-bond .morale-bar{width:54px}
+  .valley.reign .hero-book .competencies small svg{display:none}
+  .valley.reign .hero-book .competencies small{font-size:11px}
+  .valley.reign .resident-bond{gap:4px}
+}
+.valley.reign .hero-painting>div{width:100%;box-sizing:border-box}
+.valley.reign .hero-painting .morale-bar[role=meter]{width:min(100%,170px)}

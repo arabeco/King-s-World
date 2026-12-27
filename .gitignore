@@ -1,4 +1,4 @@
-﻿node_modules
+node_modules
 .next
 .env
 .env.local
@@ -26,3 +26,13 @@ android/app/src/debug/assets/capacitor.config.json
 .next-mvp-validation/
 native-app/dist/
 .next-app-shell-test/
+/supabase/functions/vale-cooperation/economy.generated.mjs
+/supabase/functions/vale-pilot/pilot.generated.mjs
+/native-app/dist-vale-pilot/
+/public/jogar/
+
+/.next-*/
+__pycache__/
+/releases/*.aab
+/releases/*.apk
+/releases/*.apks

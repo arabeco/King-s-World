@@ -8,6 +8,15 @@ const nextConfig = {
       : '',
   },
   reactStrictMode: true,
+  async redirects(){
+    return [{source:"/jogar",destination:"/jogar/reinado.html",permanent:false}];
+  },
+  async headers(){
+    return [
+      {source:"/jogar/:page.html",headers:[{key:"Cache-Control",value:"no-cache"}]},
+      {source:"/jogar/assets/:file*",headers:[{key:"Cache-Control",value:"public, max-age=31536000, immutable"}]},
+    ];
+  },
   // Next's response adapter also normalizes loopback redirects after middleware.
   // Optimized local WebView QA needs the same protection as dev; deployed builds
   // keep Next defaults unless this explicit local-only flag is supplied.

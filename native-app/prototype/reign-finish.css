@@ -1,0 +1,143 @@
+/* Shared material and control states. Individual halls retain their palette and layout. */
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) {
+  --finish-shadow: #172a2520;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px #1d332d54,inset 0 1px #fffdf6;
+}
+.reign .reign-hall-heading {
+  background:
+    repeating-linear-gradient(125deg,#fff9eb08 0 1px,transparent 1px 6px),
+    linear-gradient(100deg,var(--surface-dark),var(--surface-bright));
+  box-shadow: inset 0 1px #fff8e830,inset 0 -1px #18282238;
+}
+.reign .reign-hall-heading > div > svg {
+  width: 20px;
+  height: 20px;
+  padding: 4px;
+  box-sizing: content-box;
+  border: 1px solid #fff8e857;
+  border-radius: 4px 4px 8px 8px;
+  background: #192c2926;
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:enabled {
+  border-radius: 6px;
+  box-shadow: inset 0 1px #ffffff70,0 1px 2px var(--finish-shadow);
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button.reign-primary:enabled {
+  background: linear-gradient(var(--surface-bright),var(--surface-dark));
+  box-shadow: inset 0 1px #fff7e750,0 2px 3px var(--finish-shadow);
+}
+.reign :is(.reign-hall,.valley-object,.reign-build-catalog,.reign-placement) button:enabled:active {
+  box-shadow: inset 0 2px 4px #14292240;
+}
+.reign :is(.reign-hall-heading,.reign-panel-header) button[aria-label^="Fechar"]:enabled {
+  border-radius: 50%;
+  min-width: 40px;
+  min-height: 40px;
+  box-shadow: none;
+}
+.reign :is(.reign-hall,.valley-object) :is(input,select) {
+  border-radius: 6px;
+  box-shadow: inset 0 1px 2px #30443c16;
+  min-height: 40px;
+}
+.reign :is(.reign-hall,.valley-object) select {
+  appearance: none;
+  padding-inline-end: 24px;
+  background-image:
+    linear-gradient(45deg,transparent 50%,var(--surface-accent) 52%),
+    linear-gradient(135deg,var(--surface-accent) 48%,transparent 50%);
+  background-position: calc(100% - 13px) 50%,calc(100% - 9px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+}
+.reign :is(.reign-panel-tabs,.reign-section-tabs,.reign-build-categories,.reign-city-links) button[aria-pressed=true] {
+  box-shadow: inset 0 -3px #e3c489;
+}
+.reign .reign-council-layout > nav button[aria-pressed=true] { box-shadow: inset 3px 0 #e3c489; }
+
+.reign :is(.reign-hall,.valley-object) .reign-chronicle-list { border-inline-start: 0; }
+.reign :is(.reign-hall,.valley-object) .reign-chronicle-list > li {
+  padding: 7px 8px;
+  margin-bottom: 3px;
+  border-inline-start: 2px solid var(--surface-line);
+  border-radius: 3px;
+}
+.reign :is(.reign-hall,.valley-object) .reign-chronicle-list > li[data-milestone=true] {
+  border-inline-start-color: var(--surface-accent);
+  background: linear-gradient(90deg,var(--surface-tint),transparent);
+}
+.reign .reign-book .reign-chronicle-list > li[data-featured=true] {
+  border-inline-start-color: #aa734b;
+  background: #f0ddba;
+}
+.reign-book .reign-chronicle-list button svg { width: 13px; height: 13px; flex-basis: 13px; }
+.reign :is(.reign-hero-profile,.reign-council-content,.reign-adventure-content) {
+  overscroll-behavior: contain;
+  scrollbar-color: var(--surface-line) transparent;
+}
+
+@media (max-height:510px) and (orientation:landscape) {
+  .reign .reign-hall-heading { min-height: 49px; padding-block: 4px; }
+  .reign .reign-hall-heading > div { gap: 8px; }
+  .reign .reign-hall-heading h2 { font-size: clamp(21px,3.4vw,28px); }
+  .reign :is(.reign-hall,.valley-object) :is(input,select,summary) { font-size: 13px; }
+  .reign .reign-council-layout { grid-template-columns: minmax(138px,23%) minmax(0,1fr); }
+  .reign .reign-council-layout > nav { padding: 5px 7px; gap: 3px; }
+  .reign .reign-council-layout > nav button {
+    min-height: 36px;
+    padding: 3px 6px;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .reign .reign-ledger small { font-size: 11px; }
+}
+
+@media (pointer: coarse) {
+  .valley .reign-building .reign-panel-header button,
+  .valley .reign-building .reign-building-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.reign-moment {
+  position: absolute;
+  z-index: 12;
+  inset-block-start: max(66px, calc(env(safe-area-inset-top) + 60px));
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(360px, calc(100vw - 40px));
+  padding: 9px 16px;
+  color: #fff4dd;
+  background: linear-gradient(115deg, #214c46, #173933);
+  border: 1px solid #91ac96;
+  border-radius: 8px;
+  box-shadow: 0 3px 16px #162a304d;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: reign-moment-in .24s ease-out both;
+}
+.reign-moment > svg { flex: 0 0 20px; width: 20px; height: 20px; color: #f0cd92; }
+.reign-moment strong { display: block; font: 600 17px Georgia, serif; }
+.reign-moment small { display: block; margin-bottom: 2px; color: #f3d9a9; font-size: 12px; }
+.reign-moment:is([data-cue="legacy"],[data-cue="ascension"]) {
+  padding: 11px 22px;
+  background: linear-gradient(118deg, #3f354e, #244c4a);
+  border-color: #e0bb76;
+}
+.reign-moment[data-cue="ascension"] strong { font-size: clamp(25px, 4vw, 34px); }
+.reign-moment[data-cue="ascension"] > svg { flex-basis: 32px; width: 32px; height: 32px; }
+.reign-moment[data-cue="ascension"] { animation-duration: .5s; }
+.valley .reign-building-actions button:enabled:active,
+.valley .reign-placement-actions button:enabled:active { transform: translateY(1px); }
+@keyframes reign-moment-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reign-moment { animation: none; }
+  .valley .reign-building-actions button:enabled:active,
+  .valley .reign-placement-actions button:enabled:active { transform: none; }
+}

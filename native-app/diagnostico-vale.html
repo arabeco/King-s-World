@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18352c">
+<title>King’s World · Diagnóstico</title>
+<style>
+  html { color-scheme:dark; background:#18352c; color:#f8e7bf; font:16px system-ui; }
+  body { max-width:680px; margin:20px auto; padding:0 16px; }
+  main { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+  h1,h2 { font-family:Georgia,serif; }
+  a { display:flex; min-height:48px; align-items:center; padding:8px 12px; border:1px solid #b79c68; color:inherit; background:#244538; border-radius:4px; }
+</style>
+</head>
+<body>
+<h1>Diagnóstico do Vale</h1>
+<main>
+  <section>
+    <h2>Mapa atual</h2>
+    <p>Mesma Capital Imperial para as duas medições.</p>
+    <a href="./imperio.html?diagnostico=1&amp;ambiente=1&amp;playtest=imperial">Com efeitos ambientais</a>
+    <a href="./imperio.html?diagnostico=1&amp;ambiente=0&amp;playtest=imperial">Sem efeitos ambientais</a>
+  </section>
+  <section>
+    <h2>Vila do Remanso</h2>
+    <p>Terreno e construções iguais nos dois modos.</p>
+    <a href="./vila-lab.html?motor=canvas">Canvas 2D</a>
+    <a href="./vila-lab.html?motor=webgl">WebGL</a>
+  </section>
+</main>
+</body>
+</html>

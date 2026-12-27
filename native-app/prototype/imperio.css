@@ -1,0 +1,772 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #f2e5c8; background: #637047; font: 14px system-ui, sans-serif; }
+button { font: inherit; }
+.valley { position: relative; min-height: 100dvh; height: 100dvh; overflow: hidden; }
+.valley canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.valley canvas:active { cursor: grabbing; }
+.valley canvas.valley-ambient { position: absolute; inset: 0; pointer-events: none; }
+.valley-rotors { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.valley-rotors span { position: absolute; top: 0; left: 0; width: 100px; height: 100px; transform-origin: 0 0; }
+.valley-rotors img { width: 100%; height: 100%; animation: valley-mill-spin 19s linear infinite; }
+.valley-rotors[data-moving="true"] img { animation-play-state: paused; }
+@keyframes valley-mill-spin { from { transform: rotate(24deg); } to { transform: rotate(384deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .valley-rotors img { animation: none; transform: rotate(24deg); }
+}
+.valley-top, .valley-focus, .valley-panel { position: absolute; }
+.valley-top {
+  top: max(12px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+  left: max(14px, env(safe-area-inset-left)); display: flex; justify-content: space-between;
+  align-items: start; gap: 12px; pointer-events: none;
+}
+.valley-view { margin-left: auto; display: flex; gap: 4px; pointer-events: auto; }
+.valley h1, .valley h2, .valley h3, .valley p { margin: 0; }
+.valley h1 { font: 600 clamp(21px, 4vw, 32px) Georgia, serif; }
+.valley h2 { font: 600 21px Georgia, serif; }
+.valley-title {
+  border-left: 2px solid #ccad74; padding: 3px 16px 6px 10px;
+  background: linear-gradient(90deg, #232619eb, #24271966 76%, transparent);
+  text-shadow: 0 1px 3px #151910;
+}
+.portrait-hint { display: none; margin-top: 3px !important; font-size: 12px; }
+.valley button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+  min-height: 42px; min-width: 42px; padding: 5px 10px; border: 1px solid #ad966240;
+  border-radius: 4px; background: #23271eeb; color: inherit; cursor: pointer;
+}
+.valley button:hover { background: #383e2b; }
+.valley button[aria-pressed="true"], .valley button[aria-expanded="true"] {
+  background: #555b39; color: #fff3d2; border-color: #b6a176;
+}
+.valley button:focus-visible { outline: 2px solid #ffdc91; outline-offset: 2px; }
+.valley button svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.valley button.icon-control { padding-inline: 8px; }
+.valley-focus {
+  bottom: max(12px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left));
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.valley-places, .valley-zoom, .valley-tools { display: flex; gap: 2px; }
+.valley-panel {
+  bottom: max(12px, env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right));
+  display: grid; justify-items: end; gap: 6px;
+  width: min(290px, calc(100% - 28px)); pointer-events: none;
+}
+.valley-panel > * { pointer-events: auto; }
+.valley-object, .valley-catalog, .valley-panel > p:not(:empty) {
+  background: #25291feF; border: 1px solid #b49a6c8a; border-radius: 6px; padding: 9px;
+  box-shadow: 0 4px 15px #17180e45;
+}
+.valley-object h2 { margin-bottom: 6px; }
+.valley-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.valley-panel p { font-size: 13px; line-height: 1.3; }
+.valley-panel p:empty { display: none; }
+.valley-catalog {
+  width: 100%; max-height: min(60dvh, 360px); overflow: auto; overscroll-behavior: contain;
+}
+.valley-catalog > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.valley-catalog-group { border-top: 1px solid #ad96623b; margin-top: 5px; padding-top: 7px; }
+.valley-catalog h3 { color: #dbc29b; font-weight: 500; font-size: 12px; margin-bottom: 5px; }
+.valley-catalog-group button { font-size: 12px; padding-inline: 7px; }
+@media (max-width: 580px) {
+  .valley-panel { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 49px); }
+  .valley-focus { gap: 4px; }
+}
+@media (orientation: portrait) {
+  .portrait-hint { display: block; }
+}
+
+
+.valley button.valley-city-label {
+  position: absolute; z-index: 1; transform: translate(-50%, -50%);
+  min-height: 29px; padding: 2px 8px; white-space: nowrap;
+  background: linear-gradient(90deg, transparent, #21281ad4 18%, #21281ad4 82%, transparent);
+  border: 1px solid transparent; border-radius: 2px;
+  color: #fff1ce; font: 600 12px Georgia, serif; letter-spacing: .045em;
+  text-shadow: 0 1px 3px #141b13;
+}
+.valley button.valley-city-label:hover { border-color: #bfac6f91; }
+.valley-top, .valley-focus, .valley-panel { z-index: 2; }
+.valley-territory dl { margin: 8px 0 0; color: #e2d2a9; font-size: 12px; }
+.valley-territory dl > div { display: flex; gap: 12px; justify-content: space-between; }
+.valley-territory dd { margin: 0; }
+.valley-stages { border: 0; border-top: 1px solid #ad96623b; margin: 7px 0 0; padding: 6px 0 0; }
+.valley-stages legend { color: #dbc29b; font-size: 12px; }
+.valley-stages button { font-size: 12px; padding-inline: 6px; }
+
+.valley-catalog-tiles {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px;
+}
+.valley-catalog-tiles button {
+  display: grid; grid-template-rows: 52px auto; gap: 3px; align-items: center;
+  justify-items: center; min-width: 0; padding: 4px; font-size: 11px; line-height: 1.15;
+  background: linear-gradient(#55574070,#272e22);
+  white-space: normal; overflow-wrap: anywhere;
+}
+.valley-catalog-tiles img { display: block; width: 100%; height: 52px; object-fit: contain; }
+.valley-city-panel {
+  width: 100%; max-height: min(67dvh,470px); overflow: auto; overscroll-behavior: contain;
+}
+.valley-city-panel > p, .valley-object > p { color: #d1be92; margin-bottom: 7px; }
+.valley-city-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 7px; margin: 7px 0;
+}
+.valley-city-stats div { border-top: 1px solid #ad966246; padding-top: 3px; min-width: 0; }
+.valley-city-stats dt { color: #dec89e; font-size: 11px; }
+.valley-city-stats dd { font: 600 17px Georgia,serif; margin: 1px 0 0; }
+.valley-city-stats small { display: block; color: #d7c89f; font-size: 11px; }
+.valley-governor { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.valley-governor img, .valley-candidates img {
+  display: block; width: 32px; height: 32px; object-fit: cover; border-radius: 3px;
+}
+.valley-candidates { display: grid; gap: 4px; margin-top: 5px; }
+.valley-candidates button { justify-content: start; text-align: left; font-size: 12px; }
+.valley-candidates small { display: block; color: #e0c896; }
+.valley-city-panel > button { width: 100%; margin-top: 6px; }
+.valley button:disabled { opacity: .48; cursor: default; }
+.valley-confirm button:first-child { background: #555b39; }
+
+.valley[data-daylight=true] .valley-title {
+  border-color: #e2bd7c;
+  background: linear-gradient(90deg,#3b5040e8,#3b50405e 76%,transparent);
+}
+.valley[data-daylight=true] button[aria-pressed=true] {
+  background: #546a4d;
+  border-color: #d3b67f;
+}
+.valley-object[aria-label="Peça selecionada"] { max-height: min(68dvh,430px); overflow: auto; overscroll-behavior: contain; }
+
+.valley-road-panel { width:100%; max-height:min(66dvh,430px); overflow:auto; overscroll-behavior:contain; }
+.valley-road-panel > p { margin:6px 0; font-size:12px; }
+.valley-road-panel > button { margin-top:6px; }
+.valley-road-points { margin-block:6px; }
+.valley-road-points button { min-height:31px; min-width:30px; }
+.valley-architecture { width:100%; max-height:68dvh; overflow:auto; overscroll-behavior:contain; }
+.valley-architecture > button { margin-top:8px; }
+.valley-ascension { margin:8px 0; padding:6px; border:1px solid #b6a17666; }
+.valley-ascension label { display:flex; gap:7px; align-items:start; padding:5px 0; cursor:pointer; }
+.valley-ascension input { accent-color:#ba9d65; }
+.valley-ascension small { display:block; margin-top:2px; color:#d1be92; }
+
+.valley-showcase-link {
+  display:inline-flex; align-items:center; min-height:42px; padding:5px 9px;
+  border:1px solid #ad966288; border-radius:4px;
+  color:inherit; background:#23271eeb; text-decoration:none; font-size:12px;
+}
+.valley-showcase-link:hover { background:#383e2b; }
+.valley-showcase-link:focus-visible { outline:2px solid #ffdc91; outline-offset:2px; }
+
+.valley-study {
+  display: flex;
+  gap: 4px;
+}
+
+.valley-study [aria-current="page"] {
+  background: #5a6947;
+  border-color: #c3b079;
+}
+
+@media (max-width: 640px) {
+  .valley-top { flex-wrap: wrap; gap: 5px; }
+  .valley-view { flex-wrap: wrap; justify-content: end; }
+}
+
+.valley-treasury {
+  display: flex; align-items: stretch; flex-wrap: wrap; gap: 4px; pointer-events: auto;
+}
+.valley-treasury dl {
+  display: flex; gap: 12px; margin: 0; padding: 5px 10px; align-items: center;
+  background: #23271eee; border: 1px solid #ad966260; border-radius: 4px;
+}
+.valley-treasury dl > div { display: grid; gap: 1px; }
+.valley-treasury dt { font-size: 11px; color: #dcc99d; }
+.valley-treasury dd { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
+.valley-campaign, .valley-foundation { width: 100%; display: grid; gap: 8px; max-height: min(64vh, 520px); overflow: auto; }
+.valley-campaign-heading { display: flex; justify-content: space-between; align-items: center; }
+.valley-campaign h3 { font-size: 14px; color: #f6dfab; }
+.valley-foundation input, .valley-reserves input {
+  display: block; width: 100%; margin-top: 4px; padding: 7px; color: inherit;
+  background: #191e16; border: 1px solid #af9b63; border-radius: 4px; font: inherit;
+}
+.valley button:disabled { opacity: .56; cursor: default; }
+.valley-places { max-width: calc(100vw - 40px); flex-wrap: wrap; }
+
+@media (max-height: 520px) {
+  .valley-campaign, .valley-foundation { max-height: 56vh; }
+}
+
+.valley-catalog-tiles small { display: block; font-size: .75em; color: #d8c49a; }
+.valley-visit-cities { list-style: none; margin: 0; padding: 0; font-size: 12px; }
+.valley-visit-cities li { padding: 4px 0; border-bottom: 1px solid #b79f6040; }
+.valley-visit-cities small { display: block; color: #d7c89f; }
+.valley-visit-cities button { margin-top: 5px; }
+.valley-reserves summary { cursor: pointer; color: #f6dfab; }
+.valley-reserves label { flex: 1 1 70px; min-width: 0; font-size: 12px; }
+.valley-governor-skill { display: block; color: #d7c89f; }
+
+/* The reign's HUD and panels sit above the same isometric canvas. */
+.reign {
+  --ink: #171f19;
+  --panel: #202a21;
+  --paper: #f2dfbc;
+  --muted: #c8b995;
+  --gold: #c5a468;
+  --stroke: #8a73484f;
+  --bar: #19231ceF;
+  --hud-bottom: max(14px, env(safe-area-inset-bottom));
+  color: var(--paper);
+}
+.reign button { transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+.reign-header, .reign-footer {
+  position: absolute; z-index: 3; left: max(18px,env(safe-area-inset-left)); right: max(18px,env(safe-area-inset-right));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none;
+}
+.reign-header { top: max(14px,env(safe-area-inset-top)); }
+.reign-footer { bottom: var(--hud-bottom); }
+.reign-header > *, .reign-footer > * { pointer-events: auto; }
+.reign .reign-brand, .reign .reign-stock, .reign .reign-found, .reign .reign-footer select,
+.reign-dock, .reign-view, .reign .valley-zoom {
+  background: var(--bar); border: 1px solid var(--stroke); border-radius: 8px;
+  box-shadow: 0 6px 20px #10201855, inset 0 1px #eccea412;
+}
+.reign .reign-brand { gap: 11px; min-width: 0; text-align: left; justify-content: flex-start; padding: 7px 16px 7px 9px; }
+.reign-brand > span:last-child { min-width: 0; }
+.reign-brand strong, .reign-brand small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reign-brand strong { font: 600 clamp(17px,2.2vw,23px) Georgia,serif; line-height: 1.08; }
+.reign-brand small { color: #d0b480; margin-top: 4px; font-size: 11px; }
+.reign-crest { display: grid; flex: none; position: relative; place-items: center; width: 35px; height: 38px; color: #dcc390; }
+.reign .reign-crest svg { position: absolute; width: 18px; height: 18px; stroke-width: 1.75; }
+.reign .reign-crest svg:first-child { width: 100%; height: 100%; fill: #455640; stroke: #c5a468; stroke-width: 1.2; }
+.reign .reign-crest[data-crest=crown] svg:first-child { fill: #744d46; }
+.reign .reign-crest[data-crest=banner] svg:first-child { fill: #3d5566; }
+.reign .reign-stock { gap: 14px; padding: 7px 13px; }
+.reign-stock > span { display: flex; gap: 7px; align-items: center; text-align: left; }
+.reign-stock > span + span { border-left: 1px solid var(--stroke); padding-left: 12px; }
+.reign-stock svg { color: #e3bb70; }
+.reign-stock > span[data-resource=materials] svg { color: #b4c1b3; }
+.reign-stock > span[data-resource=food] svg { color: #c1c587; }
+.reign-stock strong, .reign-stock small { display: block; line-height: 1.15; }
+.reign-stock strong { font-size: 15px; font-variant-numeric: tabular-nums; }
+.reign-stock small { color: var(--muted); font-size: 10px; }
+.reign-view { display: flex; padding: 2px; }
+.reign .reign-view button, .reign .valley-zoom button, .reign .reign-dock button {
+  min-height: 38px; min-width: 38px; padding: 5px 10px; background: transparent; border: 1px solid transparent;
+}
+.reign .reign-view button:hover, .reign .valley-zoom button:hover, .reign .reign-dock button:hover { background: #cda66a20; }
+.reign .reign-dock { display: flex; padding: 3px; flex-shrink: 0; gap: 3px; }
+.reign .reign-dock button { min-width: 94px; font-size: 13px; }
+.reign .reign-dock button svg { color: #d4b47a; }
+.reign .reign-dock button[aria-current=page] { background: #4f5739; border-color: #b3945d85; }
+.reign .reign-footer select { color: var(--paper); padding: 8px 23px 8px 10px; max-width: 24%; min-height: 41px; font: inherit; font-size: 12px; }
+.reign .reign-found { min-height: 41px; font-size: 12px; }
+.reign .reign-found svg { color: #d9b16b; }
+.reign .valley-focus { top: 84px; left: max(18px,env(safe-area-inset-left)); bottom: auto; }
+.reign .valley-zoom { flex-direction: column; gap: 0; }
+.reign .valley-zoom button + button { border-top: 1px solid var(--stroke); border-radius: 0 0 7px 7px; }
+.reign .valley-panel {
+  bottom: calc(var(--hud-bottom) + 56px); right: max(18px,env(safe-area-inset-right));
+  width: min(370px,35vw); gap: 7px;
+}
+.reign .valley-object, .reign .valley-catalog, .reign .valley-panel > p:not(:empty) {
+  width: 100%; background: linear-gradient(145deg,#293429, #1b251efC 69%); border: 1px solid #a785526f;
+  border-radius: 9px; padding: 13px; box-shadow: 0 12px 30px #111b1680, inset 0 1px #efd5a215;
+  animation: reign-enter .20s ease-out both;
+}
+.reign .valley-object, .reign .valley-catalog { max-height: min(560px,calc(100dvh - 150px)); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; color-scheme: dark; }
+.reign .valley-panel > [role=status]:not(:empty) { width: max-content; max-width: 100%; padding: 8px 11px; color: var(--paper); }
+.reign .valley-confirm { background: var(--bar); border: 1px solid var(--stroke); padding: 4px; border-radius: 7px; }
+.reign .reign-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.reign .reign-panel-header h2, .reign .valley-catalog h2 { margin: 0; font: 600 24px Georgia,serif; letter-spacing: -.02em; }
+.reign .reign-panel-header button, .reign .valley-catalog header button { min-height: 34px; min-width: 34px; padding: 4px; background: transparent; }
+.reign .reign-panel-header button:hover { background: #d1ac6d20; }
+.reign .valley-campaign h3 { margin-top: 4px; font: 600 17px Georgia,serif; color: #f1d3a0; }
+.reign .reign-panel-tabs { display: flex; gap: 4px; margin-bottom: 5px; border-bottom: 1px solid var(--stroke); padding-bottom: 7px; }
+.reign .reign-panel-tabs button { font-size: 11px; padding: 5px 6px; min-height: 36px; flex: 1; }
+.reign .reign-panel-tabs svg { width: 13px; height: 13px; color: #d3b277; }
+.reign .reign-event { display: flex; align-items: flex-start; gap: 9px; padding: 7px 0; }
+.reign-event img { width: 36px; height: 42px; object-fit: cover; border: 1px solid var(--stroke); border-radius: 4px; }
+.reign .reign-ledger { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: 0; gap: 6px; }
+.reign-ledger div { padding: 8px 6px; background: #111d1680; border: 1px solid var(--stroke); border-radius: 5px; }
+.reign-ledger dt, .reign-ledger small { font-size: 10px; color: var(--muted); }
+.reign-ledger .reign-capacity { display: block; padding-top: 4px; }
+.reign-ledger dd { margin: 3px 0; font: 600 20px Georgia,serif; }
+.reign .reign-governor { display: flex; gap: 13px; padding: 10px; margin: 9px 0 6px; background: #121d16a8; border: 1px solid var(--stroke); border-radius: 7px; }
+.reign-governor img, .reign-portrait-empty { flex: none; width: 66px; height: 85px; object-fit: cover; border: 1px solid #ab8c5c70; border-radius: 4px; }
+.reign-portrait-empty { display: grid; place-items: center; color: #b89a6c; background: #43513c70; }
+.reign .reign-governor h3 { font: 600 18px Georgia,serif; color: #f4d9a1; }
+.reign .reign-governor p { color: var(--muted); font-size: 12px; margin-top: 4px; }
+.reign .reign-governor button { margin-top: 6px; min-height: 33px; font-size: 12px; }
+.reign-city-ledger summary { font-size: 12px; cursor: pointer; color: var(--muted); }
+.reign-city-ledger summary svg { width: 14px; height: 14px; margin: 0 5px; vertical-align: middle; color: var(--gold); }
+.reign-city-ledger > p { margin-top: 6px; }
+.reign-governor-result { border-left: 2px solid #bfa66a; padding: 4px 7px; }
+.reign .valley-city-panel .valley-actions { margin-top: 7px; }
+.reign .valley-catalog > .valley-actions { margin-top: 9px; }
+.reign .valley-catalog > .valley-actions button { min-height: 34px; font-size: 11px; padding: 4px 7px; }
+.reign .valley-catalog-tiles { gap: 6px; }
+.reign .valley-catalog-tiles button { grid-template-rows: 70px auto; border-color: #b99d606b; background: radial-gradient(ellipse at 50% 24%,#5a653f,#273626 68%); }
+.reign .valley-catalog-tiles button:hover { border-color: #d5b571; background: radial-gradient(ellipse at 50% 24%,#756d43,#344231 68%); }
+.reign .valley-catalog-tiles img { height: 70px; filter: drop-shadow(0 5px 5px #0f170f80); }
+.reign .valley-catalog-tiles small { margin-top: 3px; font-size: 10px; line-height: 1.3; }
+.reign .valley-road-panel button small { color: var(--muted); }
+.reign .valley-candidates small { line-height: 1.4; }
+.reign-territory-actions svg { color: var(--gold); }
+.reign-identity { display: grid; gap: 9px; }
+.reign-identity-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.reign-identity label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); }
+.reign-identity input { min-width: 0; width: 100%; padding: 8px; color: var(--paper); background: #142019;
+  border: 1px solid #ac8e5a80; border-radius: 4px; font: inherit; }
+.reign-identity details summary { cursor: pointer; margin-bottom: 5px; font-size: 12px; }
+.reign-identity details label { margin-top: 6px; }
+.reign-crests { display: flex; gap: 5px; }
+.reign .reign-crests button { padding: 4px 7px; }
+.reign .reign-primary { background: #5f5c38; border-color: #b3945d; }
+.reign .valley-city-label { background: #1d2a20ec; border: 1px solid #ba9a647a; border-radius: 4px; min-height: 24px; }
+.reign-river-lights { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.reign-river-lights i { position: absolute; top: 0; left: 0; width: 20px; height: 2px; }
+.reign-river-lights i::before { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg,transparent,#f0e9b7,transparent);
+  animation: reign-ripple 4.4s ease-in-out infinite; border-radius: 50%; }
+.reign-river-lights i:nth-child(2n)::before { animation-delay: -2s; }
+.reign-river-lights i:nth-child(3n)::before { animation-delay: -3.2s; }
+@keyframes reign-enter { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes reign-ripple { 0%,100% { opacity: .08; transform: translateX(-8px) scaleX(.7); } 52% { opacity: .36; transform: translateX(6px) scaleX(1.2); } }
+@media (max-width: 1000px) {
+  .reign .valley-panel { width: min(355px,43vw); }
+  .reign .reign-dock button { min-width: 77px; font-size: 12px; padding-inline: 7px; }
+  .reign .reign-brand { max-width: 37%; }
+  .reign .valley-catalog-tiles button { grid-template-rows: 52px auto; }
+  .reign .valley-catalog-tiles img { height: 52px; }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .reign { --hud-bottom: max(7px,env(safe-area-inset-bottom)); }
+  .reign-header,.reign-footer { left: max(9px,env(safe-area-inset-left)); right: max(9px,env(safe-area-inset-right)); }
+  .reign-header { top: max(7px,env(safe-area-inset-top)); }
+  .reign .reign-brand { padding: 4px 10px 4px 6px; }
+  .reign-brand .reign-crest { width: 29px; height: 32px; }
+  .reign .reign-stock { padding: 5px 9px; }
+  .reign .valley-focus { top: 59px; left: max(9px,env(safe-area-inset-left)); }
+  .reign .valley-panel { right: max(9px,env(safe-area-inset-right)); bottom: calc(var(--hud-bottom) + 47px); }
+  .reign .valley-object,.reign .valley-catalog { max-height: calc(100dvh - 114px); padding: 9px; }
+  .reign .valley-panel:has(.valley-confirm) .valley-object { max-height: calc(100dvh - 190px); }
+  .reign .reign-panel-header h2,.reign .valley-catalog h2 { font-size: 21px; }
+}
+@media (orientation: portrait) {
+  .reign-header,.reign-footer { left: 8px; right: 8px; gap: 5px; flex-wrap: wrap; }
+  .reign .reign-brand { max-width: 52%; padding-right: 7px; }
+  .reign .reign-stock { order: 3; width: 100%; justify-content: space-evenly; }
+  .reign .reign-footer select,.reign .reign-found { max-width: 46%; min-height: 36px; }
+  .reign .reign-dock { order: 3; width: 100%; justify-content: space-between; }
+  .reign .reign-dock button { min-width: 0; }
+  .reign .valley-focus { top: 115px; left: 8px; }
+  .reign .valley-panel { right: 8px; width: min(350px,calc(100vw - 54px)); bottom: calc(var(--hud-bottom) + 92px); }
+  .reign .valley-object,.reign .valley-catalog { max-height: calc(100dvh - 225px); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .reign *,.reign-river-lights i::before { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
+
+/* Court and Council have room of their own above the valley. */
+.reign .valley-hall-layer {
+  left:0; right:0; width:auto; justify-items:center; z-index:4;
+}
+.reign .reign-hall {
+  --hall-ink:#182129; --hall-line:#9d805354; --hall-gold:#efd29a;
+  background:linear-gradient(140deg,#293039,#1c252b 55%,#20251f);
+  border:1px solid #b697628e; border-radius:12px; color:#f1dfbd;
+  width:min(1000px,calc(100vw - 48px)); max-height:min(640px,calc(100dvh - 145px));
+  display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:0 20px 85px #111914a6,inset 0 1px #efcc9820;
+  animation:reign-enter .24s ease-out both;
+}
+.reign-hall-heading {
+  flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 21px;
+  border-bottom:1px solid var(--hall-line);
+  background:linear-gradient(90deg,#88653724,transparent 70%);
+}
+.reign-hall-heading > div { display:flex; align-items:center; gap:12px; }
+.reign-hall-heading svg { color:var(--hall-gold); }
+.reign .reign-hall-heading h2 { font:600 clamp(24px,3vw,35px) Georgia,serif; letter-spacing:-.03em; }
+.reign .reign-hall-heading button { background:#171e235e; min-height:35px; min-width:38px; }
+.reign-court-layout, .reign-council-layout { display:grid; grid-template-columns:minmax(160px,27%) minmax(0,1fr); min-height:0; }
+.reign-roster, .reign-hero-profile, .reign-council-content, .reign .reign-council-layout > nav {
+  overflow:auto; scrollbar-width:thin; overscroll-behavior:contain; min-height:0;
+}
+.reign-roster {
+  display:grid; align-content:start; gap:6px; padding:11px;
+  background:#111b2080; border-right:1px solid var(--hall-line);
+}
+.reign .reign-roster button {
+  justify-content:flex-start; align-items:center; text-align:left; background:#253137; min-height:58px; padding:5px; gap:8px;
+}
+.reign .reign-roster button[aria-pressed=true] {background:#594734;border-color:#d2b17b;}
+.reign-roster img { width:36px; height:46px; object-fit:cover; border-radius:2px; }
+.reign-roster strong, .reign-roster small { display:block; }
+.reign-roster strong { font:600 15px Georgia,serif; }
+.reign-roster small { color:#dbbe8c; font-size:11px; margin-top:3px; }
+.reign-hero-profile, .reign-council-content { padding:16px 20px; display:grid; align-content:start; gap:12px; }
+.reign-hero-intro {display:grid;grid-template-columns:minmax(130px,26%) 1fr;gap:20px;align-items:center;}
+.reign-hero-intro img {
+  width:100%; aspect-ratio:4/5; object-fit:cover; border:1px solid #d0ab7177;
+  border-radius:6px; box-shadow:0 8px 18px #0b10178c;
+}
+.reign-hero-intro h3 {font:600 clamp(22px,3vw,39px) Georgia,serif;line-height:1.05;margin:4px 0 9px;}
+.reign-hero-intro p {margin:6px 0;color:#e0d1b4;font-size:14px;line-height:1.43;}
+.reign-hero-intro small,.reign-hero-intro strong {color:var(--hall-gold);font-size:13px;}
+.reign-hero-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.reign-hero-stats span {
+  display:grid;gap:4px;grid-template-columns:20px 1fr;align-items:center;border:1px solid #a5834d54;
+  background:#111b206b;border-radius:6px;padding:10px;
+}
+.reign-hero-stats svg {width:16px;height:16px;color:#d3af77;}
+.reign-hero-stats strong {font:600 17px Georgia,serif;}
+.reign-hero-stats small {grid-column:2;color:#d0b88e;font-size:12px;}
+.reign-hero-assignment {display:flex;flex-wrap:wrap;gap:7px;align-items:end;}
+.reign-hero-assignment label {display:grid;gap:4px;font-size:12px;}
+.reign-hero-assignment select {
+  color:#f3ddbb;background:#182329;border:1px solid #ae8e5b78;border-radius:4px;min-height:42px;padding:6px;font:inherit;min-width:145px;
+}
+.reign-hero-history { border-top:1px solid var(--hall-line);padding-top:8px; }
+.reign-hero-history h4 {margin:0 0 5px;color:var(--hall-gold);font:600 16px Georgia,serif;}
+.reign-hero-history p {padding:3px 0;}
+.reign .reign-council { width:min(870px,calc(100vw - 48px)); }
+.reign .reign-council-layout > nav {
+  min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:5px; margin:0;
+  border:0; border-right:1px solid var(--hall-line); background:#111b2080;padding:10px;
+}
+.reign .reign-council-layout > nav button {flex:none;justify-content:flex-start;font-size:13px;min-height:40px;padding:5px 8px;}
+.reign .reign-council-layout > nav svg { width:16px;height:16px;}
+.reign-council-content h3 {font:600 20px Georgia,serif;color:var(--hall-gold);margin:0;}
+.reign-council-summary {background:#10202675;border:1px solid var(--hall-line);padding:12px;border-radius:6px;}
+.reign-council-summary p {margin-top:5px;}
+.reign-chronicle-list {list-style:none;margin:0;padding:0;border-left:1px solid #d3ad6666;}
+.reign-chronicle-list li {display:grid;grid-template-columns:56px 1fr;gap:8px;padding:7px 0 7px 12px;}
+.reign-chronicle-list small {color:#d4b47e;font-size:12px;}
+.reign-chronicle-list strong {font:600 15px Georgia,serif;}
+.reign .valley-city-layer { width:min(485px,47vw); }
+.reign .reign-city-links { display:flex; flex-wrap:wrap;gap:6px;margin:7px 0 10px;}
+.reign .reign-city-links button { font-size:12px; min-height:36px; }
+.reign-city-links + .reign-city-chronicle {display:grid;gap:8px;}
+.reign .valley-city-layer .reign-governor img,
+.reign .valley-city-layer .reign-portrait-empty {height:111px;width:82px;}
+.reign .reign-dispatch {
+  display:flex; align-items:flex-start; gap:12px; text-align:left; padding:12px;
+  background:linear-gradient(120deg,#54453070,#172124);
+  border:1px solid var(--hall-line); border-radius:7px;
+}
+.reign-dispatch > span,.reign-dispatch > div {flex:1; min-width:0;}
+.reign-dispatch strong,.reign-dispatch small {display:block;}
+.reign-dispatch strong,.reign-network-grid > li > strong {font:600 17px Georgia,serif; color:#f4d6a1;}
+.reign .reign-dispatch small {font-size:12px; line-height:1.45; color:#e1d2b6;}
+.reign-dispatch img {width:48px;height:58px;object-fit:cover;object-position:50% 30%;border:1px solid var(--hall-line);border-radius:4px;}
+.reign-dispatches {display:grid;gap:9px;}
+.reign-network-grid,.reign-flow-list {list-style:none;margin:0;padding:0;display:grid;gap:8px;}
+.reign-network-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));}
+.reign-network-grid li {display:grid;align-content:start;gap:6px;padding:10px;background:#111b207a;border:1px solid var(--hall-line);border-radius:6px;}
+.reign-network-grid small {font-size:12px;line-height:1.4;color:#ddcbaa;}
+.reign-network-grid small.reign-network-role {color:#f2d097;}
+.reign-network-grid button {justify-self:start;}
+.reign-flow-list li {display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#30423a;padding:8px;border-radius:5px;}
+.reign-flow-list svg,.reign-city-network svg {width:15px;height:15px;color:#dfbf83;vertical-align:middle;}
+.reign-flow-list small {margin-left:auto;color:#e9d5af;font-size:12px;}
+.reign .reign-adventure {width:min(800px,calc(100vw - 30px));}
+.reign-adventure-content {overflow:auto;display:grid;align-content:start;gap:13px;padding:14px 20px;}
+.reign-adventure-story {display:flex;align-items:center;gap:13px;}
+.reign-adventure-story img {width:75px;height:92px;object-fit:cover;border-radius:5px;border:1px solid var(--hall-line);}
+.reign-adventure-content h3 {font:600 20px Georgia,serif;color:#f2d49d;}
+.reign-adventure-story p,.reign-mission-result p {margin:6px 0;}
+.reign-adventure-form,.reign-adventure-crews {display:flex;align-items:end;flex-wrap:wrap;gap:8px;}
+.reign-adventure-content label {display:grid;gap:4px;color:#ddc59b;font-size:13px;}
+.reign-adventure-content select {background:#172329;color:#f2dfbc;padding:8px;border:1px solid var(--hall-line);border-radius:4px;min-height:39px;}
+.reign-adventure-crews article,.reign-mission-result {border:1px solid var(--hall-line);background:#121c267f;border-radius:6px;padding:10px;}
+.reign-adventure-crews article {flex:1;min-width:220px;}
+.reign-adventure-crews p {margin:4px 0;}
+.reign-adventure-content .reign-chronicle-list li {grid-template-columns:56px 1fr auto;align-items:center;}
+.reign-adventure-content .reign-chronicle-list button {min-height:30px;font-size:11px;}
+.reign .reign-visit-head .reign-brand {display:flex;align-items:center;}
+.reign-visit-bottom details {background:#202b22;color:#f2dfbc;padding:10px;border:1px solid #b3945d85;border-radius:6px;}
+.reign-visit-bottom details ul {padding-left:16px;margin-bottom:0;}
+.reign .reign-ruin-marker {top:0;left:0;z-index:1;color:#fff1c7;background:#49391dee;}
+@media(max-width:860px) { .reign .reign-dock button {min-width:0;padding-inline:6px;} }
+.reign .reign-city-network {margin:6px 0 10px;padding:8px;border-left:2px solid #bc9e65;background:#15231b;}
+.reign-city-network p svg {margin-right:6px;}
+.reign .reign-city-network button {min-height:33px;margin-top:4px;font-size:12px;}
+.reign .reign-hero-intro img {object-position:50% 27%;}
+@media (max-height:500px) and (orientation:landscape) {
+  .reign .reign-hall {max-height:calc(100dvh - 108px);width:calc(100vw - 38px);}
+  .reign-hall-heading {padding:6px 10px;}
+  .reign-hero-profile,.reign-council-content {padding:9px 11px;gap:8px;}
+  .reign-hero-intro {grid-template-columns:108px 1fr;gap:11px;}
+  .reign-hero-intro p {font-size:13px;}
+  .reign-hero-intro img {max-height:120px;}
+  .reign-roster {padding:6px;}
+  .reign .reign-roster button {min-height:46px;}
+  .reign-roster img {width:27px;height:34px;}
+}
+@media (orientation:portrait) {
+  .reign .reign-hall {width:calc(100vw - 16px);max-height:calc(100dvh - 210px); }
+  .reign .valley-hall-layer {bottom:calc(var(--hud-bottom) + 92px); }
+  .reign-court-layout,.reign-council-layout {grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+  .reign-roster,.reign .reign-council-layout > nav {display:flex;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;}
+  .reign .reign-roster button {flex:none;min-height:44px;}
+  .reign-roster img {width:24px;height:30px;}
+  .reign-hero-profile,.reign-council-content {padding:9px;}
+  .reign-hero-intro {grid-template-columns:83px 1fr;gap:8px;}
+  .reign .valley-city-layer {width:calc(100vw - 54px);}
+}
+
+.reign-diplomacy-account {display:flex;justify-content:space-between;gap:10px;align-items:center;}
+.reign-diplomacy-grid {display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:15px;}
+.reign-diplomacy-grid > div {display:grid;align-content:start;gap:12px;}
+.reign-diplomacy-grid article,.reign-diplomacy-profiles > li {border:1px solid var(--hall-line);border-radius:6px;background:#121c267f;padding:10px;}
+.reign-diplomacy-grid article h3 {display:flex;gap:6px;align-items:center;}
+.reign-diplomacy-grid article p {margin:6px 0;}
+.reign-diplomacy-grid article label {margin-top:8px;}
+.reign-diplomacy input {width:100%;min-width:0;min-height:39px;color:#f2dfbc;background:#172329;border:1px solid var(--hall-line);border-radius:4px;padding:7px 9px;}
+.reign-diplomacy-profiles {list-style:none;display:grid;gap:7px;padding:0;margin:0;}
+.reign-diplomacy-profiles > li {display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;}
+.reign-diplomacy-profiles span,.reign-diplomacy-profiles li li {display:block;color:#dec9a1;font-size:12px;}
+.reign-diplomacy-profiles li ul {margin:5px 0 0;padding:0;}
+@media(max-width:640px) { .reign-diplomacy-grid {grid-template-columns:1fr;} }
+@media(max-width:560px) { .reign .reign-dock {overflow-x:auto;justify-content:flex-start;} .reign .reign-dock button {flex-shrink:0;} }
+
+/* HUD de comando e construção do Vale */
+.reign {
+  --command-bg: #19241f;
+  --command-edge: #80704c;
+  --command-highlight: #e4c88c;
+  --command-muted: #dbceb3;
+}
+
+.reign .reign-brand, .reign .reign-stock, .reign .reign-view {
+  background: linear-gradient(180deg,#2c372b,var(--command-bg));
+  border-color: #ac925b80;
+}
+.reign-brand small, .reign-stock small {
+  color: var(--command-muted);
+  font-size: 11px;
+}
+.reign-stock strong { font-size: 16px; }
+
+.reign .reign-command-footer {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,auto) minmax(0,1fr);
+  align-items: end;
+  gap: clamp(5px,1.15vw,14px);
+}
+.reign .reign-command-footer select {
+  max-width: min(100%,154px);
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  background: var(--command-bg);
+  border-color: var(--command-edge);
+}
+.reign .reign-command-footer .reign-found {
+  justify-self: end;
+  min-height: 44px;
+  min-width: 44px;
+  white-space: nowrap;
+  border-color: var(--command-edge);
+  background: var(--command-bg);
+}
+.reign .reign-dock {
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0,1fr);
+  gap: 2px;
+  padding: 3px;
+  background: linear-gradient(180deg,#313b2b 0%,#1b251f 70%);
+  border-color: var(--command-edge);
+  border-radius: 9px;
+  box-shadow: 0 5px 16px #111b1580,inset 0 1px #c2a76d44;
+}
+.reign .reign-dock button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: clamp(58px,7vw,90px);
+  min-height: 45px;
+  gap: 2px;
+  padding: 3px 5px;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.reign .reign-dock button svg {
+  width: 18px; height: 18px; flex-basis: 18px;
+  color: var(--command-highlight);
+}
+.reign .reign-dock button[aria-current=page] {
+  color: #fff2cc;
+  background: linear-gradient(#625c3c,#403e2c);
+  border-color: #bf9d61bd;
+  box-shadow: inset 0 -2px #e3ba71;
+}
+
+.reign .valley-panel:has(.reign-build-catalog) {
+  left: max(12px,env(safe-area-inset-left));
+  right: max(12px,env(safe-area-inset-right));
+  width: auto;
+  justify-items: center;
+}
+.reign .reign-build-catalog {
+  width: min(850px,100%);
+  max-height: min(310px,calc(100dvh - 136px));
+  padding: 10px 12px 8px;
+  background: linear-gradient(178deg,#303b2f,#19241f 63%);
+  border-color: #a28c60;
+}
+.reign .reign-build-catalog > header h2 { font-size: clamp(21px,3vw,27px); }
+.reign .reign-build-catalog > header button { min-width: 40px; min-height: 38px; }
+.reign .reign-build-catalog > .reign-build-categories {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 5px;
+  padding: 0 2px 3px;
+  margin-top: 4px;
+  scrollbar-width: thin;
+}
+.reign .reign-build-categories button {
+  flex-shrink: 0;
+  min-height: 36px;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.reign .reign-build-catalog .valley-catalog-group { margin-top: 3px; padding-top: 5px; }
+.reign .reign-build-catalog .valley-catalog-tiles {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(128px,18vw,150px);
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ae9667 #19241f;
+  scroll-padding-inline: 3px;
+  padding: 3px 3px 6px;
+}
+.reign .reign-build-catalog .valley-catalog-tiles button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  justify-items: stretch;
+  gap: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #8c7b527d;
+  border-radius: 6px;
+  background: #253128;
+  text-align: left;
+}
+.reign .reign-build-catalog .valley-catalog-tiles button:hover { border-color: #deba72; }
+.reign .reign-build-catalog .valley-catalog-tiles button:focus-visible { outline-offset: -3px; }
+.reign .reign-build-art {
+  display: grid;
+  align-items: end;
+  min-height: 64px;
+  padding: 4px 6px;
+  background: radial-gradient(ellipse at 50% 44%,#666f49,#3d4b34 65%,#303d30);
+  border-bottom: 1px solid #ad966240;
+}
+.reign .reign-build-art img { height: 67px; }
+.reign-build-card {
+  display: grid; align-content: start; gap: 3px;
+  padding: 5px 7px 7px;
+  color: #f5e5c6;
+}
+.reign-build-card strong { font: 600 15px/1.12 Georgia,serif; }
+.reign-build-purpose {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 2.4em;
+  color: #e1d4b9;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.reign-build-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  font-size: 11px;
+  color: #dfc48a;
+  line-height: 1.2;
+}
+.reign-build-meta span + span { padding-inline-start: 5px; border-inline-start: 1px solid #ad966260; }
+.reign-build-requirement { color: #e8bd8c; }
+
+.reign .reign-placement {
+  display: grid;
+  width: min(100%,350px);
+  gap: 8px;
+  padding: 9px 10px;
+  background: var(--command-bg);
+  border-color: var(--command-edge);
+}
+.reign-placement-copy { display: grid; gap: 3px; text-align: left; }
+.reign-placement-copy strong { font: 600 18px/1.1 Georgia,serif; }
+.reign-placement-copy small { color: var(--command-muted); font-size: 12px; }
+.reign-placement-copy small[data-invalid=true] { color: #ffd0ad; }
+.reign-placement-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 5px; }
+.reign .reign-placement-actions button {
+  touch-action: manipulation;
+  min-height: 40px;
+  padding: 4px 8px;
+  font-size: 12px;
+  background: #253128;
+}
+.reign .reign-placement-actions .reign-primary { background: #62533a; }
+
+@media (max-height: 510px) and (orientation: landscape) {
+  .reign .valley-panel { bottom: calc(var(--hud-bottom) + 55px); }
+  .reign .reign-hall, .reign .valley-object { max-height: calc(100dvh - 123px); }
+  .reign .valley-panel:has(> .reign-hall, > .reign-build-catalog) {
+    top: calc(max(7px,env(safe-area-inset-top)) + 54px);
+    grid-template-rows: minmax(0,1fr) auto;
+    row-gap: 0;
+  }
+  .reign .valley-panel:has(> .reign-hall, > .reign-build-catalog):has(> p:not(:empty)) { row-gap: 7px; }
+  .reign .valley-panel > .reign-hall,
+  .reign .valley-panel > .reign-build-catalog {
+    align-self: end;
+    min-height: 0;
+    max-height: 100%;
+  }
+  .reign .reign-build-catalog {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center;
+    column-gap: 7px;
+  }
+  .reign .reign-build-catalog > header { display: contents; }
+  .reign .reign-build-catalog > header h2 { grid-area: 1 / 1; }
+  .reign .reign-build-catalog > header button { grid-area: 1 / 3; }
+  .reign .reign-build-catalog > .reign-build-categories { grid-area: 1 / 2; margin-top: 0; }
+  .reign .reign-build-catalog > .valley-catalog-group,
+  .reign .reign-build-catalog > .reign-territory-actions { grid-column: 1 / -1; min-width: 0; }
+  .reign .reign-build-art img { height: 57px; }
+}
+@media (max-width: 800px) and (orientation: landscape) {
+  .reign .reign-command-footer {
+    grid-template-columns: minmax(82px,1fr) minmax(0,auto) minmax(44px,.45fr);
+  }
+  .reign .reign-command-footer .reign-found > span { display: none; }
+  .reign .reign-dock button { min-width: clamp(48px,8vw,64px); padding-inline: 2px; }
+}
+@media (max-width: 590px) and (orientation: landscape) {
+  .reign .reign-command-footer { grid-template-columns: minmax(72px,1fr) minmax(0,auto) 44px; }
+  .reign .reign-dock button { font-size: 10px; min-width: 43px; }
+  .reign .reign-command-footer select { font-size: 11px; }
+}
+@media (orientation: portrait) {
+  .reign .reign-command-footer { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .reign .reign-command-footer .reign-dock { grid-column: 1 / -1; grid-row: 2; }
+  .reign .reign-dock button { min-width: 0; font-size: 9px; padding-inline: 1px; }
+  .reign .reign-build-catalog { max-height: calc(100dvh - 230px); }
+}
+
+
+.valley .campaign-map3d { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+.valley canvas[data-map3d] { position:relative; background:transparent; }

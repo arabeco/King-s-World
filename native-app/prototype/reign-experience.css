@@ -1,0 +1,231 @@
+.reign[data-artisan-campaign] .reign-header {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:start;
+  gap:8px;
+}
+.reign[data-artisan-campaign] .reign-header .reign-brand {
+  max-width:none;
+  justify-self:start;
+  min-height:46px;
+  padding:5px 10px 5px 6px;
+  gap:6px;
+  background:linear-gradient(115deg,#173b2df7,#244739db);
+}
+.reign[data-artisan-campaign] .reign-brand strong {
+  overflow:visible;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  font-size:clamp(15px,2.35vw,23px);
+  line-height:1.08;
+}
+.reign[data-artisan-campaign] .reign-brand small {margin-top:2px}
+.reign[data-artisan-campaign] .reign-header .reign-stock {
+  min-height:44px;
+  justify-self:center;
+  gap:7px;
+  padding:3px 9px;
+  background:#152f26ed;
+  font-variant-numeric:tabular-nums;
+  border-radius:5px 5px 12px 12px;
+}
+.reign[data-artisan-campaign] .reign-stock > span {gap:4px}
+.reign[data-artisan-campaign] .reign-stock > span + span {padding-left:7px}
+.reign[data-artisan-campaign] .reign-stock .reign-resource-mark {width:21px;height:21px}
+.reign[data-artisan-campaign] .reign-stock small {font-size:10px}
+.reign[data-artisan-campaign] .reign-header .reign-view {justify-self:end;gap:1px}
+.reign[data-artisan-campaign] .reign-header .reign-view .icon-control {width:36px;min-width:36px;min-height:40px;padding:5px}
+.reign[data-artisan-campaign] .reign-visit-head {grid-template-columns:minmax(0,1fr) auto}
+.reign[data-artisan-campaign] .valley-opening {
+  background:linear-gradient(0deg,#132a24f5,#132a24a6 59%,#132a246b),url('./art/interface/ascension-valley.webp') center/cover;
+  text-shadow:0 2px 9px #0b2117;
+}
+
+.reign[data-artisan-campaign] .valley-panel:has(> .reign-placement, > .valley-city-panel) {
+  grid-template-columns:minmax(0,1fr);
+}
+.reign[data-artisan-campaign] .valley-panel:has(> .reign-placement):not(:has(> .reign-editor-tools)) {
+  width:min(350px,calc(100% - 28px));
+}
+.reign[data-artisan-campaign] .valley-panel:has(> .reign-placement .reign-placement-catalog):not(:has(> .reign-editor-tools)) {
+  width:min(430px,calc(100% - 28px));
+}
+.reign[data-artisan-campaign] .valley-panel > .reign-placement {
+  display:flex;
+  align-items:center;
+  justify-self:end;
+  width:fit-content;
+  max-width:100%;
+  gap:9px;
+  padding:4px 5px 4px 10px;
+  background:linear-gradient(115deg,#1a382deF,#132c25f5);
+  border:1px solid #c4a36d;
+  border-radius:9px;
+  box-shadow:0 4px 16px #10251c9d;
+}
+.reign[data-artisan-campaign] .reign-placement-copy {min-width:0}
+.reign[data-artisan-campaign] .reign-urban-investments {
+  display:grid;gap:7px;margin-top:10px;padding:10px 0 0;border-top:1px solid #b59969;
+}
+.reign[data-artisan-campaign] .reign-urban-investments h3 {
+  display:flex;align-items:center;gap:7px;margin:0;font:600 19px Georgia,serif;
+}
+.reign[data-artisan-campaign] .reign-urban-investments :is(h3,button) svg {width:16px;height:16px}
+.reign[data-artisan-campaign] .reign-urban-investments p {margin:0;color:#415548}
+.reign[data-artisan-campaign] .reign-urban-investments button {min-height:44px}
+.reign[data-artisan-campaign] .reign-neighborhood-landmarks {display:flex;align-items:center;gap:8px}
+.reign[data-artisan-campaign] .reign-neighborhood-landmarks button {min-width:44px;padding:5px}
+.reign[data-artisan-campaign] .reign-neighborhood-landmarks span {flex:1;font-weight:600;text-align:center}
+.reign[data-artisan-campaign] .reign-court-character {
+  margin:0;padding:1px 0 1px 9px;border-inline-start:2px solid #9e7e4f;font:16px/1.4 Georgia,serif;
+}
+.reign[data-artisan-campaign] .reign-court-public-works {display:grid;gap:5px;margin-block:3px}
+.reign[data-artisan-campaign] .reign-court-public-works h4 {margin:0;font:600 17px Georgia,serif}
+.reign .reign-trade-impact {
+  display:grid;gap:3px;margin-block:5px;padding:6px 9px;border-left:2px solid #8b7951;
+  background:#f8eed4;color:#304a3f;font-size:13px;
+}
+.reign .reign-trade-impact small {color:#704c2d}
+.reign[data-artisan-campaign] .reign-placement-copy strong {font-size:15px;color:#fff0ce}
+.reign[data-artisan-campaign] .reign-placement-copy small {line-height:1.2;font-size:11px;color:#e6d4a9}
+.reign[data-artisan-campaign] .reign-placement-copy .reign-placement-effect {color:#e5edba;font-weight:700}
+.reign[data-artisan-campaign] .reign-placement-copy small[data-invalid=true] {color:#ffd2b7}
+.reign[data-artisan-campaign] .reign-placement-actions {flex:none;flex-wrap:nowrap;gap:3px}
+.reign[data-artisan-campaign] .reign-placement-actions button {min-width:44px;min-height:44px;color:#ffe8ba;background:#284a3b;border:1px solid #8a815e;padding:4px 6px}
+.reign[data-artisan-campaign] .reign-placement-actions button:enabled:hover {color:#fff2d2;background:#3b5c48}
+.reign[data-artisan-campaign] .reign-placement-actions .reign-primary {min-width:0;white-space:nowrap}
+.reign[data-artisan-campaign] .reign-placement-actions .reign-primary:enabled {background:#e0b979;color:#253620;border-color:#f1d39b}
+.reign[data-artisan-campaign] .reign-placement-actions button:focus-visible {background:#f0d49c;color:#20352b;outline:2px solid #fff2d2}
+.reign[data-artisan-campaign] .reign-placement-actions svg {width:17px;height:17px;margin:0}
+.reign[data-artisan-campaign] .reign-placement-actions button:active {filter:brightness(1.18)}
+.reign[data-artisan-campaign] .valley-city-panel {
+  min-width:0;
+  background:#f8efd9;
+  border-color:#be9f69;
+  scrollbar-width:thin;
+}
+.reign[data-artisan-campaign] .reign-city-banner {
+  padding:8px;
+  border-radius:5px;
+  background:linear-gradient(90deg,#17382ff5,#17382f9e),url('./art/interface/capital.webp') center 42%/cover;
+  color:#ffedc7;
+}
+.reign[data-artisan-campaign] .reign-city-banner :is(h2,small) {color:inherit}
+.reign[data-artisan-campaign] .reign-city-banner h2 {margin:0}
+.reign[data-artisan-campaign] .reign-city-banner button {color:#ffedc7;background:#1d3a30}
+.reign[data-artisan-campaign] .reign-city-introduction {grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.reign[data-artisan-campaign] .reign-city-steward {grid-template-columns:34px minmax(0,1fr)}
+.reign[data-artisan-campaign] .reign-city-steward :is(img,.reign-portrait-empty) {width:34px;height:42px}
+.reign[data-artisan-campaign] .reign-city-steward small {font-size:11px;line-height:1.18}
+.reign[data-artisan-campaign] .reign-city-steward button {padding:4px;font-size:12px}
+.reign[data-artisan-campaign] .reign-city-introduction .reign-city-overview {grid-template-columns:repeat(2,minmax(0,1fr))}
+.reign[data-artisan-campaign] .reign-city-introduction button {min-height:44px}
+.reign-city-production {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.reign-city-production > div {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:3px 2px;background:#eee3c9;border:1px solid #b197703e;border-radius:5px;
+}
+.reign-city-production .reign-resource-mark {width:19px;height:19px;object-fit:contain}
+.reign-city-production span {display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 4px}
+.reign-city-production small {font-size:10px;color:#615238;line-height:1.1}
+.reign-city-production strong {font:700 17px/1.1 Georgia,serif;color:#2b372b}
+.reign-build-catalog .reign-catalog-city {
+  display:block;max-width:clamp(100px,24vw,180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 12px/1.25 system-ui,sans-serif;color:#615238;
+}
+.reign[data-artisan-campaign] .reign-moment[data-cue=dispatch] {border-color:#cba574;background:#253e30;color:#ffedc9}
+.reign-dispatch-heading {display:block;color:#dbbd80;font:600 12px Georgia,serif;margin-bottom:3px}
+
+.reign[data-artisan-campaign] :is(.reign-court-scene,.reign-council-scene,.reign-book-scene,.reign-treasury-scene,.reign-embassy-scene) {
+  --room-gold:#d7b87c;
+  --room-light:#fff4d7;
+}
+.reign[data-artisan-campaign] .reign-court-scene {background-position:center 35%}
+.reign[data-artisan-campaign] .reign-council-scene {background-position:center 38%}
+.reign[data-artisan-campaign] .reign-treasury-scene {background-position:center 54%}
+.reign[data-artisan-campaign] .reign-scene-title h2 {font-weight:500}
+.reign[data-artisan-campaign] :is(.reign-court-paper,.reign-council-paper,.reign-treasury-paper,.reign-embassy-paper,.reign-book-leaf) {
+  border-color:var(--room-gold);
+  background:radial-gradient(ellipse at 16% 2%,#fff9e8,transparent 90%),linear-gradient(145deg,#f2e3c2,#e6cc99);
+}
+.reign[data-artisan-campaign] :is(.reign-court-paper,.reign-council-paper,.reign-treasury-paper,.reign-embassy-paper,.reign-book-leaf) h3 {
+  font-weight:500;
+  text-wrap:balance;
+}
+.reign[data-artisan-campaign] .reign-court-feature {
+  border:0;
+  border-radius:7px 7px 0 0;
+  box-shadow:inset 0 0 0 1px #d7b87c77;
+}
+.reign[data-artisan-campaign] .reign-court-gallery {border:0;border-block-start:1px solid var(--room-gold);border-radius:0;background:#142c25ed}
+.reign[data-artisan-campaign] .reign-court-gallery button[aria-pressed=true] span {background:#e0c087;color:#243b30}
+.reign[data-artisan-campaign] .reign-scene-nav {border:0;border-block-start:1px solid var(--room-gold);border-radius:0;background:#142c25ed}
+.reign[data-artisan-campaign] .reign-scene-nav button[aria-pressed=true]:enabled {
+  border-color:transparent;
+  border-radius:2px 2px 0 0;
+  background:#f1cc8224;
+  box-shadow:inset 0 -3px var(--room-gold);
+}
+.reign[data-artisan-campaign] .reign-book-leaf {box-shadow:inset 14px 0 18px -13px #73532a,0 8px 24px #15262080}
+.reign[data-artisan-campaign] .reign-book-record > img {border-radius:2px}
+.reign[data-artisan-campaign] .reign-treasury-resources {
+  border:0;border-block-start:1px solid var(--room-gold);border-radius:0;background:#142c25ef;
+}
+.reign[data-artisan-campaign] .reign-treasury-resources button[aria-pressed=true]:enabled {
+  border-color:transparent;border-radius:2px 2px 0 0;background:#f1cc8224;box-shadow:inset 0 -3px var(--room-gold);
+}
+.reign[data-artisan-campaign] .reign-embassy-paper {
+  border-radius:0 8px 8px 0;
+  box-shadow:inset 10px 0 20px -13px #73532a,0 8px 24px #15262080;
+}
+.reign[data-artisan-campaign] .reign-embassy-paper:has(.reign-embassy-unavailable) {
+  align-content:end;
+  background:linear-gradient(#18322926,#142d24dd 62%,#142d24),url('./art/interface/royal-arcade.webp') center/cover;
+  color:var(--room-light);
+}
+.reign[data-artisan-campaign] .reign-embassy-unavailable,
+.reign[data-artisan-campaign] .reign-council-decision {display:grid;justify-items:start;gap:8px}
+.reign[data-artisan-campaign] .reign-embassy-unavailable h3 {color:inherit}
+.reign[data-artisan-campaign] .reign-embassy-unavailable p {margin:0;max-width:38ch;color:inherit}
+.reign[data-artisan-campaign] :is(.reign-embassy-unavailable,.reign-council-decision) button {min-height:44px;padding-inline:12px}
+.reign[data-artisan-campaign] :is(.reign-council-paper,.reign-embassy-paper,.reign-book-record) button:enabled {
+  touch-action:manipulation;
+}
+
+.reign .reign-contemplation-return {animation:reign-leave-view .55s 1.1s both}
+.reign .reign-contemplation-return:focus-visible {animation:none;opacity:1}
+@keyframes reign-leave-view {from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.reign .reign-contemplation-return{animation-duration:0s}}
+.reign-city-works {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px;margin:10px 0;padding:8px 10px;background:#f1d59d14;border:1px solid #d9b57848;border-radius:6px}
+.reign-city-roles {margin:8px 0;font-size:12px}
+.reign-city-roles strong {margin-right:4px}
+.reign-council-letter .reign-market-context {margin:4px 0;padding:4px 8px;border-inline-start:2px solid #a97b3d}
+.reign-foundation-survey ol {display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.reign-foundation-survey li {flex:1;min-width:0}
+.reign .reign-foundation-charter .reign-foundation-survey button {min-height:44px;width:100%;text-align:center;padding:4px 7px;-webkit-tap-highlight-color:transparent}
+.reign .reign-foundation-charter[data-survey] .reign-foundation-survey button[aria-pressed=true] {background:#395f4c;color:#ffebbd;border-color:#e1bd7d}
+@media (orientation:landscape) and (max-height:510px){
+  .reign .valley-panel:has(> .reign-foundation-charter[data-survey]) {top:62px;bottom:63px;align-content:start}
+  .reign .reign-foundation-charter[data-survey] {max-height:calc(100dvh - 125px);gap:4px;padding-block:7px}
+  .reign .reign-foundation-charter[data-survey] label {display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;align-items:center}
+  .reign .reign-foundation-charter[data-survey] label input {margin:0;min-width:0}
+}
+.reign-city-works h3 {grid-column:1/-1;margin:0 0 4px;font-size:15px}
+.reign-city-works article {display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:6px;padding:6px 0}
+.reign-city-works article:only-of-type {grid-column:1/-1}
+.reign-city-works article small {display:block;font-size:11px}
+.reign-city-works article button {min-height:44px;text-align:left;white-space:normal}
+@media (max-width:850px){
+  .reign[data-artisan-campaign] .reign-stock small {display:none}
+}
+@media (orientation:landscape) and (max-height:510px){
+  .reign[data-artisan-campaign] .valley-city-panel {max-height:calc(100dvh - 170px)}
+  .reign[data-artisan-campaign] .reign-city-introduction {padding:5px 0}
+  .reign[data-artisan-campaign] .reign-city-introduction .reign-city-overview > span > small {grid-column:1/-1}
+}
+@media (max-width:535px){
+  .reign[data-artisan-campaign] .reign-header {grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  .reign[data-artisan-campaign] .reign-header .reign-stock {grid-column:1;grid-row:2;justify-self:start}
+  .reign[data-artisan-campaign] .reign-header .reign-view {grid-column:2;grid-row:1 / span 2;max-width:130px;flex-wrap:wrap}
+  .reign[data-artisan-campaign] .reign-city-introduction {grid-template-columns:minmax(0,1fr)}
+}

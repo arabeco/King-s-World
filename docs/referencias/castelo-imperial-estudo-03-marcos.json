@@ -1,0 +1,14 @@
+{
+  "reference": "Imperial estudo 03 registrado em 768 px. Pontos lidos nos quatro sprites, na ordem do giro em jogo.",
+  "pivot": [384, 588],
+  "landmarks": [
+    {
+      "name": "Ponta da torre-mestra",
+      "views": [[379, 34], [326, 34], [443, 34], [388, 34]]
+    },
+    {
+      "name": "Soleira da porta cerimonial acima da escadaria",
+      "views": [[517, 633], null, null, [249, 633]]
+    }
+  ]
+}

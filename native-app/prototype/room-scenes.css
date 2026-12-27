@@ -1,0 +1,145 @@
+/* Use the full area below the resource bar. */
+.valley.reign .realm-stage[data-scene] .stage-body[data-room]:has(.council-room:not(.ascension-hall)) {
+  justify-content:flex-start;
+}
+.valley.reign .stage-body[data-room] .council-room:not(.ascension-hall) {
+  flex:1 0 auto;
+  align-items:stretch;
+  align-content:stretch;
+  margin:0 auto;
+  gap:clamp(9px,1.8vw,28px);
+}
+.valley.reign .stage-body .council-room:not(.ascension-hall) :is(.room-main,.council-bench) {
+  grid-template-rows:auto minmax(0,1fr) auto;
+  align-content:start;
+  gap:8px;
+}
+.valley.reign .stage-body .council-room:not(.ascension-hall) .council-roll {
+  padding:0;background:none;box-shadow:none;border:0;grid-template-rows:auto 1fr;
+  align-content:stretch;gap:8px;
+}
+.valley.reign .stage-body .council-room:not(.ascension-hall) .council-head {
+  min-height:38px;padding:0;text-shadow:0 2px 5px #031b14;
+}
+.valley.reign .stage-body .council-room.town-gallery {grid-template-rows:auto 1fr;gap:8px}
+/* Art fills each interactive scene. Controls sit on a lower shadow. */
+:is(.society-portrait,.peaceful-town,.society-room article,.military-room .mission-note,.legacy-page,.throne-room .council-seats) {
+  position:relative;isolation:isolate;overflow:hidden;border-radius:14px;
+  border:1px solid #d7bc7c9c;background:#10271f;
+  box-shadow:0 5px 14px #00110d4d;
+  text-shadow:0 1px 4px #000;
+}
+.room-scene {
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;
+}
+:is(.society-portrait,.peaceful-town,.society-room article,.military-room .mission-note,.legacy-page,.throne-room .council-seats)::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(transparent 24%,#071a17b0 55%,#071a17fa 94%);
+}
+.throne-room .council-seats {align-items:end;padding:8px;gap:4px}
+.throne-room .council-seats>.room-scene {object-position:50% 25%}
+.valley.reign .throne-room .council-seat {flex:0 1 auto;min-width:0}
+.valley.reign .throne-room .council-grid {grid-template-rows:repeat(3,minmax(0,1fr))}
+.valley.reign .throne-room .council-hero {max-height:none;aspect-ratio:auto;height:100%}
+.throne-room .council-hero img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.throne-room .council-hero small {
+  background:linear-gradient(transparent,#051713e8 38%);padding:18px 2px 5px;
+  font:600 clamp(13px,1.7vw,21px)/1.15 Georgia,serif;
+}
+.throne-room .council-hero small span {display:block;color:#ffdf9e;font:600 clamp(10px,1.3vw,16px)/1.25 system-ui}
+.throne-room .council-hero[data-locked] small span {color:#e3dfd3}
+.valley.reign .society-room .room-panel {display:flex;flex-direction:column}
+.society-room .room-events,.peaceful-town {flex:1;max-height:none}
+.valley.reign .realm-hall.society-room .room-panel .room-events {grid-template-rows:1fr;max-height:none;min-height:0}
+.valley.reign .society-room .room-events article {min-height:155px}
+.town-picker span {font-size:clamp(10px,1.2vw,14px);text-wrap:balance}
+@media(max-width:650px) {
+  .town-picker span {display:none}
+}
+.valley.reign .society-room article,.peaceful-town,.legacy-page,.valley.reign .military-room .mission-note {
+  display:flex;flex-direction:column;align-items:stretch;justify-content:end;
+  padding:clamp(9px,1.4vw,22px);gap:5px;
+}
+.valley.reign .society-room article .room-actions button {width:auto}
+.society-room article strong,.peaceful-town strong {font:600 clamp(16px,2.25vw,26px)/1.12 Georgia,serif}
+.valley.reign .society-room .society-portrait {display:flex;align-items:end;justify-content:space-between;gap:4px;padding:8px}
+.valley.reign .society-room .room-alert {flex-direction:column;align-items:start;text-align:left;background:none;border:0;padding:2px}
+.valley.reign .society-room .local-work {flex-direction:column;background:#173a2cf0;border-color:#edcf89}
+.town-picker {display:flex;gap:5px}
+.valley.reign .town-picker button {flex:1;flex-direction:column;font-size:12px;padding:3px;gap:0}
+.town-picker img {height:clamp(26px,9dvh,65px);width:100%;object-fit:contain}
+.valley.reign .town-picker button[aria-pressed=true] {border-color:#ffdf95;background:#6e522a}
+.valley.reign .military-room .room-forces,.valley.reign .legacy-room .room-forces {align-items:center}
+.valley.reign .military-room .room-forces img {height:clamp(70px,30dvh,220px)}
+.valley.reign .military-room .room-switch {background:#0d211bba;border-radius:9px}
+.valley.reign .military-room .mission-note p {margin:0}
+.valley.reign .military-room .mission-note .stage-actions {gap:4px}
+.mission-crew {color:#ffe2a6}
+.valley.reign .military-room .roster-list button {position:relative;isolation:isolate;overflow:hidden;padding-left:24%;background:#0b231fea}
+.crew-art {position:absolute;inset:0 auto 0 0;width:32%;height:100%;object-fit:cover;object-position:center 23%;mask-image:linear-gradient(90deg,black 60%,transparent);z-index:-1}
+
+.valley.reign .stage-body .council-room.legacy-room .room-panel {grid-template-rows:1fr auto auto}
+.valley.reign .stage-body .council-room.legacy-room .room-main {grid-template-rows:auto 1fr auto auto}
+.legacy-page progress {width:100%;height:8px;accent-color:#edc06c}
+.valley.reign .legacy-room .legacy-trail button svg {width:25px;height:25px}
+.valley.reign .legacy-room .memory-strip button:not([aria-label]) {
+  background:linear-gradient(#ffe9bd57,#ffe9bd57),url("../../public/images/cenas-cozy/livro-legado.jpg") center 52% / cover;
+  color:#351e10;text-shadow:none;
+}
+.valley.reign .legacy-room .memory-strip button small {color:#654320}
+.valley.reign .legacy-room .memory-strip button:not([aria-label]) span {background:#f5d8a5dd;padding:2px 8px;border-radius:4px}
+.valley.reign .society-room article::before {background:linear-gradient(transparent 18%,#071a17b8 53%,#071a17fa)}
+.valley.reign .military-room .roster-list:has(>small) {grid-template-rows:auto repeat(3,1fr)}
+.valley.reign .military-room .roster-list>small {background:#0c211dbd;padding:4px;border-radius:5px}
+
+.legacy-page {min-height:130px}
+.valley.reign .legacy-room .legacy-trail button {position:relative;overflow:hidden;isolation:isolate;min-height:clamp(42px,14dvh,105px)}
+.legacy-trail button img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.legacy-trail button :is(b,svg) {background:#0c231ddd;padding:4px;border-radius:6px}
+.legacy-trail button svg {width:26px;height:26px}
+.valley.reign .legacy-room .memory-strip {background:#0b241fcd;border-radius:8px}
+@media(orientation:portrait),(max-width:510px) {
+  .valley.reign .stage-body .council-room:not(.ascension-hall,.town-gallery) {grid-template-rows:1fr 1fr}
+  .valley.reign .military-room .room-forces img {height:22vw}
+  .valley.reign .society-room article,.peaceful-town,.society-portrait,.valley.reign .military-room .mission-note {min-height:180px}
+  .throne-room .council-grid {min-height:250px}
+  .throne-room .council-seats {min-height:190px}
+}
+@media(orientation:landscape) and (max-height:365px) {
+  .valley.reign .stage-body .council-room:not(.ascension-hall) :is(.room-main,.council-roll,.council-bench) {gap:4px}
+  .valley.reign .stage-body .council-room:not(.ascension-hall) .council-head {min-height:32px}
+  .valley.reign .military-room .mission-note,.valley.reign .society-room article,.legacy-page {font-size:12px;padding:6px;gap:3px}
+  .legacy-page {min-height:106px}
+}
+
+.valley.reign .throne-room .council-seats {
+  display:grid;grid-template-columns:1fr 1.18fr 1fr;align-items:end;
+  justify-items:stretch;gap:3px;overflow:hidden;
+}
+.throne-room .council-seats>.room-scene,.throne-room .council-seats::before {border-radius:inherit}
+.valley.reign .throne-room .council-seats :is(.royal-advisor,.council-seat) {
+  padding:2px 0;gap:2px;flex-direction:column;background:none;border:0;
+  color:#ffefd4;text-shadow:0 2px 4px #000;
+}
+.throne-room .royal-advisor strong {font:600 clamp(14px,2.1vw,22px) Georgia,serif}
+.throne-room .royal-advisor small {color:#ffdc91;font-size:clamp(11px,1.5vw,15px)}
+.valley.reign .throne-room .council-seats .seat-face {width:min(84%,22dvh);max-width:104px}
+.valley.reign .throne-room .council-seats .council-seat .seat-face {width:min(90%,26dvh);max-width:128px;border-color:#ffe8a5}
+.valley.reign .throne-room .council-seats .council-seat {margin-bottom:10px}
+.valley.reign .throne-room .council-head h3 {font-size:clamp(16px,2.25vw,28px)}
+
+@media (max-width:720px) {
+  .throne-room .council-head button[aria-label="Crônica"] span {display:none}
+  .throne-room .council-head button[aria-label="Crônica"] {flex-shrink:0}
+}
+
+.throne-room .council-hero small .short-role {display:none}
+@media (max-width:740px),(max-height:365px) {
+  .valley.reign .throne-room .council-grid:has(.reserved-hero:nth-child(7)) {
+    grid-template-rows:repeat(2,minmax(0,1fr)) minmax(34px,.48fr);
+  }
+  .throne-room .council-hero small {padding:12px 1px 3px;font-size:12px}
+  .throne-room .council-hero small .short-role {display:block}
+  .throne-room .council-hero small .hero-role {display:none}
+  .throne-room .council-hero .council-total {width:16px;height:16px;font-size:10px}
+}
