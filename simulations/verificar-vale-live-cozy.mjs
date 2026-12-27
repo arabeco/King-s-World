@@ -52,8 +52,12 @@ try{
   await page.goto(origin+"/vale-piloto.html?origem=entrada&mundo="+world);
   const home=page.getByRole("dialog",{name:"Reinado",exact:true});await home.waitFor();
   await home.getByRole("button",{name:"Militar",exact:true}).click();
+  await home.getByRole("button",{name:"Missões",exact:true}).click();
+  await home.locator(".army-expeditions summary").click();
   await home.getByRole("button",{name:"Conhecer a trilha",exact:true}).click();
   const panel=page.getByRole("region",{name:"Expedições do Quartel"});
+  await panel.getByRole("button",{name:"Escolher equipe",exact:true}).click();
+  await panel.getByRole("button",{name:"Revisar partida",exact:true}).click();
   await ctx.setOffline(true);
   const before=(await call(0,{action:"state",world})).checkpoint.campaign;
   await panel.getByRole("button",{name:/Partir/}).evaluate(b=>{b.click();b.click()});

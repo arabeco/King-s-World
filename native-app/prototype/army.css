@@ -1,0 +1,148 @@
+
+.army-room{width:100%;min-height:0;display:flex;flex-direction:column;gap:10px;color:#fff0d1}
+.army-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.army-heading h3{font:600 clamp(20px,3.5dvh,32px)/1 Georgia,serif;margin:2px 0}
+.army-heading small{font-size:11px;color:#d5bf93}
+.army-overview{position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;border:1px solid #d9bd7b80;border-radius:14px;background:linear-gradient(110deg,#314837,#0b251f);flex:none;padding:10px}
+.army-overview>img{width:82px;height:74px;object-fit:cover;object-position:50% 25%;border-radius:9px}
+.army-overview>div>span{display:flex;align-items:center;gap:7px;font-size:16px}
+.army-overview b{font:600 32px Georgia,serif;color:#ffe2a3}
+.army-overview>div>small{display:block;font-size:12px;margin:4px 0;color:#e0cdaa}
+.army-overview svg{width:20px;height:20px}
+.army-maintenance{display:flex;align-items:center;gap:5px;font-size:12px}
+.army-maintenance img{width:20px;height:20px;object-fit:contain}
+.army-overview nav{display:flex;gap:6px;margin-left:auto}
+.valley.reign .army-overview nav button{display:flex;align-items:center;gap:6px;border:1px solid #c4ad6d70;border-radius:9px;min-height:44px;padding:8px 12px;background:#163c30;color:#eddec0}
+.valley.reign .army-overview nav button[aria-pressed=true]{background:linear-gradient(#f9e4ac,#d8ae66);color:#253025;border-color:#ffe2a3;box-shadow:0 2px 5px #0004}
+.army-content{display:grid;grid-template-columns:minmax(130px,.48fr) minmax(0,1.5fr);gap:12px;min-height:0;flex:1}
+.army-cities{display:flex;flex-direction:column;gap:7px;min-height:0;overflow:auto}
+.valley.reign .army-cities button{display:flex;align-items:center;gap:8px;min-height:68px;padding:6px;text-align:left;border:1px solid #c7ad7155;border-radius:12px;background:#15372bcc}
+.army-cities img{width:60px;height:54px;object-fit:contain}
+.army-cities span{display:grid;gap:5px}
+.army-cities strong{font:600 17px Georgia,serif}
+.army-cities small{font-size:11px;color:#d4c3a0}
+.valley.reign .army-cities [aria-pressed=true]{border-color:#efcb7f;background:linear-gradient(100deg,#555130,#1c3c2f);box-shadow:inset 3px 0 #f3d286}
+.army-garrison{min-height:0;overflow:auto;padding:14px;border:1px solid #c9ac6b66;border-radius:14px;background:linear-gradient(130deg,#1e3e30e8,#0c211bf5);scrollbar-width:thin}
+.army-garrison>header,.army-confirm header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.army-room h4{font:600 clamp(18px,3dvh,26px)/1.1 Georgia,serif;margin:3px 0 8px}
+.army-garrison header small{font-size:12px;color:#dac59d}
+.army-supply{display:flex;align-items:center;gap:5px;font-size:12px;color:#bee4b9;white-space:nowrap}
+.army-supply svg{width:15px;height:15px}
+.army-supply[data-low=true]{color:#ffc090}
+.army-allocation{display:flex;align-items:center;gap:9px;padding:10px 0;border-block:1px solid #d0b77844;font-size:13px}
+.army-allocation strong{font:600 24px Georgia,serif}
+.army-allocation svg{width:22px;height:22px;color:#dec38a}
+.army-allocation svg:nth-of-type(2){margin-left:22px}
+.army-readiness{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;font-size:12px}
+.army-readiness meter{width:100%;height:13px;accent-color:#e8c57c}
+.army-readiness meter::-webkit-meter-bar{background:#0c241c;border:1px solid #bb9d5a44;border-radius:5px}
+.army-readiness meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#789f7a,#efca7f)}
+.army-tasks{display:grid;gap:6px;padding:9px;border-radius:8px;background:#ddbe6c16;margin-bottom:12px}
+.army-tasks>span{display:flex;align-items:center;gap:6px;font-size:12px}
+.army-tasks svg{width:17px;height:17px}
+.army-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.valley.reign .army-actions>button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;min-height:64px;border:1px solid #dab97488;border-radius:11px;background:linear-gradient(#38533a,#15382c);color:#ffe4ab}
+.army-actions>button>span{display:grid;text-align:left;gap:4px;font:600 17px Georgia,serif}
+.army-actions small{font:400 10px system-ui;color:#d9c9a3}
+.army-actions svg{width:23px;height:23px;flex:none}
+.valley.reign .army-actions>.army-recruit{background:linear-gradient(#f6dfa4,#d9ad62);color:#253529}
+.army-actions>.army-recruit small{color:#4f4b33}
+.valley.reign .army-actions>.army-release{grid-column:1/-1;min-height:34px;padding:5px;background:transparent;border-color:transparent;color:#d4c8a8;font-size:12px}
+.valley.reign .army-room button:disabled{opacity:.48;filter:saturate(.5)}
+.army-confirm{padding:12px;border:1px solid #e8c67688;border-radius:11px;background:#223b2c}
+.valley.reign .army-confirm header>button{min-width:34px;min-height:34px;padding:4px;border:0;background:transparent}
+.army-confirm header svg{width:18px;height:18px}
+.army-quantity{display:flex;align-items:center;gap:10px;padding:8px 0}
+.valley.reign .army-quantity>button{width:38px;min-height:38px;border-radius:50%;padding:8px;background:#143829;border:1px solid #d6b775}
+.army-quantity output{font:600 28px Georgia,serif;min-width:30px;text-align:center}
+.army-quantity .realm-cost{margin-left:auto}
+.valley.reign .army-confirm p{font-size:12px;line-height:1.4;margin:8px 0;color:#e3d6ba}
+.army-confirm>small{display:block;color:#ffcb94;font-size:12px;margin-block:8px}
+.valley.reign .army-confirm-action{width:100%;min-height:44px;border-radius:9px;background:linear-gradient(#f8e1a7,#d8ac61);color:#283124;border:1px solid #ffdfa1;font-weight:700}
+.army-defense,.army-missions{min-height:0;overflow:auto;flex:1;scrollbar-width:thin}
+.army-defense-cities{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.army-defense article{display:grid;place-items:center;gap:6px;padding:12px;border:1px solid #c2a76766;border-radius:12px;background:#193a2ecc}
+.army-defense article>img{width:105px;height:85px;object-fit:contain}
+.army-defense article>span{display:flex;align-items:center;gap:6px;font-size:12px;color:#d5c6a7}
+.army-defense article>span[data-ready=true]{color:#c6e9bc}
+.army-defense article>span>svg{width:17px;height:17px}
+.army-defense article>small{font-size:11px;color:#dbc697}
+.army-builds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.army-patrol-card{display:flex;align-items:center;gap:16px;background:#1b392ecc;border:1px solid #c2a76766;border-radius:13px;overflow:hidden}
+.army-patrol-card>img{width:140px;height:150px;object-fit:cover}
+.army-patrol-card>div{padding:12px}
+.army-patrol-card small{font-size:11px;color:#dacda9}
+.army-patrol-card p{font-size:13px}
+.valley.reign .army-patrol-card button{display:flex;align-items:center;gap:7px;padding:8px 12px;min-height:40px;border:1px solid #c5a66b;border-radius:9px;background:#244a36}
+.army-patrol-card button svg{width:18px;height:18px}
+.army-expeditions{margin-top:12px;border:1px solid #c3a76d55;border-radius:12px;background:#132e25}
+.army-expeditions>summary{display:flex;align-items:center;gap:10px;padding:13px;cursor:pointer}
+.army-expeditions summary>svg{color:#d8bd80;width:25px;height:25px}
+.army-expeditions summary>span{display:grid;gap:4px;font:600 20px Georgia,serif}
+.army-expeditions summary small{font:400 11px system-ui;color:#c9bc9c}
+.army-expedition-story{display:flex;gap:15px;padding:10px}
+.army-expedition-story>img{width:140px;max-height:170px;object-fit:cover;border-radius:9px}
+.army-expedition-story>div{padding:5px;min-width:0}
+.army-expedition-story p{font-size:13px}
+@media(orientation:landscape) and (max-height:460px){
+ .army-room{gap:6px}
+ .army-heading h3{font-size:20px}
+ .army-heading>div>small{display:none}
+ .army-overview{padding:6px;gap:9px}
+ .army-overview>img{height:52px;width:58px}
+ .army-overview b{font-size:24px}
+ .army-overview>div>small{font-size:10px;margin:1px 0}
+ .army-overview nav button{font-size:12px;padding:5px 7px}
+ .army-garrison{padding:10px}
+ .army-actions>button{min-height:52px}
+ .army-actions>button>span{font-size:14px}
+ .army-actions svg{width:18px}
+}
+@media(orientation:portrait){
+ .army-overview{flex-wrap:wrap;gap:8px}
+ .army-overview nav{width:100%;margin:0}
+ .valley.reign .army-overview nav button{flex:1;justify-content:center;font-size:12px}
+ .army-content{display:flex;flex-direction:column}
+ .army-cities{flex-direction:row;flex:none;max-height:74px}
+ .valley.reign .army-cities button{flex:0 0 140px;min-height:64px}
+ .army-cities img{width:42px;height:44px}
+ .army-garrison{flex:1}
+ .army-actions{grid-template-columns:1fr}
+ .army-actions>button>span{display:flex;align-items:center;gap:8px}
+ .valley.reign .army-actions>button{min-height:48px;justify-content:flex-start}
+ .army-patrol-card{gap:5px}
+ .army-patrol-card>img{width:100px}
+ .army-expedition-story{flex-direction:column}
+ .army-expedition-story>img{width:100%;height:110px}
+}
+
+.army-room{box-sizing:border-box;min-width:0;overflow-x:clip}
+.army-room>*{min-width:0;box-sizing:border-box}
+.valley.reign .army-heading .room-score{display:flex;flex:none;align-items:center;gap:6px;white-space:nowrap;min-height:34px;padding:5px 8px;border-radius:8px;font:600 13px system-ui;background:#15362c;border:1px solid #c9ae6c88}
+.valley.reign .army-heading .room-score img{width:23px;height:23px;object-fit:contain}
+
+.valley.reign .stage-body[data-room]>.army-room{flex:1 1 0;min-height:0}
+@media(orientation:landscape) and (max-height:460px){
+ .army-garrison>header small{font-size:10px}
+ .army-garrison h4{font-size:19px;margin-bottom:4px}
+ .army-allocation{padding:6px 0}
+ .army-allocation strong{font-size:21px}
+ .army-readiness{padding:7px 0}
+ .valley.reign .army-actions>button{min-height:45px;padding:7px}
+ .valley.reign .army-actions>.army-release{min-height:28px}
+ .army-tasks{margin-bottom:6px;padding:6px}
+}
+@media(orientation:portrait){
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock {display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px;max-width:100%;padding:3px}
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock>button:first-child {grid-column:1/-1;flex:none;min-width:max-content;justify-content:space-around}
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock>button {flex:none;min-width:0;padding-inline:3px}
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock [data-stock] {flex:none;min-width:max-content;gap:3px;padding-inline:4px;font-size:13px}
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock .realm-clock {flex-basis:auto;justify-content:flex-end;border:0;min-width:0}
+ .valley.reign .realm-stage:has(.army-room) .stage-top .realm-stock img.reign-resource-mark {width:20px;height:20px}
+}
+
+.valley.reign .army-tasks button{margin-left:auto;min-height:32px;padding:4px 8px;font-size:11px;border-radius:7px;background:#153b2c;border:1px solid #d4b87866}
+.army-tasks>span{flex-wrap:wrap}
+
+.valley.reign .army-defense article>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;width:100%;padding:7px;border:1px solid #d0b17688;border-radius:9px;background:linear-gradient(#35543b,#1a3d2e);color:#ffe5b3;font-size:12px}
+.army-defense article>button svg{width:17px;height:17px}

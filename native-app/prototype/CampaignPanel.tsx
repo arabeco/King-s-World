@@ -91,7 +91,7 @@ export function CampaignPanel({state,economy,cityLimit,proposals,works,castleLux
   if(tab==="treasury")return <TreasuryScene state={state} rates={rates} capacity={capacity}
     foodDemand={foodDemand} onReserve={onReserve} onClose={onClose} initialResource={treasuryResource} backLabel={treasuryBack} onReturn={onReturnFromTreasury}/>;
   return <section className="reign-hall reign-scene reign-council-scene" data-council-tab={tab} aria-label="Conselho do império">
-    <header className="reign-scene-title"><ScrollText aria-hidden="true"/><h2>Conselho do Reinado</h2><RealmStock/></header>
+    <header className="reign-scene-title"><ScrollText aria-hidden="true"/><h2>{councilTabs[tab].label}</h2><RealmStock/></header>
     <button className="reign-scene-close" type="button" aria-label="Fechar conselho" onClick={onClose}><X/></button>
     <div className="reign-council-stage">
       {sponsor&&featured&&<figure className="reign-council-witness">
@@ -161,7 +161,7 @@ export function CampaignPanel({state,economy,cityLimit,proposals,works,castleLux
     <div className="reign-council-summary reign-sealed-report">
     <img src={letter} alt="" width={76} height={55}/>
     <div>{state.visit ? <>
-      <h3>Desde a última visita · {state.visit.hours.toLocaleString("pt-BR",{maximumFractionDigits:1})} h</h3>
+      <h3>Seu reino avançou</h3><small>{state.visit.hours.toLocaleString("pt-BR",{maximumFractionDigits:1})} h desde a última visita</small>
       <ul className="reign-return-resources">{(Object.keys(resources) as Resource[]).map(k=><li key={k}>
         <ResourceMark resource={k}/><span>{signed(state.visit!.delta[k])} {resources[k].toLowerCase()}</span>
       </li>)}</ul>

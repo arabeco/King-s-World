@@ -1,3 +1,4 @@
+import {orderArmy} from "./army";
 import {useNativeBack} from "./nativeBack";
 import {applyResidentOrder,type ResidentOrder} from "./residentLife";
 import {decideRiver,type RiverChoice} from "./riverStory";
@@ -73,6 +74,7 @@ import "./realm-influence.css";
 import "./realm-overview.css";
 import "./realm-areas.css";
 import "./city-directory.css";
+import "./reinado-ux.css";
 import { councilSeats,replyToCouncil,crownMail,isCityRequest } from "./councilDesk";
 import { proposalStatus,type CouncilReply } from "./campaign";
 import "./inputViewport";
@@ -2316,6 +2318,11 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
   }
 
   function openCrownPage(page:ReignHomePage,city?:City,backToTrade=false,fromMap=false){
+    setCampaignOpen(false);
+    setCourtOpen(false);
+    setAdventurePanel(null);
+    setArchitectureCity(null);
+    setRoomTrail([]);
     setCitiesFromMap(fromMap);
     choose("select");
     setLimits(false);
@@ -2374,7 +2381,7 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
 
   function openSection(section:ReignSection) {
     setEditorOpen(!guidedRealm&&section==="build"&&editorAvailable);
-    if(section==="council"){openCouncil();return;}
+    if(section==="council"){if(guidedRealm)openCrownPage("court");else openCouncil();return;}
     if(section==="city"){openCity(selectedCity??places.find(city=>city.id===visitedCityId)??places[0]);return;}
     choose("select");
     setLimits(false);
@@ -2837,7 +2844,14 @@ export function Imperio({shared,onWorlds}:{shared?:SharedReign;onWorlds?:()=>voi
       {crownAreaLinks&&!ascensionOpen&&!guidedRealm&&<CrownShortcuts active={crownEdition?
         courtOpen?"court":adventurePanel==="book"||campaignOpen&&councilTab==="chronicle"?"legacy":
         adventurePanel==="expedition"?"expedition":campaignOpen||adventurePanel==="diplomacy"?"world":"cities":undefined} onPage={openCrownPage} onMap={crownRoom?returnToCrownMap:undefined}/>}
-      {mapReady&&reignHome&&campaign&&network&&!quiet&&!visit&&<ReignHome key={crownCityFocus} panorama={panorama} quickPrice={(city,kind)=>price(newBuilding(kind,city.center))!} soloInfluence={soloInfluence} openInfluence={openInfluence} page={reignPage} citiesFromMap={citiesFromMap} onPage={next=>{setCitiesFromMap(false);setReignPage(next);}}
+      {mapReady&&reignHome&&campaign&&network&&!quiet&&!visit&&<ReignHome onArmy={(city,order,count)=>changeLayout(old=>{
+        if(!old.campaign)return old;
+        const stats=realmEconomy(realmOf(old)).find(item=>item.city.id===city);
+        if(!stats)return old;
+        const next=orderArmy(old.campaign,{id:city,population:old.campaign.residents[city]?.population??0,
+          barracks:stats.barracks,connected:stats.connected,governor:stats.governor},order,count);
+        return next===old.campaign?old:{...old,campaign:next};
+      },{type:"army",city,order,count})} key={crownCityFocus} panorama={panorama} quickPrice={(city,kind)=>price(newBuilding(kind,city.center))!} soloInfluence={soloInfluence} openInfluence={openInfluence} page={reignPage} citiesFromMap={citiesFromMap} onPage={next=>{setCitiesFromMap(false);setReignPage(next);}}
         accountStatus={shared?undefined:personalOwner?personalStatus:"Salvar na conta"} onWorlds={shared?onWorlds:undefined}
         mode={reignInterface} artPreview={crownArt} artEdition={crownEdition} refined={crownRefinement} continuity={crownContinuity} firstSteps={firstSteps} onFirstSteps={followFirstSteps}
         castleLuxury={castle?.luxury} cityFocus={crownCityFocus} cityFromTrade={crownCityFromTrade}

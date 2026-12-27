@@ -19,6 +19,8 @@ export function findQuickConstruction({
   validate:(piece:Piece)=>boolean;
 }) {
   const occupied=new Set<string>();
+  const settled:{bounds:FootprintBounds;farm:boolean}[]=[];
+  const farming=(piece:Piece)=>piece.kind==="crop"||piece.kind==="orchard";
   const accesses=new Set<string>();
   const protectedAccess=new Set<string>();
   const obstacles=new Map<string,FootprintBounds[]>();
@@ -49,6 +51,7 @@ export function findQuickConstruction({
     }else if(cells.length&&(family.includes(piece.kind)||piece.kind==="hall"))neighbors.push(piece);
     if(isSurface(piece))continue;
     const bounds=footprintBounds(piece,footprint(piece));
+    if(cells.length&&!isRoad(piece.kind)&&!isBridgeKind(piece.kind))settled.push({bounds,farm:farming(piece)});
     for(const cell of cells){
       const id=key(cell);
       occupied.add(id);
@@ -84,6 +87,12 @@ export function findQuickConstruction({
       const {x,y}=canonicalPlacement({x:tileX+xOffset,y:tileY+yOffset});
       const piece=create(x,y,turn);
       if(!piece)continue;
+      const actual=footprintBounds(piece,footprint(piece));
+      // Artwork extends beyond the occupied lot. Automatic placement leaves a visual passage.
+      if(settled.some(other=>{
+        const gap=(farming(piece)||other.farm)?0.75:0.2;
+        return footprintsOverlap({left:actual.left-gap,top:actual.top-gap,right:actual.right+gap,bottom:actual.bottom+gap},other.bounds);
+      }))continue;
       const cells=cellsOf(piece);
       if(fallback){
         const bounds=footprintBounds(piece,footprint(piece));

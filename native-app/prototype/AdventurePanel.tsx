@@ -1,10 +1,10 @@
-import { RealmStock } from "./ResourceMark";
+import { ResourceCost, RealmStock } from "./ResourceMark";
 import { sharedCall } from "./useSharedReign";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CrestMark, type RealmIdentity } from "./ReignHud";
 import { coopCall } from "./valeCooperation";
 import type { CooperativeAchievement } from "./CooperationPanel";
-import { ArrowLeft, BookOpen, Bookmark, Compass, Flag, MapPin, Shield, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Bookmark, Compass, Flag, MapPin, Shield, Clock3, Check, LockKeyhole, Crown as CrownIcon, X } from "lucide-react";
 import { canPay, costLabel, exhibitProspect, exhibitRequirement, formatProduction, realmEconomy, type Campaign, type Realm } from "./campaign";
 import type { City } from "./cities";
 import { travelHours,canRecruit, crewUnlocked, crews, discoveries, exhibitCost, exhibitCities, exhibitEffects, fieldOptions, freeHeroes, expeditionPosts, journeyDuration, journeyIds, journeys, journeyUnlocked, rationFor, type Crew, type FieldChoice, type Journey, type Objective } from "./expeditions";
@@ -16,6 +16,11 @@ import { reignScenes } from "./reignScenes";
 import { luxuryLevels } from "./valley";
 
 const expeditionView=new URL("./art/interface/expedition-ruins.webp",import.meta.url).href;
+const crewArt={
+  scouts:new URL("../../public/images/troop-scouts.jpg",import.meta.url).href,
+  guard:new URL("../../public/images/troop-royal-guard.jpg",import.meta.url).href,
+  riders:new URL("../../public/images/military-explore.jpg",import.meta.url).href,
+};
 const abbeyView=new URL("./art/interface/royal-arcade.webp",import.meta.url).href;
 
 export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLaunch,onChoose,onLocate,onCourt,onBook,onClose,hidden,returnLabel,refined,guided}:{
@@ -27,6 +32,9 @@ export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLau
   onChoose:(choice:FieldChoice)=>void;onLocate:(mission:Journey)=>void;onCourt:()=>void;onBook:(mission:Journey)=>void;onClose:()=>void;
 }) {
   const governors=governorsFor(state);
+  const [step,setStep]=useState(0);
+  const scroll=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{scroll.current?.scrollTo({top:0})},[step,site]);
   const mission=state.adventure.order?.mission??site;
   const posts=expeditionPosts(realm,mission);
   const heroes=freeHeroes(state,realm);
@@ -55,7 +63,7 @@ export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLau
     !canPay(state.stock,rationCost)?"São necessários "+costLabel(rationCost)+" para preparar as rações.":undefined;
   return <section className="reign-hall reign-adventure reign-expeditions" aria-label="Expedições do Quartel" hidden={hidden}
     data-journey-phase={refined?(found?"discovery":order?(remaining>0?"travel":"field"):"planning"):undefined}>
-    <header className="reign-hall-heading"><div><Compass/><h2>Expedições do Quartel</h2></div>
+    <header className="reign-hall-heading"><div><Compass/><h2>Expedições</h2></div>
       <RealmStock/>
       <button type="button" aria-label={returnLabel??"Fechar expedições"} onClick={onClose}>{returnLabel?<ArrowLeft/>:<X/>}</button></header>
     <div className="reign-adventure-content reign-expedition-layout">
@@ -64,12 +72,12 @@ export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLau
         mission==="spring"||mission==="trail"?reignScenes.town:abbeyView}
         alt={mission==="bridge"&&showFieldwork?"Exploradores estudam o marco de pedra":""}/>
     <div className="reign-expedition-destination">{profile&&<img src={profile.portrait} alt=""/>}<div><h3>{destination.name}</h3>
-      {(!refined||!order&&!found)&&<p>{destination.lead}</p>}
+      {!refined&&<p>{destination.lead}</p>}
       <button type="button" onClick={()=>onLocate(mission)}><MapPin/>Ver {mission==="bridge"?"ruínas":"local"} no mapa</button></div></div>
     </div>
     <div className="reign-expedition-orders reign-approved-paper">
-    <div className="reign-expedition-scroll">
-    {!order&&<ReignChoice label="Local da expedição" value={site} onChange={value=>{onSite(value as Journey);setObjective("survey");}}
+    <div className="reign-expedition-scroll" ref={scroll}>
+    {!order&&found&&<ReignChoice label="Local da expedição" value={site} onChange={value=>{onSite(value as Journey);setObjective("survey");}}
       choices={journeyIds.filter(id=>id==="bridge"||journeyUnlocked(state,id)||log[id]).map(id=>({
         value:id,label:journeys[id].name+(log[id]?" · explorado":""),}))}/>}
     {found?<div className="reign-mission-result"><h3>{discoveries[found.object].title}</h3><p>{discoveries[found.object].description}</p>
@@ -79,7 +87,7 @@ export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLau
         mission==="bridge"?"Uma decisão nas ruínas":"Uma decisão em campo"}</h3>
       <p>{governors[order.hero].name} · {crews[order.crew].name} · {journeys[order.mission].objectives[order.objective]}</p>
       {remaining>0?<p>{refined?<><strong>Cerca de {journeyDuration(remaining)} para {order.choice?"o retorno":"chegar"}.</strong>
-        <small className="crown-journey-time">A viagem continua enquanto você está fora.</small></>:
+        <small className="crown-journey-time">{state.turnBased?"Avance o turno para continuar a viagem.":"A viagem continua enquanto você está fora."}</small></>:
         <>Cerca de {journeyDuration(remaining)} para {order.choice?"o retorno":"chegar"}. O tempo também passa enquanto você está fora.</>}</p>:
         !order.choice&&<><p>{field.description}</p>{refined&&<p className="reign-expedition-tradeoff">{field.tradeoff}</p>}<div className="valley-actions">
           <button className="reign-primary" type="button" disabled={!field.qualified} onClick={()=>onChoose("cross")}>{field.cross}</button>
@@ -90,32 +98,70 @@ export function ExpeditionsPanel({state,realm,origin,site,onSite,onRecruit,onLau
         <button type="button" onClick={onClose}>Continuar jogando</button>
       </div>}
     </div>:posts.length?<>
-      <div className="reign-adventure-form">
-        {(!guided||posts.length>1)&&<ReignChoice label={mission==="trail"?"Ponto de partida":"Quartel de partida"} value={departure?.id??""} choices={posts.map(post=>({value:post.id,label:post.name+(post.specialty==="posto_avancado"?" · Posto Avançado":"")}))} onChange={setCity}/>}
-        {heroes.length>0&&<ReignChoice label="Herói da Corte" value={hero} choices={heroes.map(id=>({
-          value:id,label:governors[id].name,preview:<img src={governors[id].portrait} alt=""/>
-        }))} onChange={setHero}/>}
-        <ReignChoice label="Objetivo" value={objective}
-          choices={(Object.entries(destination.objectives) as [Objective,string][]).map(([value,label])=>({value,label}))} onChange={setObjective}/>
-      </div>
-      {!guided&&!heroes.length&&<p>Convide um herói livre para acompanhar o destacamento. <button type="button" onClick={onCourt}>Ir à Corte</button></p>}
-      <div className="reign-adventure-crews">{(Object.entries(crews) as [Crew,typeof crews[Crew]][]).map(([id,data])=>{
-        const trained=state.adventure.crews.includes(id);
-        return <article key={id} data-selected={crew===id}><strong><Shield aria-hidden="true"/>{data.name}</strong><p>{data.description}</p>
-          {trained?<button type="button" aria-pressed={crew===id} onClick={()=>setCrew(id)}>Selecionar {data.name.toLowerCase()}</button>:
-          <button type="button" disabled={!canRecruit(state,realm,id)} onClick={()=>{onRecruit(id);setCrew(id);}}>
-            {crewUnlocked(state.rank,id)?"Preparar "+data.name.toLowerCase()+" · "+costLabel(data.cost):"Disponível no patamar "+luxuryLevels.royal}</button>}</article>;
-      })}</div>
-      {hero&&departure&&<p>{departure.name} · {journeyDuration(travelHours(mission,crew,hero,departure))} de ida{departure.specialty==="posto_avancado"?" · Posto Avançado":""}</p>}
+      <nav className="journey-steps" aria-label="Preparar expedição">
+        {["Destino","Equipe","Partida"].map((label,index)=><button type="button" key={label}
+          aria-current={step===index?"step":undefined} disabled={index===2&&(!hero||!state.adventure.crews.includes(crew))}
+          onClick={()=>setStep(index)}><b>{index+1}</b>{label}</button>)}
+      </nav>
+      {step===0&&<div className="journey-destination-step">
+        <div className="journey-destinations" role="group" aria-label="Destinos">
+          {journeyIds.filter(id=>journeyUnlocked(state,id)||log[id]).map(id=><button type="button" key={id}
+            aria-pressed={mission===id} onClick={()=>{onSite(id);setObjective("survey");}}>
+            <img src={id==="bridge"?expeditionView:id==="abbey"?abbeyView:reignScenes.town} alt=""/>
+            <span><strong>{journeys[id].name}</strong>{log[id]&&<Check aria-label="Explorado"/>}</span>
+          </button>)}
+        </div>
+        <p className="journey-lead">{destination.lead}</p>
+        <div className="journey-objectives" role="group" aria-label="Objetivo">
+          {(Object.entries(destination.objectives) as [Objective,string][]).map(([value,label])=><button type="button"
+            key={value} aria-pressed={objective===value} onClick={()=>setObjective(value)}>
+            {value==="survey"?<Compass/>:<BookOpen/>}<strong>{label}</strong>
+          </button>)}
+        </div>
+      </div>}
+      {step===1&&<div className="journey-team-step">
+        <h3>Quem vai liderar?</h3>
+        {heroes.length?<div className="journey-heroes" role="group" aria-label="Herói da Corte">
+          {heroes.map(id=><button key={id} type="button" aria-label={governors[id].name} aria-pressed={hero===id} onClick={()=>setHero(id)}>
+            <img src={governors[id].portrait} alt=""/><strong>{governors[id].name.split(" ")[0]}</strong>
+          </button>)}
+        </div>:<button className="journey-invite" type="button" onClick={onCourt}><CrownIcon/><span><strong>Escolher um líder</strong><small>Convidar um herói livre na Corte</small></span></button>}
+        <h3>Escolha o destacamento</h3>
+        <div className="journey-crews">{(Object.entries(crews) as [Crew,typeof crews[Crew]][]).map(([id,data])=>{
+          const trained=state.adventure.crews.includes(id),unlocked=crewUnlocked(state.rank,id);
+          const needsBarracks=id!=="scouts"&&!realm.pieces.some(piece=>piece.kind==="barracks");
+          return <button type="button" key={id} aria-label={(trained?"Selecionar ":"Preparar ")+data.name.toLowerCase()}
+            aria-pressed={trained&&crew===id} disabled={!trained&&!canRecruit(state,realm,id)}
+            onClick={()=>{if(!trained)onRecruit(id);setCrew(id);}}>
+            <img src={crewArt[id]} alt=""/>
+            <strong>{data.name}</strong><small>{id==="scouts"?"Reconhecimento":id==="guard"?"Proteção":"Marcha rápida"}</small>
+            {trained?<span className="journey-ready"><Check/>Prontos</span>:!unlocked?<span><LockKeyhole/>{luxuryLevels.royal}</span>:needsBarracks?<span><LockKeyhole/>Quartel</span>:
+              <ResourceCost cost={data.cost} stock={state.stock}/>}
+          </button>;
+        })}</div>
+      </div>}
+      {step===2&&<div className="journey-review">
+        <h3>Tudo pronto?</h3>
+        <div className="journey-party">{profile&&<img src={profile.portrait} alt=""/>}<div><strong>{profile?.name}</strong>
+          <span>{crews[crew].name}</span><small>{departure?.name}</small></div><img src={crewArt[crew]} alt=""/></div>
+        <div className="journey-review-meta"><span><Clock3/>{departure&&journeyDuration(travelHours(mission,crew,hero||undefined,departure))} de ida</span>
+          <span><Compass/>{destination.objectives[objective]}</span></div>
+        {posts.length>1&&<ReignChoice label="Ponto de partida" value={departure?.id??""}
+          choices={posts.map(post=>({value:post.id,label:post.name}))} onChange={setCity}/>}
+        <div className="journey-rations"><small>Provisões da viagem</small><ResourceCost cost={rationCost} stock={state.stock}/></div>
+      </div>}
     </>:<p>A trilha perto da Capital aceita batedores sem Quartel. As viagens distantes exigem um Quartel e um herói livre.</p>}
     </div>
     {!found&&!order&&posts.length>0&&<footer>
-      {guided&&!hero?<><span>Convide um herói livre para liderar a expedição.</span>
-        <button className="reign-primary" type="button" onClick={onCourt}>Ir à Corte</button></>:<>
-      {launchBlocker&&(refined||hero)&&<small id="reign-expedition-blocker">{launchBlocker}</small>}
-      <button type="button" className="reign-primary reign-expedition-launch" disabled={Boolean(launchBlocker)}
-        aria-describedby={launchBlocker&&(refined||hero)?"reign-expedition-blocker":undefined}
-        onClick={()=>{if(hero&&departure)onLaunch(mission,departure.id,hero,crew,objective);}}><Flag/>Partir · {costLabel(rationCost)}</button></>}
+      {step>0&&<button type="button" onClick={()=>setStep(step-1)}>Voltar</button>}
+      {step===0?<button type="button" className="reign-primary" onClick={()=>setStep(1)}>Escolher equipe</button>:
+        step===1?<button type="button" className="reign-primary" disabled={!hero||!state.adventure.crews.includes(crew)} onClick={()=>setStep(2)}>Revisar partida</button>:<>
+          {launchBlocker&&<small id="reign-expedition-blocker">{launchBlocker}</small>}
+          <button type="button" className="reign-primary reign-expedition-launch" disabled={Boolean(launchBlocker)}
+            aria-describedby={launchBlocker?"reign-expedition-blocker":undefined}
+            onClick={()=>{if(hero&&departure)onLaunch(mission,departure.id,hero,crew,objective);}}><Flag/>Partir</button>
+        </>}
+
     </footer>}
     </div>
     </div>

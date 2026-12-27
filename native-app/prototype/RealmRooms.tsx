@@ -1,3 +1,5 @@
+import {ArmyPanel} from "./ArmyPanel";
+import type {ArmyOrder} from "./army";
 import {requestContact} from "./requestPeople";
 import {residentName} from "./encounters";
 import {storyReason} from "./campaign";
@@ -217,49 +219,12 @@ export function Society({council,onOffice,onPolicy,onPeople,towns,score,wellbein
   </div>;
 }
 
-export function Military({towns,state,score,projects,hasGarrison,onRecruit,art,children}:Panel & {
-  towns:Town[];state:Campaign;hasGarrison:boolean;onRecruit:(id:Crew)=>void;art:Art;children:ReactNode;
+export function Military({towns,state,score,projects,onArmy,onFortify,children}:Panel & {
+ towns:Town[];state:Campaign;hasGarrison:boolean;onRecruit:(id:Crew)=>void;art:Art;children:ReactNode;
+ onArmy:(city:City["id"],order:ArmyOrder,count:number)=>void;
+ onFortify:(city:City,kind:"watchtower"|"barracks")=>void;
 }){
-  const [training,train]=useState(false);
-  const roster=state.adventure.crews;
-  const order=state.adventure.order;
-  const units=Object.keys(crews) as Crew[];
-  const discovered=Object.keys(state.adventure.discoveries).length>0;
-  return <div className="council-room realm-hall military-room">
-    <section className="room-main">
-      <Head title="Forças do reino">{score}</Head>
-      <div className="room-forces">
-        {(["watchtower","barracks"] as const).map(k=><div key={k}><img src={art(k)} alt=""/>
-          <b>{towns.filter(t=>k==="watchtower"?t.stats.tower:t.stats.barracks).length}</b>
-          <small>{k==="watchtower"?"Com torre":"Com quartel"}</small></div>)}
-        <div><img src={seals.military} alt=""/><b>{roster.length}/{units.length}</b><small>Destacamentos</small></div>
-      </div>
-      <Projects>{projects}</Projects>
-    </section>
-    <section className="council-roll room-panel">
-      <div className="room-switch">
-        <button aria-pressed={!training} onClick={()=>train(false)}><Compass/>Missões</button>
-        <button aria-pressed={training} onClick={()=>train(true)}><Swords/>Recrutar</button>
-      </div>
-      {training?<div className="roster-list">
-        {!hasGarrison&&<small>Construa um Quartel a partir de Nobre.</small>}
-        {units.map(id=>{
-          const crew=crews[id],ready=roster.includes(id),unlocked=crewUnlocked(state.rank,id);
-
-          return <button key={id} aria-label={ready?crew.name+" recrutados":"Recrutar "+crew.name}
-            disabled={ready||!unlocked||!hasGarrison||!canPay(state.stock,crew.cost)} title={crew.description}
-            onClick={()=>onRecruit(id)}>
-            <img className="crew-art" alt="" src={scenes[id]}/><span><strong>{crew.name}</strong><small>{id==="guard"?"Resgate de relíquias":id==="riders"?"Marcha rápida":"Reconhecimento"}</small></span>
-            {ready?<span>{order?.crew===id?"Em missão":"Prontos"}</span>:!unlocked?<span><LockKeyhole/>{luxuryLevels.royal}</span>:
-              <ResourceCost cost={crew.cost} stock={state.stock}/>}
-          </button>;
-        })}
-      </div>:<div className="mission-note">
-        <img className="room-scene" alt="" src={order?scenes.journey:discovered?scenes.discovery:scenes.camp}/>
-        {order&&<span className="mission-crew">{crews[order.crew].name} · {order.choice?"Retornando":state.simulatedHours>=order.arrives?"No local":"Em marcha"}</span>}
-        {children}</div>}
-    </section>
-  </div>;
+ return <ArmyPanel towns={towns} state={state} score={score} projects={projects} onOrder={onArmy} onFortify={onFortify}>{children}</ArmyPanel>;
 }
 
 export function Legacy({onStory,points,score,projects,state,towns,book,chronicle,discovery,ascent,art}:Panel & {

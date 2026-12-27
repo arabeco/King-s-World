@@ -1,3 +1,4 @@
+import {orderArmy,type ArmyOrder} from "./army";
 import {settleLocals} from "./encounters";
 import {applyResidentOrder} from "./residentLife";
 import {decideRiver} from "./riverStory";
@@ -169,6 +170,13 @@ function applySettledIntent(settled:EconomyCheckpoint,intent:Record<string,unkno
       const next=hero&&council[city.id]?.governor!==hero
         ?registerAppointment(inviteHero(campaign,hero),city.id,hero,from?from.id:undefined):campaign;
       return {checkpoint:{...settled,campaign:next,council:updatePolicy(council,city.id,policy,places)}};
+    }
+    case "army": {
+      if(!city||!oneOf(["recruit","train","patrol","release","cancel-training","recall"] as const,intent.order)||!Number.isSafeInteger(intent.count))return refuse("invalid_army");
+      const stats=realmEconomy(realm).find(item=>item.city.id===city.id);
+      if(!stats)return refuse("invalid_city");
+      return outcome(orderArmy(campaign,{id:city.id,population:campaign.residents[city.id]?.population??0,
+        barracks:stats.barracks,connected:stats.connected,governor:stats.governor},intent.order as ArmyOrder,intent.count as number),"army_unavailable");
     }
     case "crew": return own(crews,intent.crew)?outcome(recruitCrew(campaign,realm,intent.crew)):refuse("invalid_crew");
     case "launch": {

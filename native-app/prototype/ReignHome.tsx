@@ -1,3 +1,4 @@
+import type {ArmyOrder} from "./army";
 import {RiverStory,goals,riverScenes} from "./RiverAudience";
 import {riverStory,type RiverChoice} from "./riverStory";
 import {isCityRequest} from "./councilDesk";
@@ -95,7 +96,7 @@ function Opportunity({image,title,action,onClick,children}:{image:string;title:s
   </article>;
 }
 
-export function ReignHome({onPeople,onRiver,citiesFromMap,onWellbeing,onRecruit,seats,onReply,onOffice,replySync,accountStatus,onWorlds,onCities,panorama,quickPrice,soloInfluence,openInfluence,mode,castleLuxury,firstSteps,onFirstSteps,page,onPage,state,identity,network,council,works,proposals,hasGarrison,onClose,onOpen,onCouncil,onProposal,onCity,onBuild,onFound,onPolicy,forecastPolicy,onNeighborhoods,neighborhoodOptions,onDiscovery,onExplore,onQuickBuild,projectBuilding,constructionReceipt,cityFocus,cityFromTrade,onGovernor,cityArt,artPreview,artEdition,refined,continuity}:RoomActions & {
+export function ReignHome({onArmy,onPeople,onRiver,citiesFromMap,onWellbeing,onRecruit,seats,onReply,onOffice,replySync,accountStatus,onWorlds,onCities,panorama,quickPrice,soloInfluence,openInfluence,mode,castleLuxury,firstSteps,onFirstSteps,page,onPage,state,identity,network,council,works,proposals,hasGarrison,onClose,onOpen,onCouncil,onProposal,onCity,onBuild,onFound,onPolicy,forecastPolicy,onNeighborhoods,neighborhoodOptions,onDiscovery,onExplore,onQuickBuild,projectBuilding,constructionReceipt,cityFocus,cityFromTrade,onGovernor,cityArt,artPreview,artEdition,refined,continuity}:RoomActions & {
   onPeople:()=>void;
   onRiver:(choice:RiverChoice)=>boolean;
   accountStatus?:string;onWorlds?:()=>void;
@@ -116,6 +117,7 @@ export function ReignHome({onPeople,onRiver,citiesFromMap,onWellbeing,onRecruit,
   neighborhoodOptions:(city:City)=>string[];
   onDiscovery:(mission:Journey)=>void;
   onExplore:(mission:Journey)=>void;
+  onArmy:(city:City["id"],order:ArmyOrder,count:number)=>void;
   citiesFromMap:boolean;onRecruit:(crew:Crew)=>void;onWellbeing:(city:City)=>void;
   onQuickBuild?:(city:City,kind:GuidedBuilding)=>void;
   constructionReceipt?:ReactNode;
@@ -576,7 +578,7 @@ export function ReignHome({onPeople,onRiver,citiesFromMap,onWellbeing,onRecruit,
             <button type="button" onClick={()=>onOpen("diplomacy")}><Handshake aria-hidden="true"/>Diplomacia</button>
           </div>
         </section>}
-        {page==="expedition"&&<Military towns={cities} state={state} score={score} projects={projectButtons}
+        {page==="expedition"&&<Military onFortify={(city,kind)=>guide.build(city,kind)} onArmy={onArmy} towns={cities} state={state} score={score} projects={projectButtons}
           hasGarrison={hasGarrison} onRecruit={onRecruit} art={cityArt}>
           <h4>{preparation?.title??expeditionTitle}</h4>
           {!discovery&&<p>{preparation?.detail??expeditionDetail}</p>}

@@ -44,6 +44,8 @@ function readLocal(account:string,world:string):Local|null{
   return null;
 }
 export const sharedMessages:Record<string,string>={
+  army_unavailable:"Ordem militar indisponível. Confira moradores, vagas, provisões e tropas ocupadas.",
+  invalid_army:"Confira a cidade, a ordem e a quantidade de militares.",
   invalid_specialty:"Esta cidade não pode trocar de tipo.",invalid_policy:"Governador indisponível.",
   ascension_requirements:"Confira os requisitos de influência e o custo da ascensão.",
   action_unavailable:"Ação indisponível. Confira as condições do reino.",city_name:"Escolha outro nome para a cidade.",
@@ -168,7 +170,7 @@ export function useSharedReign(account:string,world:string,onAccessLost:()=>void
     if(intent.type==="mandate"&&value.queue.some(item=>item.intent.type==="mandate"&&
       item.intent.city===intent.city&&item.intent.kind===intent.kind))return false;
     const signature=(command:EconomyIntent)=>JSON.stringify(Object.fromEntries(Object.entries(command).filter(([key])=>key!=="editId").sort(([a],[b])=>a.localeCompare(b))));
-    const interactive=isDecision(intent)||["launch","field","crew","hire"].includes(intent.type);
+    const interactive=isDecision(intent)||["launch","field","crew","hire","army"].includes(intent.type);
     if(interactive&&value.queue.some(item=>signature(item.intent)===signature(intent)))return false;
     const id=crypto.randomUUID(), at=Date.now();
     const command={...intent,editId:id};

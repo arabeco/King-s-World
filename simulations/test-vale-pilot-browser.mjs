@@ -112,6 +112,10 @@ try {
     }
     assert.deepEqual(errors,[]);
     console.log("PASS login do Vale público em dois navegadores, impérios no mesmo mundo e retorno");
+  }else if(process.argv.includes("--army")){
+    const {verifyArmyOnline}=await import("./lib/army-online.mjs");
+    await verifyArmyOnline({session,fixture,origin,fixtureOrigin,output,wait});
+    assert.deepEqual(errors,[]);
   }else if(process.argv.includes("--cozy")){
     const {verifyCozyOnline}=await import("./lib/cozy-online.mjs");
     await verifyCozyOnline({session,fixture,origin,fixtureOrigin,output,wait});

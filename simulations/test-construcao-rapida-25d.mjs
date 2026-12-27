@@ -60,6 +60,24 @@ const summary=g.withValleyGeography(seed,()=>{
   assert.equal(g.findQuickConstruction({city,kind:"house",pieces:[...streets,...slots],places,roads:saved.roads,
     create:(x,y,turn)=>({x,y,kind:"house",facing:turn%2}),
     validate:piece=>!g.territoryError(piece,[...streets,...slots],places)}),undefined);
+  // A repeated urban expansion must leave space around farms, even if the lots touch legally.
+  const farms=[{x:city.center.x-2,y:city.center.y+2,kind:"crop",facing:0},
+    {x:city.center.x+1,y:city.center.y+2,kind:"crop",facing:0}];
+  const growing=[...streets,...farms];
+  for(let i=0;i<12;i++){
+    const home=g.findQuickConstruction({city,kind:"townhouse",pieces:growing,places,roads:[],
+      create:(x,y,turn)=>({x,y,kind:"townhouse",facing:turn%2,turn}),
+      validate:piece=>!g.territoryError(piece,growing,places)});
+    assert.ok(home,"A cidade deve acomodar a expansão com espaço visual");
+    const size=g.footprint(home);
+    for(const farm of farms){
+      const farmSize=g.footprint(farm);
+      assert.ok(home.x+size.x+.749<=farm.x||home.x-.749>=farm.x+farmSize.x||
+        home.y+size.y+.749<=farm.y||home.y-.749>=farm.y+farmSize.y,"Casa urbana precisa respeitar o respiro da fazenda");
+    }
+    growing.push(home);
+  }
+  cases.push({label:"12 casas urbanas perto de fazendas",farmClearance:.75});
   const fixed=saved.pieces.filter(piece=>!g.cellsOf(piece).some(cell=>g.contains(city.bounds,cell))||piece.kind==="citadel");
   fullCapital={...saved,pieces:[...fixed,...[...streets,...slots].filter(piece=>!g.territoryError(piece,fixed,places))]};
   assert.equal(g.territoryArea(city),440);
@@ -71,8 +89,8 @@ const summary=g.withValleyGeography(seed,()=>{
   assert.ok(legal(create(x+.375,y,0)));
   assert.ok([x-1,x,x+1,x+2].every(left=>!legal(create(left,y,0))));
   const infill=g.findQuickConstruction({city:strip,kind:"house",pieces:tight,places:[strip],roads:[],create,validate:legal});
-  assert.equal(infill?.x,x+.375,"Um vão fracionário válido deve aceitar a mesma obra do editor manual.");
-  cases.push({label:"vão fracionário",x:infill.x,y:infill.y});
+  assert.equal(infill,undefined,"O automático deve preservar respiro visual, mesmo quando o encaixe manual é geometricamente válido.");
+  cases.push({label:"vão fracionário preservado",manual:true,automatic:false});
   return cases;
 });
 const fixturePath=process.argv.find(arg=>arg.startsWith("--fixture="))?.slice("--fixture=".length);

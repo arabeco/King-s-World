@@ -16,9 +16,11 @@ Cada área tem teto de **500**. O total máximo é **2.500**. Um conjunto sufici
 | --- | --- | --- |
 | Infraestrutura | 5 cidades × 35; 24 vagas × 2 em cada cidade; oficina e mercado × 15 em cada cidade | 565 |
 | Governo | 5 governadores × 60; 5 praças × 15; 5 heróis com pelo menos um feito × 25 | 500 |
-| Militar | 5 torres × 20; primeiro Quartel × 100; 3 destacamentos × 60; 3 descobertas × 60 | 560 |
+| Militar | 5 torres e 5 quartéis: 150; 40 treinados: 200; prontidão abastecida: 100; 5 relatórios de patrulha: 50 | 500 |
 | Sociedade | 20 moradores × 2 em cada cidade; 3 tipos de serviço × 15 em cada cidade; satisfação estrutural ≥ 80 em cada cidade × 20 | 525 |
 | Legado | 3 tipos de marco × 35 em cada cidade | 525 |
+
+A fórmula militar foi atualizada na [revisão do exército](REINADO_EXERCITO.md). Expedições não são requisito para os 500 militares. As guarnições contam moradores já presentes na cidade.
 
 Os três tipos de marco são memorial, obra pública e edifício cultural/monumental. Exemplos são monumento, praça e biblioteca. Os serviços precisam variar entre jardim, água e instituição. Festas não substituem a satisfação estrutural. Um herói com vários feitos continua valendo 25 nessa parcela.
 

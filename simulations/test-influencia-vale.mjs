@@ -30,10 +30,11 @@ assert.equal(areas.infrastructure.score,500);
 assert.equal(areas.military.score,0);
 const towns=g.cities.map((place,index)=>{
   state.residents[place.id]={population:20,satisfaction:85};
-  return {...base,city:place,connected:true,routeQuality:3,housing:24,food:8,care:10,
+  return {...base,city:place,connected:true,routeQuality:3,housing:24,food:12,care:10,
     governor:["maelis","tomas","elara"][index],plaza:true,market:true,craft:true,
-    serviceTypes:3,landmarkTypes:3,tower:true,barracks:index===0};
+    serviceTypes:3,landmarkTypes:3,tower:true,barracks:true};
 });
+state.army=Object.fromEntries(g.cities.map(city=>[city.id,{soldiers:8,trained:8,reports:2,supplied:true}]));
 state.adventure.crews=["scouts","guard"];
 for(const [rank,target,count,goal] of [["rustic","prosperous",1,270],["prosperous","noble",2,650],
   ["noble","royal",3,1050],["royal","imperial",3,1500]]){
@@ -61,7 +62,7 @@ for(const [rank,target,count,goal] of [["rustic","prosperous",1,270],["prosperou
     ...base,city:{...city,id:i?"cidade-"+i+"-1":"capital"},connected:true,routeQuality:1,housing:12,
     food:12,care:12,serviceTypes:rank==="rustic"?0:3,materials:8,gold:5,
   }));
-  const low={...campaign,adventure:{...campaign.adventure,crews:[]},
+  const low={...campaign,army:{},adventure:{...campaign.adventure,crews:[]},
     residents:Object.fromEntries(previous.map(t=>[t.city.id,{population:12,satisfaction:95}]))};
   const classic=g.ascensionQuote(low,previous);
   assert.ok(classic.available&&classic.standardReady);
@@ -76,7 +77,7 @@ for(const [rank,target,count,goal] of [["rustic","prosperous",1,270],["prosperou
   console.log(target,quote.influence.total,goal,"OK");
 }
 assert.equal(g.ascensionQuote({...state,rank:"imperial"},towns,true),null);
-const peaceful={...state,adventure:{...state.adventure,crews:[]}};
+const peaceful={...state,army:{},adventure:{...state.adventure,crews:[]}};
 const capital={...base,connected:true,serviceTypes:3,housing:20,craft:true,market:true,governor:"maelis"};
 const exact=g.ascensionQuote(peaceful,[capital],true);
 assert.equal(exact.influence.total,270);

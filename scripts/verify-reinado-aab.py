@@ -1,9 +1,9 @@
 from pathlib import Path
 import zipfile,json,hashlib
 root=Path(__file__).resolve().parents[1]
-artifact=root/".android-qa/KingsWorld-1.1.16-code34.aab"
+artifact=root/".android-qa/KingsWorld-1.1.17-code35.aab"
 staging=max((root/".android-qa").glob("imperio-*"),key=lambda p:p.stat().st_mtime)/"android/app/src/main/assets"
-report=root/"reports/kw-reinado-34"
+report=root/"reports/kw-reinado-35"
 report.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(artifact) as bundle:
     names=bundle.namelist()
@@ -26,10 +26,10 @@ with zipfile.ZipFile(artifact) as bundle:
             count+=1
     for name in names:
         if name.startswith("base/assets/public/") and not name.endswith("/"):
-            target=report/"aab34web"/name.removeprefix("base/assets/public/")
+            target=report/"aab35web"/name.removeprefix("base/assets/public/")
             target.parent.mkdir(parents=True,exist_ok=True)
             target.write_bytes(bundle.read(name))
 digest=hashlib.sha256(artifact.read_bytes()).hexdigest().upper()
 data=dict(artifact=str(artifact),size=artifact.stat().st_size,sha256=digest,files=count,portraits=len(catalog),config=config)
-(report/"aab34-assets.json").write_text(json.dumps(data,indent=2),"utf8")
+(report/"aab35-assets.json").write_text(json.dumps(data,indent=2),"utf8")
 print(json.dumps(data,indent=2))

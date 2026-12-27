@@ -20,8 +20,8 @@ if (release && diagnostics) throw new Error("O diagnóstico só pode ser empacot
 if (candidate && !release) throw new Error("A candidata 2.5D deve ser empacotada em AAB com --release.");
 const packageId = release ? "com.kingsworld.app" : diagnostics ? "com.kingsworld.app.valediagnostic" : "com.kingsworld.app.valeplaytest";
 const appName = release ? "King’s World" : diagnostics ? "King’s World · Diagnóstico" : "King’s World · Playtest";
-const versionCode = candidate ? 34 : release ? 25 : 23;
-const versionName = candidate ? "1.1.16" : release ? "1.1.7" : diagnostics ? "1.1.7-diag.1" : "1.1.6-mobile.8";
+const versionCode = candidate ? 35 : release ? 25 : 23;
+const versionName = candidate ? "1.1.17" : release ? "1.1.7" : diagnostics ? "1.1.7-diag.1" : "1.1.6-mobile.8";
 
 const excluded = new Set(["build", ".gradle", "public", "capacitor.config.json", "google-services.json", "keystore.properties", "upload-keystore.jks"]);
 await cp(join(root, "android"), android, { recursive: true, filter: path => !excluded.has(basename(path)) });

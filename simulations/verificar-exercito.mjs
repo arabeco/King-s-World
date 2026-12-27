@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import {build} from "esbuild";
+import {mkdir,writeFile} from "node:fs/promises";
+import {applySharedIntent,sharedValleyGeography,sharedEconomyMap,openSharedReign} from "../supabase/functions/vale-pilot/pilot.generated.mjs";
+const dir="reports/kw-exercito";await mkdir(dir,{recursive:true});
+await build({stdin:{contents:["army","campaign","valeEconomy","foundation"].map(name=>'export * from "./native-app/prototype/'+name+'";').join("\n"),resolveDir:process.cwd()},
+ bundle:true,platform:"node",format:"esm",outfile:dir+"/game.mjs",define:{"import.meta.env":"{}"}});
+const g=await import("../"+dir+"/game.mjs"),time=Date.UTC(2026,11,27,8);
+let save=g.openEconomy(time),places=g.campaignPlaces([]);
+save.campaign={...save.campaign,stock:{food:300,materials:300,gold:300},turnBased:true};
+const before=g.realmEconomy({...save,places})[0],pop=save.campaign.residents.capital.population;
+const execute=intent=>{
+ const local=g.applyEconomyIntent(save,intent,time),shared=applySharedIntent(save,intent,time);
+ assert.equal(local.error,undefined,JSON.stringify({intent,error:local.error}));
+ assert.deepEqual(local,shared);save=local.checkpoint;return save;
+};
+execute({type:"army",city:"capital",order:"recruit",count:2});
+assert.equal(save.campaign.army.capital.soldiers,2);
+assert.equal(save.campaign.residents.capital.population,pop);
+assert.equal(save.campaign.stock.materials,296);assert.equal(save.campaign.stock.gold,296);
+const after=g.cityStatus(save.campaign,before),civil=g.cityStatus({...save.campaign,army:{}},before);
+assert.equal(after.civilians,pop-2);assert.ok(after.food<civil.food&&after.materials<civil.materials&&after.gold<civil.gold);
+assert.ok(after.demand>civil.demand);
+assert.equal(g.applyEconomyIntent(save,{type:"army",city:"capital",order:"recruit",count:1},time).error,"army_unavailable");
+assert.equal(g.applyEconomyIntent(save,{type:"army",city:"capital",order:"recruit",count:-1},time).error,"army_unavailable");
+assert.equal(g.applyEconomyIntent(save,{type:"army",city:"capital",order:"recruit",count:1.5},time).error,"invalid_army");
+execute({type:"army",city:"capital",order:"train",count:2});
+assert.equal(save.campaign.army.capital.trained,0);
+const realm={...save,places};
+const advanced=g.simulateVisit(save.campaign,realm);
+assert.equal(advanced.army.capital.trained,2);assert.equal(advanced.army.capital.training,undefined);
+assert.equal(save.campaign.army.capital.trained,0);
+save={...save,campaign:advanced};const beforePatrol=save.campaign;
+execute({type:"army",city:"capital",order:"patrol",count:1});
+assert.ok(save.campaign.army.capital.patrol);
+assert.equal(g.applyEconomyIntent(save,{type:"army",city:"capital",order:"release",count:1},time).error,"army_unavailable");
+save={...save,campaign:g.simulateVisit(save.campaign,{...save,places})};
+assert.equal(save.campaign.army.capital.reports,1);assert.equal(save.campaign.army.capital.patrol,undefined);
+const influence=g.realmInfluence(save.campaign,g.realmEconomy({...save,places})).areas.military;
+assert.equal(influence.score,25); // 2 trained * 5 + 2 supplied * 2.5 + one patrol * 10.
+execute({type:"army",city:"capital",order:"release",count:2});
+assert.equal(save.campaign.army.capital.soldiers,0);assert.equal(save.campaign.army.capital.trained,0);
+assert.equal(g.cityStatus(save.campaign,before).upkeep.food,0);
+// Orders can be unwound even without supplies or a working connection.
+const taskState={...save.campaign,stock:{food:0,materials:0,gold:0},army:{capital:{soldiers:2,trained:1,reports:0,supplied:false,
+ training:{count:1,readyAt:100},patrol:{count:1,readyAt:100}}}};
+const disconnected={id:"capital",population:8,barracks:false,connected:false};
+const cancelled=g.orderArmy(taskState,disconnected,"cancel-training",1);
+assert.equal(cancelled.army.capital.training,undefined);
+const recalled=g.orderArmy(cancelled,disconnected,"recall",1);
+assert.equal(recalled.army.capital.patrol,undefined);assert.equal(recalled.army.capital.reports,0);
+const released=g.orderArmy(recalled,disconnected,"release",2);
+assert.equal(released.army.capital.soldiers,0);assert.deepEqual(released.stock,taskState.stock);
+const instructed=g.armyQuote({...save.campaign,army:{capital:{soldiers:2,trained:0,reports:0,supplied:true}}},
+ {id:"capital",population:8,barracks:true,connected:true,governor:"tomas"},"train",2);
+assert.ok(instructed.hours<8&&instructed.command>0);
+const malformed=g.readArmy({capital:{soldiers:2,trained:8,reports:1,supplied:true}},["capital"]);
+assert.deepEqual(malformed,{});
+assert.deepEqual(g.readArmy({other:{soldiers:2,trained:2,reports:1}},["capital"]),{});
+assert.deepEqual(g.readCampaign({...save.campaign,army:{capital:{soldiers:2,trained:1,reports:0,supplied:true}}},time).army.capital.soldiers,2);
+const frozen={...save.campaign,army:{capital:{soldiers:2,trained:0,reports:0,supplied:true,training:{count:2,readyAt:1}}},stock:{food:0,materials:0,gold:0},simulatedHours:8};
+assert.equal(g.advanceArmy(frozen).army.capital.trained,0);
+assert.equal(g.advanceArmy({...frozen,stock:{food:10,materials:0,gold:10}},new Set()).army.capital.trained,0);
+assert.equal(g.advanceArmy({...frozen,stock:{food:10,materials:0,gold:10}},new Set(["capital"])).army.capital.trained,2);
+assert.equal(g.armyQuote({...save.campaign,army:{capital:{soldiers:2,trained:2,reports:0,supplied:true}}},{id:"capital",population:8,barracks:false,connected:true},"patrol",2).hours,7);
+assert.equal(g.armyCapacity(3,true),0);assert.equal(g.armyCapacity(8,true),3);assert.equal(g.armyCapacity(20,true),8);
+const plain=g.newCampaign(time),stats=g.realmEconomy({...g.openEconomy(time),places});
+const emptyScore=g.realmInfluence(plain,stats).areas.military.score;
+assert.equal(g.realmInfluence({...plain,adventure:{...plain.adventure,crews:["scouts","guard","riders"],discoveries:{trail:{object:"map"},bridge:{object:"inscription"}}}},stats).areas.military.score,emptyScore);
+const geo=sharedValleyGeography("qa-exercito"),remote=g.openEconomy(time);
+const actual=openSharedReign(geo,0,time),map=sharedEconomyMap(geo,0);
+const remoteRecruit=applySharedIntent(actual,{type:"army",city:"capital",order:"recruit",count:2},time,map);
+assert.equal(remoteRecruit.error,undefined);assert.equal(remoteRecruit.checkpoint.campaign.army.capital.soldiers,2);
+assert.ok(applySharedIntent(actual,{type:"army",city:"cidade-0-0",order:"recruit",count:1},time,map).error);
+await writeFile(dir+"/exercito-inicial.json",JSON.stringify({...g.openEconomy(time),campaign:{...g.newCampaign(time),turnBased:true,stock:{food:300,materials:300,gold:300}}}));
+console.log("PASS recrutamento ligado à população sem duplicar, limites civis/quartel, treinamento por turno, manutenção e trabalho civil, patrulha, dispensa, saves, falta de provisões, expedição sem pontuação e motor compartilhado real");

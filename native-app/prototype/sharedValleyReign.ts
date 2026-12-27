@@ -118,7 +118,7 @@ export function sharedEconomyMap(geo:SharedGeography,slot:number):EconomyMap {
   };
 }
 const actions=new Set(["build","move","remove","undo","undo-map","found","urban-edit","road","stage","luxury","ornament",
-  "title","highlight","ascend","council-offer","hire","legacy","reserve","mandate","resident","river-choice","council-reply","policy","crew","launch","field","exhibit","specialize","neighborhood"]);
+  "title","highlight","ascend","council-offer","hire","legacy","reserve","mandate","resident","river-choice","council-reply","policy","army","crew","launch","field","exhibit","specialize","neighborhood"]);
 export function applySharedIntent(checkpoint:EconomyCheckpoint,intent:unknown,now:number,map:EconomyMap):ReturnType<typeof applyEconomyIntent> {
   const type=(intent as {type?:unknown}|null)?.type;
   const command=intent as Record<string,unknown>;

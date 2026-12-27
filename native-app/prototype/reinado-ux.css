@@ -1,0 +1,128 @@
+
+/* Human-scale headings and an explicit route back to the five areas. */
+.valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) {min-width:0}
+.valley.reign[data-interior] .reign-scene-title {
+ display:grid;grid-template-columns:22px minmax(110px,1fr) auto;align-items:center;gap:10px;
+ padding:8px 58px 8px 0;min-height:58px
+}
+.valley.reign[data-interior] .reign-scene-title h2,
+.valley.reign[data-interior] .reign-hall-heading h2 {
+ font:600 clamp(17px,2.7dvh,26px)/1.12 Georgia,serif;margin:0;
+ min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal
+}
+.valley.reign[data-interior] .reign-scene button.reign-scene-close {width:42px;height:42px;min-height:42px;min-width:42px}
+.valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock {font-size:clamp(13px,2.5dvh,18px);margin:0}
+.valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock [data-stock] {padding-inline:5px;gap:4px}
+.valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock img.reign-resource-mark {width:24px;height:24px}
+.valley.reign .realm-stage .stage-top h2 {white-space:normal;overflow:visible;text-overflow:clip;font-size:clamp(16px,2.7dvh,24px);line-height:1.15;max-width:none;min-width:0}
+.valley.reign[data-interior] .reign-scene-paper .reign-sealed-report {background:#f6eed8;color:#3d3323;padding:16px;border-radius:12px}
+.valley.reign[data-interior] .reign-scene-paper .reign-sealed-report :is(h3,h4,p,li,span,strong,small,div) {color:#3d3323}
+.valley.reign[data-interior] .reign-scene-paper .reign-sealed-report h3 {font-size:clamp(19px,2.5dvh,25px)}
+/* Expedition setup is three small visual choices, never a page of simultaneous forms. */
+.valley.reign .journey-steps {display:flex;gap:6px;margin:0 0 16px}
+.valley.reign .journey-steps button {display:flex;align-items:center;gap:7px;flex:1;min-width:0;min-height:40px;padding:5px 8px;background:#17372d;border:1px solid #cbb77e55;font-size:13px}
+.journey-steps b {display:grid;place-items:center;border:1px solid #d2b46f;width:23px;height:23px;flex:none;border-radius:50%;font-size:12px}
+.valley.reign .journey-steps [aria-current=step] {color:#ffe1a0;border-color:#e3bd6a;background:#3e4329}
+.valley.reign .journey-destinations {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
+.valley.reign .journey-destinations button {display:flex;align-items:center;text-align:left;gap:10px;min-width:0;padding:6px;border-radius:11px;background:#18382e;border:1px solid #c8ad7266}
+.journey-destinations img {width:66px;height:62px;border-radius:7px;object-fit:cover}
+.journey-destinations strong {font:600 17px/1.1 Georgia,serif}
+.journey-destinations span {display:flex;gap:6px;align-items:center}
+.valley.reign .journey-lead {font-size:14px;line-height:1.4;max-width:58ch;margin:12px 0 16px;color:#e7dbc2}
+.valley.reign .journey-objectives {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.valley.reign .journey-objectives button {display:flex;align-items:center;gap:9px;min-height:60px;text-align:left;padding:10px;border:1px solid #d5bc7970;border-radius:11px;background:#1a3c30}
+.journey-objectives svg {width:25px;height:25px;flex:none}
+.journey-objectives strong {font:600 16px/1.2 Georgia,serif}
+.valley.reign .reign-expeditions :is(.journey-destinations,.journey-objectives,.journey-heroes,.journey-crews) [aria-pressed=true] {border-color:#ffe0a0;box-shadow:inset 0 0 0 1px #e9be6b;background:#3f4830}
+.valley.reign .journey-team-step h3,.valley.reign .journey-review h3 {font:600 clamp(18px,2.6dvh,25px) Georgia,serif;margin:12px 0}
+.valley.reign .journey-heroes {display:flex;gap:8px;overflow:auto;padding-bottom:3px}
+.valley.reign .journey-heroes button {display:grid;place-items:center;gap:4px;min-width:84px;padding:6px;border:1px solid #d2b56e55;border-radius:9px;background:#1c3c30}
+.journey-heroes img {width:48px;height:57px;object-fit:cover;object-position:center 20%;border-radius:6px}
+.journey-heroes strong {font:600 13px system-ui}
+.valley.reign .journey-invite {display:flex;align-items:center;gap:12px;padding:12px;width:100%;text-align:left;border:1px dashed #d1b474;border-radius:10px;background:#1a392f}
+.journey-invite>svg {width:35px;height:35px;color:#edcc86}
+.journey-invite span {display:grid;gap:4px}
+.valley.reign .journey-invite small {font-size:12px;color:#e3d4b5}
+.valley.reign .journey-crews {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.valley.reign .journey-crews>button {display:flex;flex-direction:column;gap:5px;padding:8px;min-width:0;border:1px solid #cab17a66;border-radius:12px;background:#16352b}
+.journey-crews>button>img {width:100%;height:clamp(55px,13dvh,115px);object-fit:cover;object-position:50% 25%;border-radius:7px}
+.journey-crews strong {font:600 16px Georgia,serif}
+.valley.reign .journey-crews small {font-size:11px;color:#dbcba8}
+.journey-crews>button>span {display:flex;align-items:center;gap:4px;font-size:12px;min-height:22px}
+.journey-crews .realm-cost {flex-wrap:wrap;justify-content:center;font-size:12px}
+.journey-crews svg {width:15px;height:15px}
+.journey-crews .journey-ready {color:#b7e6c3}
+.journey-party {display:flex;align-items:center;gap:14px;border-block:1px solid #c8aa7155;padding:14px 0}
+.journey-party>img {width:64px;height:78px;object-fit:cover;object-position:center 20%;border-radius:8px}
+.journey-party>img:last-child {margin-left:auto;width:100px}
+.journey-party>div {display:grid;gap:5px}
+.journey-party strong {font:600 21px Georgia,serif}
+.journey-party small {font-size:13px}
+.journey-review-meta {display:grid;gap:8px;padding:14px 0}
+.journey-review-meta>span {display:flex;align-items:center;gap:8px;font-size:14px}
+.journey-review-meta svg {width:19px;height:19px;color:#e9c580}
+.journey-rations {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:10px;background:#203e30}
+.valley.reign .reign-expedition-orders footer {gap:8px;justify-content:space-between}
+.valley.reign .reign-expedition-orders footer .reign-primary {margin-left:auto;min-width:140px;min-height:44px}
+.valley.reign .reign-expedition-orders .reign-expedition-scroll {align-content:start}
+.valley.reign .reign-expedition-brief .reign-expedition-destination h3 {font-size:clamp(20px,3.7dvh,34px)}
+@media(max-width:980px) {
+ .valley.reign[data-interior] .reign-scene-title {grid-template-columns:20px minmax(0,1fr);padding-right:48px}
+ .valley.reign[data-interior] .reign-scene-title .realm-stock {grid-column:1/-1;justify-self:stretch;justify-content:center;flex-wrap:wrap;order:initial}
+}
+@media(orientation:landscape) and (max-height:460px){
+ .valley.reign .journey-steps {margin-bottom:8px}
+ .valley.reign .journey-steps button {min-height:34px;font-size:11px}
+ .valley.reign .journey-crews>button>img {height:60px}
+ .valley.reign .journey-team-step h3 {font-size:16px;margin:7px 0}
+ .valley.reign .journey-heroes img {width:36px;height:42px}
+ .valley.reign .journey-crews small {display:none}
+ .valley.reign .journey-lead {font-size:12px;margin:8px 0}
+ .valley.reign .journey-objectives button {min-height:44px}
+}
+@media(orientation:portrait){
+ .valley.reign .journey-crews {gap:6px}
+ .valley.reign .journey-crews>button {padding:5px}
+ .journey-party>img:last-child {width:65px}
+ .valley.reign .journey-objectives {grid-template-columns:1fr}
+ .valley.reign .journey-steps {gap:4px}
+ .valley.reign .journey-steps button {font-size:11px;padding-inline:4px}
+}
+
+@media(orientation:portrait){
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock {display:flex;flex-wrap:wrap;justify-content:center;gap:2px;font-size:13px;min-width:0;max-width:100%}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>[data-stock] {flex:none;min-width:max-content;width:auto;padding-inline:4px;gap:3px;font-size:13px}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock img.reign-resource-mark {width:20px;height:20px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-layout {grid-template-rows:130px minmax(0,1fr)}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination {padding:8px;gap:8px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination h3 {font-size:20px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination>img {width:38px;height:48px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination button {font-size:11px;min-height:32px;padding:4px}
+ .valley.reign .journey-crews>button>img {height:80px}
+}
+@media(orientation:landscape) and (max-width:675px){
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-layout {grid-template-columns:minmax(0,.42fr) minmax(0,1fr)}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination {padding:7px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination h3 {font-size:16px}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination>img {display:none}
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-destination button {font-size:10px;min-height:32px;padding:4px}
+ .valley.reign .journey-party {padding:8px 0;gap:8px}
+ .valley.reign .journey-party>img {width:43px;height:49px}
+ .valley.reign .journey-party strong {font-size:16px}
+ .valley.reign .journey-party>img:last-child {width:60px}
+ .valley.reign .journey-review-meta {padding:8px 0;gap:5px}
+}
+
+@media(orientation:portrait){
+ .valley.reign[data-interior] .reign-expeditions .reign-expedition-brief {min-height:0}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>button {flex:0 0 auto;min-width:max-content;max-width:100%;padding-inline:3px}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>button:first-child {flex:0 0 auto;min-width:max-content;justify-content:center}
+}
+
+@media(orientation:portrait){
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock {display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:2px;padding:3px}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>button:first-child {grid-column:1/-1;justify-content:space-around}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>.realm-clock {flex-basis:auto;border:0;justify-content:flex-end;min-width:0;padding:0}
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>.housing-link,
+ .valley.reign[data-interior] :is(.reign-scene-title,.reign-hall-heading) .realm-stock>.influence-link {min-width:0}
+}

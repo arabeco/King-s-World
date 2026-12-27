@@ -1,3 +1,4 @@
+import {armyAt,armyUpkeep,readArmy,advanceArmy,type Army} from "./army";
 import { urbanUnlocked, type UrbanMaterial } from "./urbanEditor";
 import {requestContact} from "./requestPeople";
 import {isPerson,type Person} from "./villagers";
@@ -98,6 +99,7 @@ export function proposalStatus(state:Campaign,proposal:Decision){
   if(mark.answer==="later"&&state.simulatedHours<mark.at+1)return "deferred";
 }
 export type Campaign = {
+  army?:Army;
   cast?:Cast;
   people?:People;
   riverPath?:string;
@@ -186,6 +188,7 @@ export function readCampaign(value: unknown,now: number): Campaign {
     ...(councilLog.length?{councilLog}:{}),
     rank:s.rank&&luxuryOrder.includes(s.rank) ? s.rank : "rustic",
     councilUsedAt:typeof s.councilUsedAt==="number"&&Number.isFinite(s.councilUsedAt) ? s.councilUsedAt : -8,
+    army:readArmy(s.army,Object.keys(residents)),
     residents,foundations,visit:visit ? {...visit,cities:localVisits} : undefined,
     reserve:s.reserve&&validStockRecord(s.reserve)?s.reserve:initial.reserve,decisions,
     legacyCities:Array.isArray(s.legacyCities)?[...new Set(s.legacyCities.filter(id=>typeof id==="string"))].slice(0,6):[],
@@ -324,17 +327,20 @@ export function cityStatus(state: Campaign,stats: ReturnType<typeof realmEconomy
   const matrix=cityExhibit(state,stats,"abbey")==="matrix";
   const benefits=stats.city.id==="capital"&&state.riverPath?riverBenefits(state.riverPath):zero;
   const trusted=stats.governor&&bondOf(state,stats.governor)>=reliable;
-  const food=(stats.food+(irrigation?2:0))*efficiency+benefits.food;
-  const materials=(stats.materials+(matrix?2:0))*efficiency+benefits.materials;
-  const gold=stats.gold*efficiency+benefits.gold+(trusted?0.5:0);
-  const demand=people.population*.32;
+  const military=armyAt(state,stats.city.id);
+  const workforce=1-Math.min(.4,military.soldiers/Math.max(1,people.population))*.5;
+  const upkeep=armyUpkeep(military.soldiers);
+  const food=(stats.food+(irrigation?2:0))*efficiency*workforce+benefits.food;
+  const materials=(stats.materials+(matrix?2:0))*efficiency*workforce+benefits.materials;
+  const gold=stats.gold*efficiency*workforce+benefits.gold+(trusted?0.5:0)-upkeep.gold;
+  const demand=people.population*.32+upkeep.food;
   const contributions=[
     ...(food-demand>=2?["Abastecimento"]:[]),
     ...(materials>=4?["Ofícios"]:[]),
     ...(gold>=3?["Comércio"]:[]),
   ];
   return {...people,satisfaction,structuralSatisfaction:people.satisfaction,temporarySatisfaction:satisfaction-people.satisfaction,
-    food,materials,gold,demand,contributions,capacity:stats.housing,connected:stats.connected,
+    soldiers:military.soldiers,civilians:Math.max(0,Math.floor(people.population)-military.soldiers),upkeep,food,materials,gold,demand,contributions,capacity:stats.housing,connected:stats.connected,
     commercialBonus:stats.commercialBonus*efficiency};
 }
 
@@ -593,7 +599,7 @@ function advance(state: Campaign,realm: Realm,hours: number): Campaign {
     const demand=shared.reduce((sum,s)=>sum+s.demand,0);
     const sufficiency=demand ? Math.min(1,(next.stock.food/step+harvest)/demand) : 1;
     const delta: Stock = {food:harvest-demand,materials:shared.reduce((sum,s)=>sum+s.materials,0),
-      gold:shared.reduce((sum,s)=>sum+s.gold*(sufficiency*.5+.5),0)};
+      gold:shared.reduce((sum,s)=>sum+(s.gold+s.upkeep.gold)*(sufficiency*.5+.5)-s.upkeep.gold,0)};
     const raw=change(next.stock,delta,step);
     const stock={food:limit(raw.food,Math.max(cap.food,next.stock.food)),materials:limit(raw.materials,Math.max(cap.materials,next.stock.materials)),
       gold:limit(raw.gold,Math.max(cap.gold,next.stock.gold))};
@@ -608,7 +614,7 @@ function advance(state: Campaign,realm: Realm,hours: number): Campaign {
         ? Math.min(stats.housing,s.population+step*.55) : s.population;
       next.residents[stats.city.id]={population,satisfaction,festival:festival>=.05?festival:undefined,heldFair:s.heldFair};
     }
-    next={...next,stock,simulatedHours:next.simulatedHours+step};
+    next=advanceArmy({...next,stock,simulatedHours:next.simulatedHours+step},new Set(economy.filter(city=>city.connected).map(city=>city.city.id)));
     if(next.simulatedHours>=decreeHour-1e-8) next=delegateMandates(next,realm,economy);
   }
   const beforeReturn=next.adventure.order;
@@ -765,11 +771,14 @@ export function realmInfluence(state:Campaign,economy:Economy){
       ["Cidades com praça",sum(city=>city.plaza?15:0)],
     ],"Cada governador em exercício soma 60 pontos. O primeiro feito de cada herói vale 25 e a primeira praça de cada cidade vale 15."),
     military:area("Militar",[
-      ["Cidades com torre",sum(city=>city.tower?20:0)],
-      ["Primeiro Quartel ligado",linked.some(city=>city.barracks)?100:0],
-      ["Destacamentos",state.adventure.crews.length*60],
-      ["Expedições concluídas",discoveries.length*60],
-    ],"A primeira torre de cada cidade vale 20. A partir de Nobre, o primeiro Quartel soma 100. Cada destacamento e descoberta vale 60."),
+      ["Defesa das cidades",Math.min(150,sum(city=>(city.tower?10:0)+(city.barracks?20:0)))],
+      ["Soldados treinados",Math.min(200,sum(city=>Math.min(8,armyAt(state,city.city.id).trained)*5))],
+      ["Prontidão e abastecimento",Math.min(100,sum(city=>{
+        const post=armyAt(state,city.city.id);
+        return post.supplied&&state.stock.food>0&&state.stock.gold>0?Math.min(8,post.trained)*2.5:0;
+      }))],
+      ["Patrulhas concluídas",Math.min(50,sum(city=>armyAt(state,city.city.id).reports)*10)],
+    ],"Defesas valem até 150. Soldados treinados, até 200. Forças abastecidas, até 100. Patrulhas, até 50. Expedições não substituem um exército."),
     society:area("Sociedade",[
       ["Moradores",sum(city=>Math.min(20,Math.floor(cityStatus(state,city).population))*2)],
       ["Variedade de serviços",sum(city=>city.serviceTypes*15)],

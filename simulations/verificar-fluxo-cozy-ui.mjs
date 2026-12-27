@@ -36,6 +36,8 @@ try{
   await directory.waitFor({state:"detached"});
   await home.waitFor();
   await go("Militar");
+  await home.getByRole("button",{name:"Missões",exact:true}).tap();
+  await home.locator(".army-expeditions summary").tap();
   await home.getByRole("button",{name:"Acompanhar expedição",exact:true}).tap();
   const panel=page.getByRole("region",{name:"Expedições do Quartel"});
   await panel.getByText(/5 min para chegar/).waitFor();
@@ -45,6 +47,8 @@ try{
   const advance=home.getByRole("button",{name:"Avançar 8 horas",exact:true});
   if(await advance.count())await advance.tap();
   await go("Militar");
+  await home.getByRole("button",{name:"Missões",exact:true}).tap();
+  await home.locator(".army-expeditions summary").tap();
   await home.getByRole("button",{name:"Decidir na expedição",exact:true}).tap();
   await panel.getByRole("button",{name:"Desenhar o caminho",exact:true}).waitFor();
   for(const [width,height] of [[568,320],[390,844],[844,390]]){

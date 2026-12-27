@@ -35,10 +35,14 @@ export async function verifyCozyOnline({session,fixture,origin,fixtureOrigin,out
   assert.match(clockText,/Dia 1/);
   assert.match(clockText,/\d{2}:\d{2}/);
   await home.getByRole("button",{name:"Militar",exact:true}).click();
+  await home.getByRole("button",{name:"Missões",exact:true}).click();
+  await home.locator(".army-expeditions summary").click();
   await home.getByRole("button",{name:"Conhecer a trilha",exact:true}).click();
   const panel=page.getByRole("region",{name:"Expedições do Quartel"});
   await panel.getByRole("heading",{name:"Trilha do velho marco",exact:true}).waitFor();
-  const launch=panel.getByRole("button",{name:/Partir/});
+  await panel.getByRole("button",{name:"Escolher equipe",exact:true}).click();
+  await panel.getByRole("button",{name:"Revisar partida",exact:true}).click();
+  const launch=panel.getByRole("button",{name:"Partir",exact:true});
   await ctx.setOffline(true);
   await page.waitForFunction(()=>!navigator.onLine);
   const start=Date.now();
@@ -61,6 +65,8 @@ export async function verifyCozyOnline({session,fixture,origin,fixtureOrigin,out
   await page.reload();await home.waitFor();
   if(!await panel.isVisible()){
     await home.waitFor();await home.getByRole("button",{name:"Militar",exact:true}).click();
+      await home.getByRole("button",{name:"Missões",exact:true}).click();
+      await home.locator(".army-expeditions summary").click();
     await home.getByRole("button",{name:/Decidir na expedição|Acompanhar expedição/}).click();
   }
   await panel.getByRole("button",{name:"Desenhar o caminho",exact:true}).waitFor();
@@ -74,6 +80,8 @@ export async function verifyCozyOnline({session,fixture,origin,fixtureOrigin,out
   await command({type:"reserve",resource:"gold",amount:0});
   await page.reload();
   await home.waitFor();await home.getByRole("button",{name:"Militar",exact:true}).click();
+      await home.getByRole("button",{name:"Missões",exact:true}).click();
+      await home.locator(".army-expeditions summary").click();
   await home.getByRole("button",{name:/Abrir Livro|Escolher onde expor/}).first().click();
   await page.screenshot({path:join(output,"descoberta-confirmada.png")});
   const after=(await call({action:"state",world})).checkpoint.campaign;

@@ -15,14 +15,14 @@ const [base]=g.realmEconomy({...opening,places:[capital]});
 assert.equal(g.foundationCityLimit(true),5);
 // A bounded rules witness, not a claim about city packing or time to reach these stats.
 const cities=Array.from({length:5},(_,i)=>({...capital,id:i?"cidade-"+(40+i*15)+"-40":"capital",name:"Cidade "+i}));
-const state={...opening.campaign,rank:"royal",stock:{food:300,materials:300,gold:300},
+const state={...opening.campaign,army:Object.fromEntries(cities.map(city=>[city.id,{soldiers:8,trained:8,reports:1,supplied:true}])),rank:"royal",stock:{food:300,materials:300,gold:300},
   residents:Object.fromEntries(cities.map(city=>[city.id,{population:20,satisfaction:85}])),
   history:{...opening.campaign.history,court:Object.fromEntries(["maelis","mira","victor","tomas","elara"].map(id=>[id,{hours:1,deeds:1}]))},
   adventure:{...opening.campaign.adventure,crews:["scouts","guard","riders"],
     discoveries:{trail:{object:"map"},bridge:{object:"inscription"},spring:{object:"watershed"}}}};
 const towns=cities.map((city,i)=>({...base,city,connected:true,routeQuality:1,
   housing:24,food:10,care:10,governor:["maelis","mira","victor","tomas","elara"][i],
-  plaza:true,market:true,craft:true,serviceTypes:3,landmarkTypes:3,tower:true,barracks:i===0}));
+  plaza:true,market:true,craft:true,serviceTypes:3,landmarkTypes:3,tower:true,barracks:true}));
 const influence=g.realmInfluence(state,towns);
 assert.equal(influence.total,2500);
 for(const area of Object.values(influence.areas))assert.equal(area.score,500);
@@ -98,11 +98,12 @@ g.withValleyGeography(physical.valleySeed,()=>{
     ensure(city,"forge",s=>s.craft);
     ensure(city,"market",s=>s.market);
     ensure(city,"house",s=>s.housing>=24);
-    ensure(city,"crop",s=>s.food>=8);
+    ensure(city,"crop",s=>s.food>=10);
+    ensure(city,"barracks",s=>s.barracks);
     physical.campaign.residents[city.id]={population:20,satisfaction:85};
   }
   ensure(places[0],"barracks",s=>s.barracks);
-  physical.campaign={...physical.campaign,rank:"imperial",history:state.history,adventure:state.adventure};
+  physical.campaign={...physical.campaign,rank:"imperial",army:Object.fromEntries(places.map(city=>[city.id,{soldiers:8,trained:8,reports:1,supplied:true}])),history:state.history,adventure:state.adventure};
   const economy=g.realmEconomy({...physical,places});
   assert.ok(economy.every(city=>city.connected));
   const result=g.realmInfluence(physical.campaign,economy);

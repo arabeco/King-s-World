@@ -68,8 +68,9 @@ try {
   assert.ok(!grassed.checkpoint.pieces.some(p=>p.kind==="road"&&p.x===roadStart.x&&p.y===roadStart.y));
   assert.ok(Math.abs(beforeGrass.checkpoint.campaign.stock.gold-grassed.checkpoint.campaign.stock.gold-1)<.02);
   assert.equal((await command("host",grassIntent,grassId)).revision,grassed.revision);
-  const grassPublic=await state("guest",{regions:{[region]:-1}});
-  assert.ok(grassPublic.regions[region].pieces[host.slot].some(p=>p.kind==="grass"&&p.x===roadStart.x&&p.y===roadStart.y));
+  const grassRegion=sharedRegion(roadStart);
+  const grassPublic=await state("guest",{regions:{[grassRegion]:-1}});
+  assert.ok(grassPublic.regions[grassRegion].pieces[host.slot].some(p=>p.kind==="grass"&&p.x===roadStart.x&&p.y===roadStart.y));
   const candidates=geo.seatsFor(host.slot,map.places(turn.checkpoint));
   const site=candidates.find(point=>!applySharedIntent(turn.checkpoint,{type:"found",...point,name:"Cedral"},
     Date.now(),map).error);
